@@ -1,14 +1,24 @@
 /**
- * Raccolta differenziata: i giorni scelti in Impostazioni si vedono come promemoria in Oggi
- * (il giorno stesso, oppure la sera prima per il giorno dopo); si possono anche leggere da un
- * calendario del comune (PDF o foto) con Gemini, da confermare prima di salvarli.
+ * Raccolta differenziata: un calendario a regole (non un giorno fisso per tipo), per coprire gli schemi
+ * veri dei comuni italiani. Il metodo principale è leggere una foto o un PDF del calendario del comune con
+ * Gemini, da confermare prima di salvare; la procedura guidata è il secondo metodo, una regola alla volta.
+ * Quello che ne risulta si vede come promemoria in Oggi (il giorno stesso, o la sera prima per il giorno dopo).
  */
 import { expect, test } from '@playwright/test';
 import { apri, apriSezione, creaFamiglia, nuovoUtente } from './aiuti';
 
 const NOMI_GIORNO = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 
-test('scelgo i giorni della raccolta e Oggi mi ricorda cosa portare fuori', async ({ browser }, info) => {
+/** Apre il foglio «Nuova regola», sceglie tipo e giorno con frequenza «Ogni settimana», conferma. */
+async function aggiungiRegolaSettimanale(page: import('@playwright/test').Page, tipo: string, giorno: string) {
+  await page.getByRole('button', { name: '+ Aggiungi una regola' }).click();
+  const foglio = page.getByRole('dialog', { name: 'Nuova regola' });
+  await foglio.getByRole('button', { name: tipo, exact: true }).click();
+  await foglio.getByRole('button', { name: giorno, exact: true }).click();
+  await foglio.getByRole('button', { name: 'Aggiungi questa regola' }).click();
+}
+
+test('aggiungo regole con la procedura guidata e Oggi mi ricorda cosa portare fuori', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Raccolta');
@@ -19,26 +29,26 @@ test('scelgo i giorni della raccolta e Oggi mi ricorda cosa portare fuori', asyn
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await apriSezione(page, 'Raccolta differenziata');
   const sezione = page.getByRole('region', { name: 'Raccolta differenziata' });
-  const organico = sezione.getByRole('group', { name: 'Giorni di raccolta: Organico' });
-  await organico.getByRole('button', { name: oggiNome, exact: true }).click();
-  await expect(organico.getByRole('button', { name: oggiNome, exact: true })).toHaveAttribute('aria-pressed', 'true');
-  const vetro = sezione.getByRole('group', { name: 'Giorni di raccolta: Vetro' });
-  await vetro.getByRole('button', { name: domaniNome, exact: true }).click();
+
+  await aggiungiRegolaSettimanale(page, 'Organico', oggiNome);
+  await expect(sezione.getByText(`Organico · Ogni ${oggiNome}`)).toBeVisible();
+  await aggiungiRegolaSettimanale(page, 'Vetro', domaniNome);
+  await expect(sezione.getByText(`Vetro · Ogni ${domaniNome}`)).toBeVisible();
 
   await page.getByRole('button', { name: 'Oggi', exact: true }).click();
   await expect(page.getByText('organico oggi')).toBeVisible();
   await expect(page.getByText('vetro stasera, per domani')).toBeVisible();
 
-  // Spengo l'organico: resta solo il vetro di domani.
+  // Tolgo la regola dell'organico: resta solo il vetro di domani.
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await apriSezione(page, 'Raccolta differenziata');
-  await organico.getByRole('button', { name: oggiNome, exact: true }).click();
+  await sezione.getByRole('listitem').filter({ hasText: 'Organico' }).getByRole('button', { name: 'Togli' }).click();
   await page.getByRole('button', { name: 'Oggi', exact: true }).click();
   await expect(page.getByText('organico oggi')).not.toBeVisible();
   await expect(page.getByText('vetro stasera, per domani')).toBeVisible();
 });
 
-test('calendario della raccolta da un PDF: lo legge Gemini, si conferma e compila la griglia in un colpo', async ({ browser }, info) => {
+test('calendario della raccolta da un PDF: Gemini propone regole ed eccezioni, si confermano e si salvano', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Raccolta PDF');
@@ -65,12 +75,12 @@ test('calendario della raccolta da un PDF: lo legge Gemini, si conferma e compil
 
   await ingressoPdf.setInputFiles(pdf);
   await expect(sezione.getByRole('status')).toHaveText('Calendario aggiornato.');
-  expect(domande.at(-1)).toContain('organico di lunedì e giovedì');
-  expect(domande.at(-1)).toContain('plastica e metalli di mercoledì e sabato');
-  expect(domande.at(-1)).toContain('Non ho trovato giorni fissi per carta e cartone, vetro, indifferenziato');
+  expect(domande.at(-1)).toContain('organico ogni lunedì e giovedì');
+  expect(domande.at(-1)).toContain('plastica e metalli ogni mercoledì e sabato');
+  expect(domande.at(-1)).toContain('Più 1 eccezione');
 
-  // La griglia si è compilata da sola, senza toccare ogni giorno a mano.
-  await expect(sezione.getByRole('group', { name: 'Giorni di raccolta: Organico' }).getByRole('button', { name: 'lunedì', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(sezione.getByRole('group', { name: 'Giorni di raccolta: Organico' }).getByRole('button', { name: 'giovedì', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(sezione.getByRole('group', { name: 'Giorni di raccolta: Plastica e metalli' }).getByRole('button', { name: 'sabato', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // Le regole e l'eccezione si sono salvate da sole, senza comporle a mano.
+  await expect(sezione.getByText('Organico · Ogni lunedì e giovedì')).toBeVisible();
+  await expect(sezione.getByText('Plastica e metalli · Ogni mercoledì e sabato')).toBeVisible();
+  await expect(sezione.getByText('25/12/2026: salta tutto')).toBeVisible();
 });

@@ -176,10 +176,13 @@ createServer(async (req, res) => {
       if (tipo === 'raccolta')
         return rispondi(res, 200, {
           modello: 'prova',
-          raccolta: [
-            { tipo: 'organico', giorni: [1, 4] },
-            { tipo: 'plastica', giorni: [3, 6] },
-          ],
+          calendario: {
+            regole: [
+              { tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' },
+              { tipo: 'plastica', giorni: [3, 6], frequenza: 'ogni_settimana' },
+            ],
+            eccezioni: [{ data: '2026-12-25', azione: 'salta' }],
+          },
         });
       const alimenti = [
         { nome: 'latte', quantita: 1000, unita: 'ml' },
