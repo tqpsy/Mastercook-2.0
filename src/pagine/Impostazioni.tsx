@@ -13,7 +13,7 @@ import { type AnteprimaEliminazione, anteprimaEliminazione, eliminaFamiglia, eli
 import { Foglio } from '../ui/Foglio';
 import { riduciFoto } from '../ui/Foto';
 import { VoceSalvataggio } from '../ui/StatoSync';
-import { Icona } from '../ui/Icona';
+import { Icona, IconaRaccolta } from '../ui/Icona';
 import { leggiCollegamento, salvaSulDrive, scriviCollegamento } from '../dati/copiaDrive';
 import { collegaDrive, scollegaDrive, tokenValido } from '../piattaforma/drive';
 import { useStatoCopia } from '../ui/CopiaAutomatica';
@@ -215,7 +215,7 @@ function RaccoltaDifferenziata() {
         {TIPI_RACCOLTA.map((t) => (
           <div key={t.valore} style={{ marginBottom: 14 }}>
             <p style={{ marginTop: 0, marginBottom: 6 }}>
-              <span aria-hidden>{t.emoji}</span> {t.nome}
+              <IconaRaccolta tipo={t.valore} /> {t.nome}
             </p>
             <div className="scelte" role="group" aria-label={`Giorni di raccolta: ${t.nome}`}>
               {GIORNI_RACCOLTA.map((g) => (

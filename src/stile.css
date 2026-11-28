@@ -19,6 +19,8 @@
   --salvia-tenue: #e2ebea;
   --rovere: #b07d52;
   --arancio: #d9772f;
+  --blu: #3c6e9e;
+  --grigio-scuro: #52514c;
   --accento: var(--senape);
   --attenzione: #9a4512;
   --attenzione-tenue: #f9e2d0;
@@ -57,6 +59,8 @@
   --salvia-tenue: #22302f;
   --rovere: #c99a70;
   --arancio: #e58a45;
+  --blu: #7fb3e0;
+  --grigio-scuro: #b9b3a6;
   --attenzione: #f2a766;
   --attenzione-tenue: #3d2619;
   --errore: #ff8a80;
@@ -88,6 +92,8 @@
     --salvia-tenue: #22302f;
     --rovere: #c99a70;
     --arancio: #e58a45;
+    --blu: #7fb3e0;
+    --grigio-scuro: #b9b3a6;
     --attenzione: #f2a766;
     --attenzione-tenue: #3d2619;
     --errore: #ff8a80;
@@ -3390,6 +3396,25 @@ details > summary:has(.primo-presto) {
 }
 .icona-luogo.luogo-freezer {
   color: var(--petrolio, currentColor);
+}
+.icona-raccolta {
+  display: inline-flex;
+  vertical-align: -0.15em;
+}
+.icona-raccolta.tipo-organico {
+  color: var(--senape);
+}
+.icona-raccolta.tipo-vetro {
+  color: var(--salvia);
+}
+.icona-raccolta.tipo-plastica {
+  color: var(--arancio);
+}
+.icona-raccolta.tipo-indifferenziato {
+  color: var(--grigio-scuro);
+}
+.icona-raccolta.tipo-carta {
+  color: var(--blu);
 }
 .avanzi-vuoto {
   margin: 0;

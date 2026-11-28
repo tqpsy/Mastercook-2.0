@@ -12,7 +12,7 @@ import { spesaDelGiorno, type BisognoDelGiorno } from '../dominio/spesa';
 import { formatta, formattaGiorno } from '../dominio/unita';
 import { Foglio } from '../ui/Foglio';
 import { Foto, riduciFoto } from '../ui/Foto';
-import { Icona } from '../ui/Icona';
+import { Icona, IconaRaccolta } from '../ui/Icona';
 import { Sigla, type SiglaPersona, sigleDi } from '../ui/Sigla';
 import { useLotti } from '../dati/lotti';
 import { ConfermaPasto, SegnaMangiato, useConferme } from './ConfermaPasto';
@@ -245,7 +245,7 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void
               return (
                 <span key={p.tipo}>
                   {i > 0 && ' · '}
-                  <span aria-hidden>{t.emoji}</span> {t.nome.toLowerCase()} {p.quando === 'oggi' ? 'oggi' : 'stasera, per domani'}
+                  <IconaRaccolta tipo={p.tipo} /> {t.nome.toLowerCase()} {p.quando === 'oggi' ? 'oggi' : 'stasera, per domani'}
                 </span>
               );
             })}
