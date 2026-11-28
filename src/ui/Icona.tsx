@@ -76,6 +76,34 @@ const DISEGNI = {
   avanti: <path d="m9 18 6-6-6-6" />,
   indietro: <path d="m15 18-6-6 6-6" />,
   chiudi: <path d="M18 6 6 18M6 6l12 12" />,
+  // Raccolta differenziata: una per tipo (src/dominio/raccolta.ts), colorate da IconaRaccolta.
+  organico: (
+    <>
+      <path d="M5 16c0-7 5-12 13-12 1.3 5-1 10-5 13-4 3-8 1-8-1Z" />
+      <path d="M6.3 17.3C9 13.5 12.5 10.8 17.3 6.8" />
+    </>
+  ),
+  vetro: <path d="M10 2.5h4v3.1c0 .45.18.87.5 1.18l.7.68c.6.58.9 1.38.9 2.22V19a2.3 2.3 0 0 1-2.3 2.3h-3.6A2.3 2.3 0 0 1 8 19V9.68c0-.84.3-1.64.9-2.22l.7-.68c.32-.31.5-.73.5-1.18V2.5Z" />,
+  plastica: (
+    <>
+      <path d="M9.7 2.5h4.6v2.5c0 .4.16.78.44 1.06l.76.76c.56.56.9 1.33.9 2.13V19a2.3 2.3 0 0 1-2.3 2.3h-4a2.3 2.3 0 0 1-2.3-2.3V8.95c0-.8.34-1.57.9-2.13l.76-.76c.28-.28.44-.66.44-1.06V2.5Z" />
+      <path d="M8 11.5h8" />
+    </>
+  ),
+  indifferenziato: (
+    <>
+      <path d="M5 7h14" />
+      <path d="M10 4h4a1 1 0 0 1 1 1v2H9V5a1 1 0 0 1 1-1Z" />
+      <path d="M6.5 7l.9 12.3a1.2 1.2 0 0 0 1.2 1.1h6.8a1.2 1.2 0 0 0 1.2-1.1L17.5 7" />
+      <path d="M10 10.5v7M14 10.5v7" />
+    </>
+  ),
+  carta: (
+    <>
+      <path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
+      <path d="M15 3v4h4" />
+    </>
+  ),
 };
 
 export type NomeIcona = keyof typeof DISEGNI;
@@ -105,6 +133,24 @@ export function IconaLuogo({ luogo, grandezza = 16 }: { luogo: 'frigo' | 'freeze
   return (
     <span className={`icona-luogo luogo-${luogo}`} aria-hidden="true">
       <Icona nome={luogo} grandezza={grandezza} />
+    </span>
+  );
+}
+
+/** Un tipo di raccolta differenziata, nel suo colore (src/dominio/raccolta.ts). */
+export function IconaRaccolta({
+  tipo,
+  grandezza = 16,
+  titolo,
+}: {
+  tipo: 'organico' | 'carta' | 'plastica' | 'vetro' | 'indifferenziato';
+  grandezza?: number;
+  /** Nome del tipo da dare in lettura a chi usa uno screen reader, quando l'icona non ha testo accanto. */
+  titolo?: string;
+}) {
+  return (
+    <span className={`icona-raccolta tipo-${tipo}`} role={titolo ? 'img' : undefined} aria-label={titolo} aria-hidden={titolo ? undefined : true}>
+      <Icona nome={tipo} grandezza={grandezza} />
     </span>
   );
 }
