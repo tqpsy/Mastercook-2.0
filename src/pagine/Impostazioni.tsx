@@ -45,17 +45,25 @@ export function Impostazioni({
     <>
       <details className="sezione">
         <summary>
+          <h2>Account</h2>
+        </summary>
+        <div className="scheda">
+          <p>
+            Accesso come <strong>{email}</strong>
+          </p>
+          <button className="bottone pieno" onClick={esci}>
+            Esci
+          </button>
+        </div>
+      </details>
+
+      <details className="sezione">
+        <summary>
           <h2>Questo dispositivo</h2>
         </summary>
         <div className="scheda">
           <SceltaTema />
-          <p>
-            Accesso come <strong>{email}</strong>
-          </p>
           <Aggiornamento />
-          <button className="bottone pieno" onClick={esci}>
-            Esci
-          </button>
         </div>
       </details>
 
