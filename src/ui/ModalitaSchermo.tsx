@@ -2,12 +2,12 @@
  * Modalità schermo: la settimana a tutto schermo, in sola lettura — per un tablet appeso in cucina (o il
  * telefono), da leggere al volo senza poter toccare per sbaglio qualcosa. Sul tablet è la stessa griglia
  * del Calendario, ingrandita; sul telefono un elenco dei giorni che scorre in verticale, uno sopra l'altro
- * invece che affiancati. Doppio tocco su un giorno apre le sue ricette; Indietro del telefono, solo in
+ * invece che affiancati. Un tocco su un giorno apre le sue ricette; Indietro del telefono, solo in
  * quella scheda, torna alla settimana restando a tutto schermo — si esce solo toccando di nuovo il logo
  * (mai con Indietro, per non uscirne per sbaglio mentre si legge). In fondo, se la famiglia l'ha impostata
  * (Impostazioni › Raccolta differenziata), la raccolta del giorno.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { righeAttive, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
@@ -19,7 +19,7 @@ import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
 import { chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { Foglio } from './Foglio';
-import { IconaRaccolta } from './Icona';
+import { Icona, IconaRaccolta } from './Icona';
 import { sigleDi } from './Sigla';
 
 const nomeTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
@@ -41,20 +41,6 @@ function CellaRaccolta({ giorno, giorniRaccolta }: { giorno: string; giorniRacco
       ))}
     </span>
   );
-}
-
-/** Due tocchi sullo stesso giorno entro poco: il primo si ricorda, il secondo apre. Una sola istanza per schermata. */
-function useDoppioTocco() {
-  const ultimi = useRef<Record<string, number>>({});
-  return (chiave: string, azione: () => void) => {
-    const ora = Date.now();
-    if (ora - (ultimi.current[chiave] ?? 0) < 400) {
-      ultimi.current[chiave] = 0;
-      azione();
-    } else {
-      ultimi.current[chiave] = ora;
-    }
-  };
 }
 
 /** Un pasto di un giorno nella griglia del tablet: come un riquadro del Menu, ma solo da guardare. */
@@ -131,7 +117,6 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
   useProlungaFissi(fine);
 
   const [giornoAperto, setGiornoAperto] = useState<string | null>(null);
-  const tocca = useDoppioTocco();
   const [ora, setOra] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setOra(new Date()), 30_000);
@@ -166,14 +151,14 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
   const famiglia = righeAttive(vista, 'famiglia')[0];
   const giorniRaccolta = raccoltaDa(famiglia?.impostazioni);
   const raccoltaConfigurata = Object.keys(giorniRaccolta).length > 0;
-  const apriGiorno = (g: string) => tocca(g, () => setGiornoAperto(g));
+  const apriGiorno = (g: string) => setGiornoAperto(g);
   const perGiornoAperto = giornoAperto ? categorie.map((c) => ({ c, portate: piatti(giornoAperto, c.valore) })).filter((x) => x.portate.length > 0) : [];
 
   return createPortal(
     <div className="schermo-settimana" role="dialog" aria-modal="true" aria-label="Modalità schermo: la settimana">
       <div className="schermo-testata">
         <button className="schermo-logo" aria-label="Esci dalla modalità schermo" onClick={esci}>
-          <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
+          <Icona nome="comprimi" grandezza={26} />
         </button>
         <div className="schermo-titolo">
           <p className="sopratitolo">Modalità schermo · sola lettura</p>
@@ -213,7 +198,7 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
             {giorni.map((g) => {
               const diOggi = g === giorno;
               return (
-                <button key={g} className="schermo-giorno" onClick={() => apriGiorno(g)} aria-label={`Apri ${dataLunga(g)} (doppio tocco)`}>
+                <button key={g} className="schermo-giorno" onClick={() => apriGiorno(g)} aria-label={`Apri ${dataLunga(g)}`}>
                   <span className={`schermo-giorno-testata${diOggi ? ' oggi' : ''}`}>
                     {nomeGiorno(g, true).toUpperCase()} <strong>{Number(g.slice(8))}</strong>
                     {diOggi && ' · oggi'}
@@ -230,8 +215,6 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
           </div>
         )}
       </div>
-
-      <div className="schermo-suggerimento">Doppio tocco su un giorno per le ricette · tocca di nuovo il logo per tornare alla modifica</div>
 
       {giornoAperto && (
         <Foglio titolo={dataLunga(giornoAperto)} chiudi={() => setGiornoAperto(null)}>
