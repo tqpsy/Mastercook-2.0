@@ -1,42 +1,159 @@
 import { describe, expect, it } from 'vitest';
-import { promemoriaRaccolta, raccoltaDa, raccoltaDaLettura, tipiDelGiorno } from './raccolta';
+import { CALENDARIO_VUOTO, type CalendarioRaccolta, promemoriaRaccolta, raccoltaDa, raccoltaDaLettura, risolviGiorno } from './raccolta';
 
-describe('raccolta differenziata', () => {
-  it('senza impostazioni: niente; valori strani si scartano, giorni ordinati e senza doppioni', () => {
-    expect(raccoltaDa(undefined)).toEqual({});
-    expect(raccoltaDa({ raccolta: 'lunedì' })).toEqual({});
-    expect(raccoltaDa({ raccolta: { organico: [3, 1, 3], carta: ['lunedì', 9, -1], sconosciuto: [1] } })).toEqual({ organico: [1, 3] });
+describe('raccolta differenziata: calendario a regole', () => {
+  it('senza impostazioni: calendario vuoto', () => {
+    expect(raccoltaDa(undefined)).toEqual(CALENDARIO_VUOTO);
+    expect(raccoltaDa({ raccolta: 'lunedì' })).toEqual(CALENDARIO_VUOTO);
   });
 
-  it('promemoria: 2026-11-27 è venerdì (giorno 5), sabato è 6', () => {
-    const giorni = { organico: [1, 4], carta: [5], plastica: [6], vetro: [0] };
-    const p = promemoriaRaccolta(giorni, '2026-11-27');
-    expect(p).toEqual([
-      { tipo: 'carta', quando: 'oggi' },
-      { tipo: 'plastica', quando: 'domani' },
+  it('regole: solo quelle che hanno senso, con i campi giusti per la loro frequenza', () => {
+    const cal = raccoltaDa({
+      raccolta: {
+        regole: [
+          { id: 'r1', tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' },
+          { id: 'r2', tipo: 'vetro', giorni: [7], frequenza: 'ogni_settimana' }, // giorno fuori range
+          { id: 'r3', tipo: 'umido', giorni: [2], frequenza: 'ogni_settimana' }, // tipo sconosciuto
+          { id: 'r4', tipo: 'carta', giorni: [3], frequenza: 'ogni_n_settimane' }, // manca ogni/ancora
+          { id: 'r5', tipo: 'carta', giorni: [3], frequenza: 'ogni_n_settimane', ogni: 2, ancora: '2026-11-02' },
+          { id: 'r6', tipo: 'indifferenziato', giorni: [5], frequenza: 'mensile' }, // manca occorrenza
+          { id: 'r7', tipo: 'indifferenziato', giorni: [5], frequenza: 'mensile', occorrenza: -1 },
+        ],
+        eccezioni: [],
+        zone: [],
+      },
+    });
+    expect(cal.regole.map((r) => r.id)).toEqual(['r1', 'r5', 'r7']);
+    expect(cal.regole[0]).toEqual({ id: 'r1', tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' });
+  });
+
+  it('eccezioni: sposta vuole una nuova data, aggiungi vuole almeno un tipo', () => {
+    const cal = raccoltaDa({
+      raccolta: {
+        regole: [],
+        eccezioni: [
+          { id: 'e1', data: '2026-12-25', azione: 'salta' },
+          { id: 'e2', data: '2026-12-26', azione: 'sposta' }, // manca nuovaData
+          { id: 'e3', data: '2026-12-26', azione: 'sposta', nuovaData: '2026-12-27', tipi: ['organico'] },
+          { id: 'e4', data: '2026-12-31', azione: 'aggiungi' }, // manca tipi
+          { id: 'e5', data: '2026-12-31', azione: 'aggiungi', tipi: ['vetro'] },
+        ],
+        zone: [],
+      },
+    });
+    expect(cal.eccezioni.map((e) => e.id)).toEqual(['e1', 'e3', 'e5']);
+  });
+
+  it('zone: solo quelle con id e nome; zonaScelta solo se è una zona vera', () => {
+    const base = { regole: [], eccezioni: [], zone: [{ id: 'a', nome: 'Zona A' }, { id: 'b' }] };
+    expect(raccoltaDa({ raccolta: { ...base, zonaScelta: 'a' } }).zonaScelta).toBe('a');
+    expect(raccoltaDa({ raccolta: { ...base, zonaScelta: 'c' } }).zonaScelta).toBeUndefined();
+    expect(raccoltaDa({ raccolta: base }).zone).toEqual([{ id: 'a', nome: 'Zona A' }]);
+  });
+
+  const organicoLunGio: CalendarioRaccolta = { regole: [{ id: 'r1', tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' }], eccezioni: [], zone: [] };
+
+  it('ogni_settimana: passa ogni lunedì e giovedì, su qualunque settimana', () => {
+    // 2026-11-30 è lunedì, 2026-12-03 è giovedì, 2026-12-01 è martedì.
+    expect(risolviGiorno(organicoLunGio, '2026-11-30')).toEqual(['organico']);
+    expect(risolviGiorno(organicoLunGio, '2026-12-03')).toEqual(['organico']);
+    expect(risolviGiorno(organicoLunGio, '2026-12-01')).toEqual([]);
+  });
+
+  it('ogni_n_settimane: settimane alterne rispetto all’ancora, in entrambe le direzioni', () => {
+    // Ancora: mercoledì 2 dicembre 2026 (quella settimana passa). Ogni 2 settimane.
+    const cal: CalendarioRaccolta = { regole: [{ id: 'r1', tipo: 'carta', giorni: [3], frequenza: 'ogni_n_settimane', ogni: 2, ancora: '2026-12-02' }], eccezioni: [], zone: [] };
+    expect(risolviGiorno(cal, '2026-12-02')).toEqual(['carta']); // la settimana dell'ancora
+    expect(risolviGiorno(cal, '2026-12-09')).toEqual([]); // la settimana dopo, no
+    expect(risolviGiorno(cal, '2026-12-16')).toEqual(['carta']); // due settimane dopo, sì
+    expect(risolviGiorno(cal, '2026-11-18')).toEqual(['carta']); // due settimane prima, sì
+    expect(risolviGiorno(cal, '2026-11-25')).toEqual([]); // una settimana prima, no
+  });
+
+  it('mensile: l’ultimo giorno della settimana scelto nel mese', () => {
+    // Novembre 2026: i sabati sono 7, 14, 21, 28. L'ultimo è il 28.
+    const cal: CalendarioRaccolta = { regole: [{ id: 'r1', tipo: 'indifferenziato', giorni: [6], frequenza: 'mensile', occorrenza: -1 }], eccezioni: [], zone: [] };
+    expect(risolviGiorno(cal, '2026-11-21')).toEqual([]);
+    expect(risolviGiorno(cal, '2026-11-28')).toEqual(['indifferenziato']);
+    // Dicembre 2026: i sabati sono 5, 12, 19, 26: l'ultimo è il 26.
+    expect(risolviGiorno(cal, '2026-12-26')).toEqual(['indifferenziato']);
+  });
+
+  it('mensile: la prima occorrenza del giorno nel mese', () => {
+    const cal: CalendarioRaccolta = { regole: [{ id: 'r1', tipo: 'plastica', giorni: [2], frequenza: 'mensile', occorrenza: 1 }], eccezioni: [], zone: [] };
+    // Novembre 2026: i martedì sono 3, 10, 17, 24. Il primo è il 3.
+    expect(risolviGiorno(cal, '2026-11-03')).toEqual(['plastica']);
+    expect(risolviGiorno(cal, '2026-11-10')).toEqual([]);
+  });
+
+  it('zona: una regola con zona vale solo per chi ha scelto quella zona', () => {
+    const cal: CalendarioRaccolta = {
+      regole: [
+        { id: 'a', tipo: 'organico', giorni: [1], frequenza: 'ogni_settimana', zona: 'nord' },
+        { id: 'b', tipo: 'organico', giorni: [2], frequenza: 'ogni_settimana', zona: 'sud' },
+      ],
+      eccezioni: [],
+      zone: [{ id: 'nord', nome: 'Zona nord' }, { id: 'sud', nome: 'Zona sud' }],
+    };
+    expect(risolviGiorno(cal, '2026-11-30', 'nord')).toEqual(['organico']); // lunedì, zona nord
+    expect(risolviGiorno(cal, '2026-12-01', 'nord')).toEqual([]); // martedì, ma zona nord non sud
+    expect(risolviGiorno(cal, '2026-12-01', 'sud')).toEqual(['organico']);
+  });
+
+  it('eccezioni: salta tutto, salta un tipo solo, aggiungi un tipo in più', () => {
+    const base: CalendarioRaccolta = {
+      regole: [
+        { id: 'a', tipo: 'organico', giorni: [5], frequenza: 'ogni_settimana' },
+        { id: 'b', tipo: 'vetro', giorni: [5], frequenza: 'ogni_settimana' },
+      ],
+      eccezioni: [],
+      zone: [],
+    };
+    // 2026-12-25 è venerdì.
+    expect(risolviGiorno(base, '2026-12-25')).toEqual(['organico', 'vetro']);
+    expect(risolviGiorno({ ...base, eccezioni: [{ id: 'e1', data: '2026-12-25', azione: 'salta' }] }, '2026-12-25')).toEqual([]);
+    expect(risolviGiorno({ ...base, eccezioni: [{ id: 'e1', data: '2026-12-25', azione: 'salta', tipi: ['vetro'] }] }, '2026-12-25')).toEqual(['organico']);
+    expect(risolviGiorno({ ...base, eccezioni: [{ id: 'e1', data: '2026-12-25', azione: 'aggiungi', tipi: ['carta'] }] }, '2026-12-25')).toEqual(['organico', 'carta', 'vetro']);
+  });
+
+  it('eccezioni: sposta toglie dalla data vecchia e aggiunge (solo quel tipo) alla data nuova', () => {
+    const base: CalendarioRaccolta = {
+      regole: [{ id: 'a', tipo: 'organico', giorni: [5], frequenza: 'ogni_settimana' }],
+      eccezioni: [{ id: 'e1', data: '2026-12-25', azione: 'sposta', nuovaData: '2026-12-26', tipi: ['organico'] }],
+      zone: [],
+    };
+    expect(risolviGiorno(base, '2026-12-25')).toEqual([]);
+    expect(risolviGiorno(base, '2026-12-26')).toEqual(['organico']);
+  });
+
+  it('il risultato della lettura con Gemini prende un id ed è pulito come le impostazioni salvate', () => {
+    const letto = raccoltaDaLettura({
+      regole: [
+        { tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' },
+        { tipo: 'vetro', giorni: [9], frequenza: 'ogni_settimana' }, // giorno non valido, scartata
+      ],
+      eccezioni: [{ data: '2026-12-25', azione: 'salta' }],
+    });
+    expect(letto.regole).toHaveLength(1);
+    expect(letto.regole[0]).toMatchObject({ tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' });
+    expect(typeof letto.regole[0].id).toBe('string');
+    expect(letto.eccezioni).toEqual([{ id: letto.eccezioni[0].id, data: '2026-12-25', azione: 'salta' }]);
+  });
+
+  it('promemoria: oggi e domani, senza doppioni se un tipo passa in entrambi', () => {
+    // 2026-11-27 è venerdì; organico lun+ven, vetro sabato.
+    const cal: CalendarioRaccolta = {
+      regole: [
+        { id: 'a', tipo: 'organico', giorni: [1, 5], frequenza: 'ogni_settimana' },
+        { id: 'b', tipo: 'vetro', giorni: [6], frequenza: 'ogni_settimana' },
+      ],
+      eccezioni: [],
+      zone: [],
+    };
+    expect(promemoriaRaccolta(cal, '2026-11-27')).toEqual([
+      { tipo: 'organico', quando: 'oggi' },
+      { tipo: 'vetro', quando: 'domani' },
     ]);
-  });
-
-  it('senza niente oggi o domani: elenco vuoto', () => {
-    expect(promemoriaRaccolta({ organico: [1] }, '2026-11-27')).toEqual([]);
-    expect(promemoriaRaccolta({}, '2026-11-27')).toEqual([]);
-  });
-
-  it('tipi del giorno: anche più di uno lo stesso giorno, nell’ordine dei tipi; niente se non configurato', () => {
-    // 2026-11-27 è venerdì (giorno 5); 2026-11-25 è mercoledì (giorno 3, in nessun elenco).
-    const giorni = { organico: [1, 4], carta: [5], plastica: [5], vetro: [0] };
-    expect(tipiDelGiorno(giorni, '2026-11-27')).toEqual(['carta', 'plastica']);
-    expect(tipiDelGiorno(giorni, '2026-11-25')).toEqual([]);
-    expect(tipiDelGiorno({}, '2026-11-27')).toEqual([]);
-  });
-
-  it('il risultato della lettura con Gemini si pulisce come le impostazioni salvate', () => {
-    expect(
-      raccoltaDaLettura([
-        { tipo: 'organico', giorni: [1, 4] },
-        { tipo: 'vetro', giorni: [] },
-      ]),
-    ).toEqual({ organico: [1, 4] });
-    expect(raccoltaDaLettura([])).toEqual({});
+    expect(promemoriaRaccolta(CALENDARIO_VUOTO, '2026-11-27')).toEqual([]);
   });
 });

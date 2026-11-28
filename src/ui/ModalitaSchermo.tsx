@@ -13,7 +13,7 @@ import { righeAttive, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
 import { chiLoMangia, type DatiMenu, descrivi, useDatiMenu, useProlungaFissi } from '../dati/menu';
 import { type CategoriaPasto, dataLunga, giorniDellaSettimana, lunedi, nomeGiorno, nomeSettimana, type PortataMenu } from '../dominio/menu';
-import { type GiorniRaccolta, raccoltaDa, TIPI_RACCOLTA, tipiDelGiorno } from '../dominio/raccolta';
+import { type CalendarioRaccolta, raccoltaDa, risolviGiorno, TIPI_RACCOLTA } from '../dominio/raccolta';
 import type { Indice } from '../dominio/ricette';
 import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
@@ -25,8 +25,8 @@ import { sigleDi } from './Sigla';
 const nomeTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
 
 /** Cosa passa in un giorno: le icone colorate dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
-function CellaRaccolta({ giorno, giorniRaccolta }: { giorno: string; giorniRaccolta: GiorniRaccolta }) {
-  const tipi = tipiDelGiorno(giorniRaccolta, giorno);
+function CellaRaccolta({ giorno, calendario }: { giorno: string; calendario: CalendarioRaccolta }) {
+  const tipi = risolviGiorno(calendario, giorno, calendario.zonaScelta);
   if (!tipi.length) {
     return (
       <span className="tenue" aria-hidden>
@@ -164,8 +164,8 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
   const conferme = vista.righe.conferma_pasto;
   const confermato = (id: string) => !!conferme?.some((x) => x.portata_id === id && x.attiva && !x.eliminato_il);
   const famiglia = righeAttive(vista, 'famiglia')[0];
-  const giorniRaccolta = raccoltaDa(famiglia?.impostazioni);
-  const raccoltaConfigurata = Object.keys(giorniRaccolta).length > 0;
+  const calendarioRaccolta = raccoltaDa(famiglia?.impostazioni);
+  const raccoltaConfigurata = calendarioRaccolta.regole.length > 0;
   const apriGiorno = (g: string) => tocca(g, () => setGiornoAperto(g));
   const perGiornoAperto = giornoAperto ? categorie.map((c) => ({ c, portate: piatti(giornoAperto, c.valore) })).filter((x) => x.portate.length > 0) : [];
 
@@ -203,7 +203,7 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
             <span className="schermo-raccolta-etichetta" aria-hidden="true" />
             {giorni.map((g) => (
               <span key={g} className="schermo-raccolta-cella">
-                <CellaRaccolta giorno={g} giorniRaccolta={giorniRaccolta} />
+                <CellaRaccolta giorno={g} calendario={calendarioRaccolta} />
               </span>
             ))}
           </div>
@@ -221,7 +221,7 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
                   {categorie.map((c) => rigaPastoTelefono(indice, dati, c, piatti(g, c.valore)))}
                   {raccoltaConfigurata && (
                     <div className="schermo-giorno-raccolta">
-                      <CellaRaccolta giorno={g} giorniRaccolta={giorniRaccolta} />
+                      <CellaRaccolta giorno={g} calendario={calendarioRaccolta} />
                     </div>
                   )}
                 </button>

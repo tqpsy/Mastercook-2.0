@@ -3,7 +3,20 @@ import { AntoninoImpostazioni } from './Antonino';
 import { VoceMioFrigo } from './MioFrigo';
 import { idDispositivo, righeAttive, useFamiglia, useVista } from '../dati/contesto';
 import { esporta, nomeFileEsportazione } from '../dati/esportazione';
-import { raccoltaDa, raccoltaDaLettura, TIPI_RACCOLTA, type TipoRaccolta } from '../dominio/raccolta';
+import {
+  type AzioneEccezione,
+  type CalendarioRaccolta,
+  type Eccezione,
+  type Frequenza,
+  raccoltaDa,
+  raccoltaDaLettura,
+  type Regola,
+  risolviGiorno,
+  TIPI_RACCOLTA,
+  type TipoRaccolta,
+  type Zona,
+} from '../dominio/raccolta';
+import { settimaneDelMese } from '../dominio/menu';
 import { oggi } from '../dominio/scadenze';
 import { spiegaMotivo } from '../dati/messaggi';
 import { VERSIONE_APP } from '../dati/tipi';
@@ -130,24 +143,286 @@ const SPIEGA_ERRORE_RACCOLTA: Record<ErroreRaccolta, string> = {
   formato: 'Questo file non lo so leggere: usa un PDF o una foto (JPEG o PNG).',
 };
 
-/** I giorni di ogni raccolta: toccando un giorno si accende o si spegne per quel tipo; si vede subito in Oggi.
- * Si possono anche leggere da una foto o un PDF del calendario del comune (Gemini): una proposta da confermare,
- * che poi compila la griglia in un colpo solo. */
+const ORDINALI_MESE = ['il primo', 'il secondo', 'il terzo', 'il quarto', 'il quinto'];
+const nomeGiornoN = (n: number) => GIORNI_RACCOLTA.find((g) => g.n === n)!.nome;
+const formattaData = (d: string) => d.split('-').reverse().join('/');
+const nomeTipoDi = (t: TipoRaccolta) => TIPI_RACCOLTA.find((x) => x.valore === t)!.nome;
+
+/** «Ogni lunedì», «Ogni 2 settimane, il mercoledì», «L'ultimo sabato del mese». */
+function descriviRegola(r: Regola): string {
+  const giorni = r.giorni.map(nomeGiornoN).join(' e ');
+  if (r.frequenza === 'ogni_settimana') return `Ogni ${giorni}`;
+  if (r.frequenza === 'ogni_n_settimane') return `Ogni ${r.ogni} settimane, il ${giorni}`;
+  const posizione = r.occorrenza === -1 ? 'l’ultimo' : ORDINALI_MESE[r.occorrenza! - 1];
+  return `${posizione} ${giorni} del mese`;
+}
+
+/** «28/11: salta vetro», «25/12: organico spostata al 27/12», «31/12: carta in più». */
+function descriviEccezione(e: Eccezione): string {
+  const tipi = e.tipi?.length ? e.tipi.map(nomeTipoDi).join(', ') : 'tutto';
+  if (e.azione === 'salta') return `${formattaData(e.data)}: salta ${tipi === 'tutto' ? tipi : tipi.toLowerCase()}`;
+  if (e.azione === 'sposta') return `${formattaData(e.data)}: ${tipi} spostata al ${formattaData(e.nuovaData!)}`;
+  return `${formattaData(e.data)}: ${tipi} in più`;
+}
+
+function meseAdiacente(mese: string, delta: number): string {
+  const [a, m] = mese.split('-').map(Number);
+  const d = new Date(Date.UTC(a, m - 1 + delta, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+const nomeMese = (mese: string) => new Date(`${mese}-01T12:00:00`).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+
+/** Il mese scelto, con le icone colorate di cosa passa in ogni giorno: per controllare le regole prima di confermarle. */
+function AnteprimaCalendario({ calendario }: { calendario: CalendarioRaccolta }) {
+  const [mese, setMese] = useState(() => oggi().slice(0, 7));
+  const oggiData = oggi();
+  const settimane = settimaneDelMese(`${mese}-01`);
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <div className="riga" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+        <button type="button" className="bottone piccolo" aria-label="Mese precedente" onClick={() => setMese((m) => meseAdiacente(m, -1))}>
+          ‹
+        </button>
+        <strong style={{ textTransform: 'capitalize' }}>{nomeMese(mese)}</strong>
+        <button type="button" className="bottone piccolo" aria-label="Mese successivo" onClick={() => setMese((m) => meseAdiacente(m, 1))}>
+          ›
+        </button>
+      </div>
+      <div className="raccolta-mese-griglia">
+        {['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((l, i) => (
+          <span key={i} className="intest">
+            {l}
+          </span>
+        ))}
+        {settimane.flat().map((g) => {
+          const tipi = risolviGiorno(calendario, g, calendario.zonaScelta);
+          const fuori = g.slice(0, 7) !== mese;
+          return (
+            <span key={g} className={`raccolta-giorno${fuori ? ' fuori' : ''}${g === oggiData ? ' oggi' : ''}`}>
+              <span className="raccolta-giorno-numero">{Number(g.slice(8))}</span>
+              <span className="raccolta-giorno-icone">
+                {tipi.map((t) => (
+                  <IconaRaccolta key={t} tipo={t} grandezza={12} titolo={nomeTipoDi(t)} />
+                ))}
+              </span>
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const FREQUENZE: { valore: Frequenza; nome: string }[] = [
+  { valore: 'ogni_settimana', nome: 'Ogni settimana' },
+  { valore: 'ogni_n_settimane', nome: 'Ogni N settimane' },
+  { valore: 'mensile', nome: 'Una volta al mese' },
+];
+
+/** La procedura guidata (secondo metodo, dopo la lettura da foto/PDF): una regola alla volta. */
+function NuovaRegola({ zone, chiudi, salva }: { zone: Zona[]; chiudi: () => void; salva: (r: Regola) => void }) {
+  const [tipo, setTipo] = useState<TipoRaccolta>('organico');
+  const [frequenza, setFrequenza] = useState<Frequenza>('ogni_settimana');
+  const [giorni, setGiorni] = useState<number[]>([]);
+  const [ogni, setOgni] = useState(2);
+  const [ancora, setAncora] = useState(oggi());
+  const [occorrenza, setOccorrenza] = useState(1);
+  const [zona, setZona] = useState('');
+
+  function cambiaGiorno(n: number) {
+    setGiorni((prima) => (prima.includes(n) ? prima.filter((g) => g !== n) : [...prima, n].sort((a, b) => a - b)));
+  }
+
+  function conferma() {
+    const r: Regola = { id: crypto.randomUUID(), tipo, giorni, frequenza };
+    if (frequenza === 'ogni_n_settimane') {
+      r.ogni = ogni;
+      r.ancora = ancora;
+    }
+    if (frequenza === 'mensile') r.occorrenza = occorrenza;
+    if (zona) r.zona = zona;
+    salva(r);
+    chiudi();
+  }
+
+  return (
+    <Foglio titolo="Nuova regola" chiudi={chiudi}>
+      <p className="tenue" style={{ marginTop: 0 }}>
+        Tipo
+      </p>
+      <div className="scelte" role="group" aria-label="Tipo di raccolta" style={{ marginBottom: 12 }}>
+        {TIPI_RACCOLTA.map((t) => (
+          <button key={t.valore} type="button" className="bottone piccolo" aria-pressed={tipo === t.valore} onClick={() => setTipo(t.valore)}>
+            <IconaRaccolta tipo={t.valore} titolo={t.nome} />
+          </button>
+        ))}
+      </div>
+
+      <p className="tenue" style={{ marginTop: 0 }}>
+        Ogni quanto
+      </p>
+      <div className="scelte" role="group" aria-label="Frequenza" style={{ marginBottom: 12 }}>
+        {FREQUENZE.map((f) => (
+          <button key={f.valore} type="button" className="bottone piccolo" aria-pressed={frequenza === f.valore} onClick={() => setFrequenza(f.valore)}>
+            {f.nome}
+          </button>
+        ))}
+      </div>
+
+      <p className="tenue" style={{ marginTop: 0 }}>
+        Giorno della settimana
+      </p>
+      <div className="scelte" role="group" aria-label="Giorni" style={{ marginBottom: 12 }}>
+        {GIORNI_RACCOLTA.map((g) => (
+          <button key={g.n} type="button" className="bottone piccolo" aria-pressed={giorni.includes(g.n)} aria-label={g.nome} onClick={() => cambiaGiorno(g.n)}>
+            {g.lettera}
+          </button>
+        ))}
+      </div>
+
+      {frequenza === 'ogni_n_settimane' && (
+        <div className="riga" style={{ gap: 8, marginBottom: 12 }}>
+          <label className="campo">
+            <span>Ogni quante settimane</span>
+            <input className="dato" type="number" min={2} max={8} value={ogni} onChange={(e) => setOgni(Number(e.target.value))} />
+          </label>
+          <label className="campo">
+            <span>Una data in cui passa</span>
+            <input className="dato" type="date" value={ancora} onChange={(e) => setAncora(e.target.value)} />
+          </label>
+        </div>
+      )}
+
+      {frequenza === 'mensile' && (
+        <label className="campo" style={{ marginBottom: 12 }}>
+          <span>Quale volta del mese</span>
+          <select className="dato" value={occorrenza} onChange={(e) => setOccorrenza(Number(e.target.value))}>
+            <option value={1}>La prima</option>
+            <option value={2}>La seconda</option>
+            <option value={3}>La terza</option>
+            <option value={4}>La quarta</option>
+            <option value={-1}>L’ultima</option>
+          </select>
+        </label>
+      )}
+
+      {zone.length > 0 && (
+        <label className="campo" style={{ marginBottom: 12 }}>
+          <span>Zona (se vale solo per una)</span>
+          <select className="dato" value={zona} onChange={(e) => setZona(e.target.value)}>
+            <option value="">Tutte</option>
+            {zone.map((z) => (
+              <option key={z.id} value={z.id}>
+                {z.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <button className="bottone primario pieno" aria-label="Aggiungi questa regola" disabled={!giorni.length} onClick={conferma}>
+        Aggiungi
+      </button>
+    </Foglio>
+  );
+}
+
+/** Un'eccezione alla volta: una festività saltata, spostata, o una raccolta in più. */
+function NuovaEccezione({ chiudi, salva }: { chiudi: () => void; salva: (e: Eccezione) => void }) {
+  const [data, setData] = useState(oggi());
+  const [azione, setAzione] = useState<AzioneEccezione>('salta');
+  const [tipi, setTipi] = useState<TipoRaccolta[]>([]);
+  const [nuovaData, setNuovaData] = useState('');
+
+  function cambiaTipo(t: TipoRaccolta) {
+    setTipi((prima) => (prima.includes(t) ? prima.filter((x) => x !== t) : [...prima, t]));
+  }
+
+  const valido = azione === 'sposta' ? !!nuovaData : azione !== 'aggiungi' || tipi.length > 0;
+
+  function conferma() {
+    const e: Eccezione = { id: crypto.randomUUID(), data, azione };
+    if (tipi.length) e.tipi = tipi;
+    if (azione === 'sposta') e.nuovaData = nuovaData;
+    salva(e);
+    chiudi();
+  }
+
+  return (
+    <Foglio titolo="Nuova eccezione" chiudi={chiudi}>
+      <label className="campo" style={{ marginBottom: 12 }}>
+        <span>Data</span>
+        <input className="dato" type="date" value={data} onChange={(e) => setData(e.target.value)} />
+      </label>
+
+      <p className="tenue" style={{ marginTop: 0 }}>
+        Cosa cambia
+      </p>
+      <div className="scelte" role="group" aria-label="Azione" style={{ marginBottom: 12 }}>
+        <button type="button" className="bottone piccolo" aria-pressed={azione === 'salta'} onClick={() => setAzione('salta')}>
+          Salta
+        </button>
+        <button type="button" className="bottone piccolo" aria-pressed={azione === 'sposta'} onClick={() => setAzione('sposta')}>
+          Sposta
+        </button>
+        <button type="button" className="bottone piccolo" aria-pressed={azione === 'aggiungi'} onClick={() => setAzione('aggiungi')}>
+          Aggiungi
+        </button>
+      </div>
+
+      <p className="tenue" style={{ marginTop: 0 }}>
+        {azione === 'salta' ? 'Quali tipi (nessuno scelto = tutti)' : 'Quali tipi'}
+      </p>
+      <div className="scelte" role="group" aria-label="Tipi coinvolti" style={{ marginBottom: 12 }}>
+        {TIPI_RACCOLTA.map((t) => (
+          <button key={t.valore} type="button" className="bottone piccolo" aria-pressed={tipi.includes(t.valore)} onClick={() => cambiaTipo(t.valore)}>
+            <IconaRaccolta tipo={t.valore} titolo={t.nome} />
+          </button>
+        ))}
+      </div>
+
+      {azione === 'sposta' && (
+        <label className="campo" style={{ marginBottom: 12 }}>
+          <span>Nuova data</span>
+          <input className="dato" type="date" value={nuovaData} onChange={(e) => setNuovaData(e.target.value)} />
+        </label>
+      )}
+
+      <button className="bottone primario pieno" aria-label="Aggiungi questa eccezione" disabled={!valido} onClick={conferma}>
+        Aggiungi
+      </button>
+    </Foglio>
+  );
+}
+
+/**
+ * Il calendario della raccolta, a regole: giorni fissi, settimane alterne, mensile, per zona, più le
+ * eccezioni delle festività. Si vede subito in Oggi e in Modalità schermo.
+ *
+ * Il metodo principale è leggere una foto o un PDF del calendario del comune (Gemini): propone le regole e
+ * le eccezioni che trova, da confermare prima di salvare. La procedura guidata, più sotto, è il secondo
+ * metodo: per chi non ha un documento, o per correggere e aggiungere a mano dopo la lettura.
+ */
 function RaccoltaDifferenziata() {
   const { esegui, famiglia, dove, utenteId } = useFamiglia();
   const vista = useVista();
   const rigaFamiglia = righeAttive(vista, 'famiglia')[0];
-  const raccolta = raccoltaDa(rigaFamiglia?.impostazioni);
+  const calendario = raccoltaDa(rigaFamiglia?.impostazioni);
   const [leggo, setLeggo] = useState(false);
   const [esito, setEsito] = useState<string | null>(null);
+  const [nuovaRegola, setNuovaRegola] = useState(false);
+  const [nuovaEccezione, setNuovaEccezione] = useState(false);
 
-  function cambia(tipo: TipoRaccolta, giorno: number) {
-    const prima = raccolta[tipo] ?? [];
-    const dopo = prima.includes(giorno) ? prima.filter((g) => g !== giorno) : [...prima, giorno].sort((a, b) => a - b);
-    const nuova = { ...raccolta };
-    if (dopo.length) nuova[tipo] = dopo;
-    else delete nuova[tipo];
-    void esegui('imposta_raccolta', { raccolta: Object.keys(nuova).length ? nuova : null });
+  function salva(nuovo: Partial<CalendarioRaccolta>) {
+    const prossimo = { ...calendario, ...nuovo };
+    void esegui('imposta_raccolta', { raccolta: prossimo.regole.length || prossimo.eccezioni.length || prossimo.zone.length ? prossimo : null });
+  }
+
+  function togliRegola(id: string) {
+    salva({ regole: calendario.regole.filter((r) => r.id !== id) });
+  }
+  function togliEccezione(id: string) {
+    salva({ eccezioni: calendario.eccezioni.filter((e) => e.id !== id) });
   }
 
   async function leggiFile(f: File) {
@@ -162,18 +437,24 @@ function RaccoltaDifferenziata() {
         setEsito(SPIEGA_ERRORE_RACCOLTA[r.errore] + (r.dettaglio ? ` (Risposta di Google: ${r.dettaglio})` : ''));
         return;
       }
-      const proposta = raccoltaDaLettura(r.raccolta);
-      const trovati = TIPI_RACCOLTA.filter((t) => proposta[t.valore]);
-      if (!trovati.length) {
-        setEsito('Non ho trovato giorni fissi per nessun tipo in questo calendario: magari cambia tra le settimane o con le festività. Impostali a mano qui sotto.');
+      const proposta = raccoltaDaLettura(r.calendario);
+      if (!proposta.regole.length && !proposta.eccezioni.length) {
+        setEsito('Non ho trovato regole né eccezioni in questo calendario: aggiungile a mano qui sotto.');
         return;
       }
-      const mancanti = TIPI_RACCOLTA.filter((t) => !proposta[t.valore]).map((t) => t.nome);
-      const domanda = `Ho letto: ${trovati.map((t) => `${t.nome.toLowerCase()} di ${proposta[t.valore]!.map((g) => GIORNI_RACCOLTA.find((x) => x.n === g)!.nome).join(' e ')}`).join(', ')}.${
-        mancanti.length ? ` Non ho trovato giorni fissi per ${mancanti.join(', ').toLowerCase()}: resta da impostare a mano.` : ''
-      } Salvo questi giorni?`;
+      const domanda = `Ho letto: ${proposta.regole.length ? proposta.regole.map((r) => `${nomeTipoDi(r.tipo).toLowerCase()} ${descriviRegola(r).toLowerCase()}`).join(', ') : 'nessuna regola fissa'}.${
+        proposta.eccezioni.length ? ` Più ${proposta.eccezioni.length} ${proposta.eccezioni.length === 1 ? 'eccezione' : 'eccezioni'} (festività).` : ''
+      } Sostituisco le regole di questi tipi e aggiungo le eccezioni?`;
       if (!window.confirm(domanda)) return;
-      await esegui('imposta_raccolta', { raccolta: { ...raccolta, ...proposta } });
+      // Le regole lette sostituiscono quelle vecchie per gli stessi tipi; le eccezioni si aggiungono.
+      const tipiLetti = new Set(proposta.regole.map((r) => r.tipo));
+      await esegui('imposta_raccolta', {
+        raccolta: {
+          ...calendario,
+          regole: [...calendario.regole.filter((r) => !tipiLetti.has(r.tipo)), ...proposta.regole],
+          eccezioni: [...calendario.eccezioni, ...proposta.eccezioni],
+        },
+      });
       setEsito('Calendario aggiornato.');
     } finally {
       setLeggo(false);
@@ -193,7 +474,7 @@ function RaccoltaDifferenziata() {
       </summary>
       <div className="scheda" role="region" aria-label="Raccolta differenziata">
         <p className="tenue" style={{ marginTop: 0 }}>
-          I giorni di ogni raccolta: in Oggi lo ricordiamo la sera prima, per preparare i sacchetti, e il giorno stesso.
+          Il calendario del comune: in Oggi e in Modalità schermo lo ricordiamo la sera prima e il giorno stesso.
         </p>
         {leggo ? (
           <p className="tenue" role="status" style={{ marginTop: 0 }}>
@@ -220,27 +501,57 @@ function RaccoltaDifferenziata() {
             {esito}
           </p>
         )}
-        {TIPI_RACCOLTA.map((t) => (
-          <div key={t.valore} style={{ marginBottom: 14 }}>
-            <p style={{ marginTop: 0, marginBottom: 6 }}>
-              <IconaRaccolta tipo={t.valore} grandezza={22} titolo={t.nome} />
-            </p>
-            <div className="scelte" role="group" aria-label={`Giorni di raccolta: ${t.nome}`}>
-              {GIORNI_RACCOLTA.map((g) => (
-                <button
-                  key={g.n}
-                  className="bottone piccolo"
-                  aria-pressed={(raccolta[t.valore] ?? []).includes(g.n)}
-                  aria-label={g.nome}
-                  onClick={() => cambia(t.valore, g.n)}
-                >
-                  {g.lettera}
+
+        {(calendario.regole.length > 0 || calendario.eccezioni.length > 0) && <AnteprimaCalendario calendario={calendario} />}
+
+        <h3 style={{ marginBottom: 6 }}>Regole</h3>
+        {calendario.regole.length === 0 ? (
+          <p className="tenue" style={{ marginTop: 0 }}>
+            Nessuna ancora: leggi un calendario qui sopra, o aggiungine una a mano.
+          </p>
+        ) : (
+          <ul className="elenco" style={{ marginBottom: 10 }}>
+            {calendario.regole.map((r) => (
+              <li key={r.id} className="riga">
+                <IconaRaccolta tipo={r.tipo} titolo={nomeTipoDi(r.tipo)} />
+                <span className="cresce">
+                  {nomeTipoDi(r.tipo)} · {descriviRegola(r)}
+                  {r.zona && ` · ${calendario.zone.find((z) => z.id === r.zona)?.nome ?? r.zona}`}
+                </span>
+                <button className="bottone pericolo piccolo" aria-label={`Togli la regola: ${nomeTipoDi(r.tipo)}, ${descriviRegola(r)}`} onClick={() => togliRegola(r.id)}>
+                  Togli
                 </button>
-              ))}
-            </div>
-          </div>
-        ))}
+              </li>
+            ))}
+          </ul>
+        )}
+        <button className="bottone piccolo" style={{ marginBottom: 16 }} onClick={() => setNuovaRegola(true)}>
+          + Aggiungi una regola
+        </button>
+
+        <h3 style={{ marginBottom: 6 }}>Eccezioni e festività</h3>
+        {calendario.eccezioni.length === 0 ? (
+          <p className="tenue" style={{ marginTop: 0 }}>
+            Nessuna ancora.
+          </p>
+        ) : (
+          <ul className="elenco" style={{ marginBottom: 10 }}>
+            {calendario.eccezioni.map((e) => (
+              <li key={e.id} className="riga">
+                <span className="cresce">{descriviEccezione(e)}</span>
+                <button className="bottone pericolo piccolo" aria-label={`Togli l’eccezione: ${descriviEccezione(e)}`} onClick={() => togliEccezione(e.id)}>
+                  Togli
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button className="bottone piccolo" onClick={() => setNuovaEccezione(true)}>
+          + Aggiungi un’eccezione
+        </button>
       </div>
+      {nuovaRegola && <NuovaRegola zone={calendario.zone} chiudi={() => setNuovaRegola(false)} salva={(r) => salva({ regole: [...calendario.regole, r] })} />}
+      {nuovaEccezione && <NuovaEccezione chiudi={() => setNuovaEccezione(false)} salva={(e) => salva({ eccezioni: [...calendario.eccezioni, e] })} />}
     </details>
   );
 }

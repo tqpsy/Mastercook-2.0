@@ -6,7 +6,7 @@
 import { riconosci, riconosciZona as riconosciZonaGemini, testoFrigo, type VistoInZona } from '../../supabase/functions/foto-frigo/nucleo';
 import { type DataGemini, leggiDataDocumento } from '../../supabase/functions/foto-frigo/data';
 import { leggiPianoDocumento, MIME_PIANO, type PianoLetto } from '../../supabase/functions/foto-frigo/piano';
-import { leggiRaccoltaDocumento, MIME_RACCOLTA, type RaccoltaLetta } from '../../supabase/functions/foto-frigo/raccolta';
+import { type CalendarioLetto, leggiRaccoltaDocumento, MIME_RACCOLTA } from '../../supabase/functions/foto-frigo/raccolta';
 import type { Riconosciuto } from '../dominio/fotoFrigo';
 import { chiamaLocale, chiaveGeminiLocale } from './locale/motore';
 import { SUPABASE_CHIAVE, SUPABASE_URL } from '../config';
@@ -212,7 +212,7 @@ export type ErroreRaccolta = ErroreFoto | 'illeggibile' | 'formato';
  * Il calendario della raccolta differenziata del comune (PDF o foto), letto da Gemini con la chiave della
  * famiglia, come il piano del nutrizionista. Il file non si salva: passa a Google e basta.
  */
-export async function leggiRaccoltaConGemini(famiglia_id: string, file: Blob, mime: string, luogo?: Luogo): Promise<{ raccolta: RaccoltaLetta[] } | { errore: ErroreRaccolta; dettaglio?: string }> {
+export async function leggiRaccoltaConGemini(famiglia_id: string, file: Blob, mime: string, luogo?: Luogo): Promise<{ calendario: CalendarioLetto } | { errore: ErroreRaccolta; dettaglio?: string }> {
   if (!MIME_RACCOLTA.includes(mime)) return { errore: 'formato' };
   if (!navigator.onLine) return { errore: 'rete' };
   if (luogo?.dove === 'locale') {
@@ -220,7 +220,7 @@ export async function leggiRaccoltaConGemini(famiglia_id: string, file: Blob, mi
       const chiave = await chiaveGeminiLocale(luogo.utenteId, famiglia_id);
       if (!chiave) return { errore: 'non_configurata' };
       const esito = await leggiRaccoltaDocumento(await base64(file), mime, chiave);
-      return 'errore' in esito ? { errore: esito.errore, dettaglio: esito.dettaglio } : { raccolta: esito.raccolta };
+      return 'errore' in esito ? { errore: esito.errore, dettaglio: esito.dettaglio } : { calendario: esito.calendario };
     } catch {
       return { errore: 'rete' };
     }
@@ -234,7 +234,7 @@ export async function leggiRaccoltaConGemini(famiglia_id: string, file: Blob, mi
       const dettaglio = typeof corpo?.dettaglio === 'string' ? corpo.dettaglio.slice(0, 200) : undefined;
       return { errore: e && ['quota', 'chiave', 'non_configurata', 'gemini', 'non_autorizzato', 'illeggibile'].includes(e) ? e : 'rete', dettaglio };
     }
-    return data?.raccolta ? { raccolta: data.raccolta as RaccoltaLetta[] } : { errore: 'illeggibile' };
+    return data?.calendario ? { calendario: data.calendario as CalendarioLetto } : { errore: 'illeggibile' };
   } catch {
     return { errore: 'rete' };
   }
