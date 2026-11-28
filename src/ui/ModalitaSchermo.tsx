@@ -19,12 +19,12 @@ import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
 import { chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { Foglio } from './Foglio';
+import { Icona } from './Icona';
 import { sigleDi } from './Sigla';
 
-const emojiTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.emoji;
 const nomeTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
 
-/** Cosa passa in un giorno: le vere emoji dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
+/** Cosa passa in un giorno: le vere icone dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
 function CellaRaccolta({ giorno, giorniRaccolta }: { giorno: string; giorniRaccolta: GiorniRaccolta }) {
   const tipi = tipiDelGiorno(giorniRaccolta, giorno);
   if (!tipi.length) {
@@ -35,11 +35,9 @@ function CellaRaccolta({ giorno, giorniRaccolta }: { giorno: string; giorniRacco
     );
   }
   return (
-    <span aria-label={`Raccolta ${dataLunga(giorno)}: ${tipi.map(nomeTipo).join(', ')}`}>
+    <span className="schermo-raccolta-icone" aria-label={`Raccolta ${dataLunga(giorno)}: ${tipi.map(nomeTipo).join(', ')}`}>
       {tipi.map((t) => (
-        <span key={t} aria-hidden>
-          {emojiTipo(t)}
-        </span>
+        <Icona key={t} nome={t} grandezza={20} />
       ))}
     </span>
   );

@@ -243,9 +243,9 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void
             {raccolta.map((p, i) => {
               const t = TIPI_RACCOLTA.find((x) => x.valore === p.tipo)!;
               return (
-                <span key={p.tipo}>
-                  {i > 0 && ' · '}
-                  <span aria-hidden>{t.emoji}</span> {t.nome.toLowerCase()} {p.quando === 'oggi' ? 'oggi' : 'stasera, per domani'}
+                <span key={p.tipo} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  {i > 0 && <span style={{ marginRight: 4 }}>·</span>}
+                  <Icona nome={t.valore} grandezza={16} /> {t.nome.toLowerCase()} {p.quando === 'oggi' ? 'oggi' : 'stasera, per domani'}
                 </span>
               );
             })}

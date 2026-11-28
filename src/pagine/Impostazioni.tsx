@@ -214,8 +214,8 @@ function RaccoltaDifferenziata() {
         )}
         {TIPI_RACCOLTA.map((t) => (
           <div key={t.valore} style={{ marginBottom: 14 }}>
-            <p style={{ marginTop: 0, marginBottom: 6 }}>
-              <span aria-hidden>{t.emoji}</span> {t.nome}
+            <p style={{ marginTop: 0, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Icona nome={t.valore} grandezza={20} /> {t.nome}
             </p>
             <div className="scelte" role="group" aria-label={`Giorni di raccolta: ${t.nome}`}>
               {GIORNI_RACCOLTA.map((g) => (

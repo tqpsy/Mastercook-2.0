@@ -4149,6 +4149,7 @@ details.sezione {
   gap: 2px;
   padding: 4px 0;
   font-size: 1.2rem;
+  color: #b7b0a2;
 }
 /* Sul telefono: in fondo alla scheda del giorno, con un filo tratteggiato sopra. */
 .schermo-giorno-raccolta {
@@ -4159,6 +4160,12 @@ details.sezione {
   padding-top: 6px;
   border-top: 1px dashed var(--bordo);
   font-size: 1.1rem;
+  color: #b7b0a2;
+}
+.schermo-raccolta-icone {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 /* Telefono: un giorno sopra l'altro, non affiancati come nella griglia del tablet. */
