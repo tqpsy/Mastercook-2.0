@@ -22,8 +22,8 @@ export function Menu() {
   const dati = useDatiMenu(vista);
   const { esegui } = useFamiglia();
   const famigliaRiga = righeAttive(vista, 'famiglia')[0];
-  const giorniRaccolta = raccoltaDa(famigliaRiga?.impostazioni);
-  const raccoltaConfigurata = Object.keys(giorniRaccolta).length > 0;
+  const calendarioRaccolta = raccoltaDa(famigliaRiga?.impostazioni);
+  const raccoltaConfigurata = calendarioRaccolta.regole.length > 0;
   const giorno = oggi();
   const [lun, setLunStato] = useState(() => lunedi(giorno));
   // Il giorno in evidenza nella griglia (di solito oggi): sul telefono è anche quello a cui scorre la settimana.
@@ -195,7 +195,7 @@ export function Menu() {
           scelto={scelto}
           cella={(g, c) => riquadro(g, c, true)}
           apriGiorno={apriGiorno}
-          raccolta={raccoltaConfigurata ? (g) => <CellaRaccolta giorno={g} giorniRaccolta={giorniRaccolta} /> : undefined}
+          raccolta={raccoltaConfigurata ? (g) => <CellaRaccolta giorno={g} calendario={calendarioRaccolta} /> : undefined}
         />
       </div>
 

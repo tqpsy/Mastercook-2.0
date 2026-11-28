@@ -1,6 +1,6 @@
 /**
  * Modalità schermo: il logo apre la settimana a tutto schermo e in sola lettura; il logo dentro, toccato di
- * nuovo, torna alla modifica. Doppio tocco su un giorno apre le sue ricette; Indietro del telefono, solo lì,
+ * nuovo, torna alla modifica. Un tocco su un giorno apre le sue ricette; Indietro del telefono, solo lì,
  * torna alla settimana restando a tutto schermo (mai uscendone per sbaglio mentre si legge).
  */
 import { expect, type Page, test } from '@playwright/test';
@@ -41,10 +41,10 @@ test('il logo entra ed esce dalla modalità schermo; la settimana si vede, sola 
   await indietro(page);
   await expect(schermo).toBeVisible();
 
-  // Doppio tocco sul giorno di oggi: si apre il dettaglio con le ricette (sul tablet è la testata della
+  // Un tocco sul giorno di oggi: si apre il dettaglio con le ricette (sul tablet è la testata della
   // griglia, sul telefono la scheda del giorno intera: in entrambi un bottone «Apri <giorno>» solo).
   const giornoOggi = schermo.getByRole('button', { name: new RegExp(`^Apri ${dataLunga(oggi())}`) });
-  await giornoOggi.dblclick();
+  await giornoOggi.click();
   const dettaglio = page.getByRole('dialog', { name: dataLunga(oggi()) });
   await expect(dettaglio).toBeVisible();
   await expect(dettaglio).toContainText(CARBONARA);
@@ -70,8 +70,11 @@ test('la raccolta differenziata di oggi, se impostata in Impostazioni, si vede n
   const oggiNome = NOMI_GIORNO[new Date().getDay()];
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await apriSezione(page, 'Raccolta differenziata');
-  const sezione = page.getByRole('region', { name: 'Raccolta differenziata' });
-  await sezione.getByRole('group', { name: 'Giorni di raccolta: Organico' }).getByRole('button', { name: oggiNome, exact: true }).click();
+  await page.getByRole('button', { name: '+ Aggiungi una regola' }).click();
+  const foglio = page.getByRole('dialog', { name: 'Nuova regola' });
+  await foglio.getByRole('button', { name: 'Organico', exact: true }).click();
+  await foglio.getByRole('button', { name: oggiNome, exact: true }).click();
+  await foglio.getByRole('button', { name: 'Aggiungi questa regola' }).click();
 
   await page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo, in sola lettura' }).click();
   const schermo = page.getByRole('dialog', { name: 'Modalità schermo: la settimana' });

@@ -3448,6 +3448,59 @@ details > summary:has(.primo-presto) {
 .icona-raccolta.tipo-carta {
   color: var(--blu);
 }
+.icona-pasto {
+  display: inline-flex;
+  vertical-align: -0.15em;
+}
+.icona-pasto svg {
+  width: 1em;
+  height: 1em;
+}
+.icona-pasto.tipo-colazione {
+  color: var(--senape);
+}
+.icona-pasto.tipo-pranzo {
+  color: var(--arancio);
+}
+.icona-pasto.tipo-cena {
+  color: var(--blu);
+}
+.raccolta-mese-griglia {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.raccolta-mese-griglia .intest {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--testo-tenue);
+  padding-bottom: 4px;
+}
+.raccolta-giorno {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 4px 0;
+  border-radius: 8px;
+}
+.raccolta-giorno.fuori {
+  opacity: 0.35;
+}
+.raccolta-giorno.oggi {
+  background: var(--primario-tenue);
+}
+.raccolta-giorno-numero {
+  font-size: 0.75rem;
+}
+.raccolta-giorno-icone {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+}
 .avanzi-vuoto {
   margin: 0;
   padding: 8px 10px;
@@ -4100,13 +4153,10 @@ details.sezione {
   height: 44px;
   border-radius: 13px;
   background: var(--primario);
+  color: #fff;
   display: grid;
   place-items: center;
   flex: none;
-}
-.schermo-logo img {
-  width: 26px;
-  height: 26px;
 }
 .schermo-titolo {
   flex: 1;
@@ -4140,7 +4190,7 @@ details.sezione {
      giorni) ha davvero tutto lo spazio che resta, e può scorrere lui invece di far scorrere la pagina. */
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  padding: 16px calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left));
+  padding: 16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   box-sizing: border-box;
   /* Colonna delle icone dei pasti: al minimo, così resta più posto ai giorni. */
   --schermo-gutter: 48px;
@@ -4170,6 +4220,13 @@ details.sezione {
 .schermo-settimana .testa-giorno {
   font-size: 1rem;
   padding: 8px 0;
+}
+/* Il bottone di ogni giorno: trasparente (con un bordo sottile) invece del riempito di .superficie-2 del
+   Calendario normale, così si vede che è un tocco solo per aprire, non un pulsante «scelto». Oggi resta
+   pieno di petrolio come sempre (.scelto, già nel Calendario). */
+.schermo-settimana .testa-giorno:not(.scelto) {
+  background: transparent;
+  border: 1px solid var(--bordo);
 }
 .schermo-settimana .testa-giorno strong {
   font-size: 1.3rem;
@@ -4227,7 +4284,8 @@ details.sezione {
   padding: 3px 10px;
   margin-bottom: 6px;
   border-radius: 999px;
-  background: var(--superficie-2);
+  background: transparent;
+  border: 1px solid var(--bordo);
   color: var(--testo-tenue);
   font-size: 0.72rem;
   font-weight: 600;
@@ -4241,6 +4299,7 @@ details.sezione {
 .schermo-giorno-testata.oggi,
 .schermo-giorno-testata.oggi strong {
   background: var(--primario);
+  border-color: var(--primario);
   color: var(--primario-testo);
 }
 .riquadro.riga {
@@ -4261,17 +4320,6 @@ details.sezione {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.schermo-suggerimento {
-  flex: none;
-  text-align: center;
-  padding: 8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))
-    calc(8px + env(safe-area-inset-left));
-  font-size: 0.8rem;
-  color: var(--testo-tenue);
-  background: var(--superficie);
-  border-top: 1px solid var(--bordo);
 }
 
 .schermo-dettaglio {

@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useVista } from '../../dati/contesto';
 import { NOME_ESITO } from '../../dominio/compatibilita';
 import { type CategoriaPasto, dataLunga, type Eccezione, nomeGiorno, ospitiDel, type PortataMenu } from '../../dominio/menu';
-import { type GiorniRaccolta, TIPI_RACCOLTA, tipiDelGiorno } from '../../dominio/raccolta';
+import { type CalendarioRaccolta, risolviGiorno, TIPI_RACCOLTA } from '../../dominio/raccolta';
 import type { Indice } from '../../dominio/ricette';
 import { ICONA_ESITO } from '../Ricette';
-import { IconaRaccolta } from '../../ui/Icona';
+import { IconaPasto, IconaRaccolta } from '../../ui/Icona';
 import { Sigla, type SiglaPersona } from '../../ui/Sigla';
 import { chiLoMangia, type DatiMenu, descrivi } from '../../dati/menu';
 import { useFinoInFondo } from './gesti';
@@ -15,8 +15,8 @@ import { EtichettaOspiti } from './ChiMangia';
 const nomeTipoRaccolta = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
 
 /** Cosa passa in un giorno: le icone colorate dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
-export function CellaRaccolta({ giorno, giorniRaccolta }: { giorno: string; giorniRaccolta: GiorniRaccolta }) {
-  const tipi = tipiDelGiorno(giorniRaccolta, giorno);
+export function CellaRaccolta({ giorno, calendario }: { giorno: string; calendario: CalendarioRaccolta }) {
+  const tipi = risolviGiorno(calendario, giorno, calendario.zonaScelta);
   if (!tipi.length) {
     return (
       <span className="tenue" aria-hidden>
@@ -98,9 +98,7 @@ export function RiquadroMenu({
       {!cella && (
         <div className="testa-riquadro">
           <h4>
-            <span className="emoji-pasto" aria-hidden>
-              {c.emoji}
-            </span>
+            <IconaPasto valore={c.valore} emoji={c.emoji} className="emoji-pasto" />
             {c.nome}
           </h4>
         </div>
@@ -259,7 +257,7 @@ export function SettimanaGriglia({
           {categorie.map((c) => (
             <div key={c.valore} style={{ display: 'contents' }}>
               <span className="testa-pasto-settimana">
-                <span aria-hidden>{c.emoji}</span>
+                <IconaPasto valore={c.valore} emoji={c.emoji} />
                 <small>{largo ? c.nome.toLowerCase() : c.nome.slice(0, 3).toLowerCase()}</small>
               </span>
               {giorni.map((g) => cella(g, c))}
