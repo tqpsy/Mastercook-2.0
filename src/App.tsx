@@ -348,7 +348,6 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
       <main className="pagina">
         {/* Il nome della scheda si vede già evidenziato nella barra: qui resta solo per il lettore dello schermo. */}
         <h1 className="solo-lettore">{titoloScheda}</h1>
-        {famigliaRiga && <p className="tenue nome-famiglia-attiva">{String(famigliaRiga.nome)}</p>}
         <AvvisoSync />
         <AvvisoLetturaFoto vai={vai} />
         <AvvisoMancanti />
@@ -378,6 +377,8 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
         <button className="logo-barra" aria-label="Modalità schermo: la settimana a tutto schermo, in sola lettura" onClick={() => attivaSchermo(true)}>
           <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
         </button>
+        {/* Il nome della famiglia: solo spazio per vederlo nella barra laterale (tablet, telefono girato). */}
+        {famigliaRiga && <p className="tenue nome-famiglia-attiva">{String(famigliaRiga.nome)}</p>}
         {schede.map((s) => (
           <button
             key={s.id}
