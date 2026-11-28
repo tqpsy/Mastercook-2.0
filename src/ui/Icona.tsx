@@ -76,6 +76,15 @@ const DISEGNI = {
   avanti: <path d="m9 18 6-6-6-6" />,
   indietro: <path d="m15 18-6-6 6-6" />,
   chiudi: <path d="M18 6 6 18M6 6l12 12" />,
+  // Esci da schermo intero: quattro angoli tirati verso il centro (come «comprimi» dei lettori video).
+  comprimi: (
+    <>
+      <path d="M6 9H9V6" />
+      <path d="M18 9H15V6" />
+      <path d="M6 15H9V18" />
+      <path d="M18 15H15V18" />
+    </>
+  ),
   // Raccolta differenziata: una per tipo (src/dominio/raccolta.ts), colorate da IconaRaccolta.
   organico: (
     <>
