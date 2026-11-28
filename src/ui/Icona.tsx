@@ -138,9 +138,18 @@ export function IconaLuogo({ luogo, grandezza = 16 }: { luogo: 'frigo' | 'freeze
 }
 
 /** Un tipo di raccolta differenziata, nel suo colore (src/dominio/raccolta.ts). */
-export function IconaRaccolta({ tipo, grandezza = 16 }: { tipo: 'organico' | 'carta' | 'plastica' | 'vetro' | 'indifferenziato'; grandezza?: number }) {
+export function IconaRaccolta({
+  tipo,
+  grandezza = 16,
+  titolo,
+}: {
+  tipo: 'organico' | 'carta' | 'plastica' | 'vetro' | 'indifferenziato';
+  grandezza?: number;
+  /** Nome del tipo da dare in lettura a chi usa uno screen reader, quando l'icona non ha testo accanto. */
+  titolo?: string;
+}) {
   return (
-    <span className={`icona-raccolta tipo-${tipo}`} aria-hidden="true">
+    <span className={`icona-raccolta tipo-${tipo}`} role={titolo ? 'img' : undefined} aria-label={titolo} aria-hidden={titolo ? undefined : true}>
       <Icona nome={tipo} grandezza={grandezza} />
     </span>
   );
