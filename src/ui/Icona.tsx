@@ -104,6 +104,28 @@ const DISEGNI = {
       <path d="M15 3v4h4" />
     </>
   ),
+  // Pasti standard (src/dominio/menu.ts), colorati da IconaPasto: tazza, piatto, scodella fumante.
+  colazione: (
+    <>
+      <rect x="5" y="9" width="11" height="9" rx="2" />
+      <path d="M16 11h1.5a2.5 2.5 0 1 1 0 5H16" />
+      <path d="M9 3c0 .9-1 1.2-1 2.1s1 1.2 1 2.1M14 3c0 .9-1 1.2-1 2.1s1 1.2 1 2.1" />
+    </>
+  ),
+  pranzo: (
+    <>
+      <circle cx="12" cy="13" r="7" />
+      <circle cx="12" cy="13" r="3.6" />
+      <path d="M12 3v3" />
+    </>
+  ),
+  cena: (
+    <>
+      <path d="M4 13a8 8 0 0 0 16 0" />
+      <path d="M9 17.5h6" />
+      <path d="M9 4c0 .9-1 1.2-1 2.1s1 1.2 1 2.1M14 4c0 .9-1 1.2-1 2.1s1 1.2 1 2.1" />
+    </>
+  ),
 };
 
 export type NomeIcona = keyof typeof DISEGNI;
@@ -151,6 +173,26 @@ export function IconaRaccolta({
   return (
     <span className={`icona-raccolta tipo-${tipo}`} role={titolo ? 'img' : undefined} aria-label={titolo} aria-hidden={titolo ? undefined : true}>
       <Icona nome={tipo} grandezza={grandezza} />
+    </span>
+  );
+}
+
+/**
+ * Un pasto nella sua intestazione: colazione, pranzo e cena hanno l'icona a linea dello stesso tile della
+ * raccolta differenziata; gli altri (spuntino, merenda, pasti creati dalla famiglia) restano con l'emoji scelta.
+ */
+export function IconaPasto({ valore, emoji, className }: { valore: string; emoji: string; className?: string }) {
+  const classi = ['icona-pasto', className].filter(Boolean).join(' ');
+  if (valore === 'colazione' || valore === 'pranzo' || valore === 'cena') {
+    return (
+      <span className={`${classi} tipo-${valore}`} aria-hidden="true">
+        <Icona nome={valore} />
+      </span>
+    );
+  }
+  return (
+    <span className={className} aria-hidden="true">
+      {emoji}
     </span>
   );
 }

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useFamiglia } from '../../dati/contesto';
 import type { CategoriaPasto } from '../../dominio/menu';
 import { Foglio } from '../../ui/Foglio';
+import { IconaPasto } from '../../ui/Icona';
 
 /** Quali pasti usa la famiglia: spuntino e merenda si accendono, altri si creano. */
 export function Pasti({ categorie, chiudi }: { categorie: CategoriaPasto[]; chiudi: () => void }) {
@@ -27,7 +28,7 @@ export function Pasti({ categorie, chiudi }: { categorie: CategoriaPasto[]; chiu
           <li key={c.valore}>
             <label className="riga" style={{ minHeight: 44 }}>
               <input type="checkbox" checked={c.attiva} onChange={(e) => accendi(c, e.target.checked)} />
-              <span aria-hidden>{c.emoji}</span>
+              <IconaPasto valore={c.valore} emoji={c.emoji} />
               <span className="cresce">{c.nome}</span>
             </label>
           </li>

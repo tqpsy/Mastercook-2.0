@@ -19,7 +19,7 @@ import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
 import { chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { Foglio } from './Foglio';
-import { IconaRaccolta } from './Icona';
+import { IconaPasto, IconaRaccolta } from './Icona';
 import { sigleDi } from './Sigla';
 
 const nomeTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
@@ -104,7 +104,7 @@ function rigaPastoTelefono(indice: Indice, dati: DatiMenu, c: CategoriaPasto, po
   if (!portate.length) {
     return (
       <div key={c.valore} className={`riquadro t-${c.valore} riga vuoto`}>
-        <span aria-hidden>{c.emoji}</span>
+        <IconaPasto valore={c.valore} emoji={c.emoji} />
         <span className="nome-piatto tenue">–</span>
       </div>
     );
@@ -112,7 +112,7 @@ function rigaPastoTelefono(indice: Indice, dati: DatiMenu, c: CategoriaPasto, po
   const [primo, ...altri] = portate;
   return (
     <div key={c.valore} className={`riquadro t-${c.valore} riga`}>
-      <span aria-hidden>{c.emoji}</span>
+      <IconaPasto valore={c.valore} emoji={c.emoji} />
       <span className="nome-piatto">{descrivi(indice, dati, primo).titolo}</span>
       {altri.length > 0 && <span className="nota-piatto">+{altri.length}</span>}
     </div>
@@ -246,9 +246,7 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
                 <div key={c.valore} className={`riquadro t-${c.valore}`}>
                   <div className="testa-riquadro">
                     <h4>
-                      <span className="emoji-pasto" aria-hidden>
-                        {c.emoji}
-                      </span>
+                      <IconaPasto valore={c.valore} emoji={c.emoji} className="emoji-pasto" />
                       {c.nome}
                     </h4>
                   </div>

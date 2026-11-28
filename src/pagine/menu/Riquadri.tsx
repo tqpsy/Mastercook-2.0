@@ -7,6 +7,7 @@ import type { Indice } from '../../dominio/ricette';
 import { ICONA_ESITO } from '../Ricette';
 import { Sigla, type SiglaPersona } from '../../ui/Sigla';
 import { chiLoMangia, type DatiMenu, descrivi } from '../../dati/menu';
+import { IconaPasto } from '../../ui/Icona';
 import { useFinoInFondo } from './gesti';
 import { EtichettaOspiti } from './ChiMangia';
 
@@ -75,9 +76,7 @@ export function RiquadroMenu({
       {!cella && (
         <div className="testa-riquadro">
           <h4>
-            <span className="emoji-pasto" aria-hidden>
-              {c.emoji}
-            </span>
+            <IconaPasto valore={c.valore} emoji={c.emoji} className="emoji-pasto" />
             {c.nome}
           </h4>
         </div>
@@ -215,7 +214,7 @@ export function SettimanaGriglia({
         {categorie.map((c) => (
           <div key={c.valore} style={{ display: 'contents' }}>
             <span className="testa-pasto-settimana">
-              <span aria-hidden>{c.emoji}</span>
+              <IconaPasto valore={c.valore} emoji={c.emoji} />
               <small>{largo ? c.nome.toLowerCase() : c.nome.slice(0, 3).toLowerCase()}</small>
             </span>
             {giorni.map((g) => cella(g, c))}
