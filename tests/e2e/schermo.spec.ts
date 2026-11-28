@@ -6,16 +6,16 @@
 import { expect, type Page, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi } from '../../src/dominio/scadenze';
-import { apri, creaFamiglia, nuovoUtente } from './aiuti';
+import { apri, apriSezione, creaFamiglia, nuovoUtente } from './aiuti';
 
+const NOMI_GIORNO = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 const CARBONARA = 'Spaghetti alla carbonara';
 const indietro = (page: Page) => page.evaluate(() => history.back());
 const salvato = (page: Page) => expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
 
-/** Dalla scheda iniziale: la carbonara a cena di oggi, nel Menu. */
+/** Dalla scheda iniziale: la carbonara a cena di oggi, nel Calendario. */
 async function carbonaraStaseraPerCena(page: Page) {
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
-  await page.getByRole('group', { name: 'Vista' }).getByRole('button', { name: 'Giorni' }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
   await page.getByRole('dialog').getByRole('button', { name: new RegExp(CARBONARA) }).click();
@@ -41,9 +41,10 @@ test('il logo entra ed esce dalla modalità schermo; la settimana si vede, sola 
   await indietro(page);
   await expect(schermo).toBeVisible();
 
-  // Doppio tocco sul giorno di oggi: si apre il dettaglio con le ricette.
-  const cellaOggi = schermo.getByRole('button', { name: new RegExp(`Apri .*${dataLunga(oggi())}`) }).filter({ hasText: CARBONARA });
-  await cellaOggi.dblclick();
+  // Doppio tocco sul giorno di oggi: si apre il dettaglio con le ricette (sul tablet è la testata della
+  // griglia, sul telefono la scheda del giorno intera: in entrambi un bottone «Apri <giorno>» solo).
+  const giornoOggi = schermo.getByRole('button', { name: new RegExp(`^Apri ${dataLunga(oggi())}`) });
+  await giornoOggi.dblclick();
   const dettaglio = page.getByRole('dialog', { name: dataLunga(oggi()) });
   await expect(dettaglio).toBeVisible();
   await expect(dettaglio).toContainText(CARBONARA);
@@ -59,4 +60,20 @@ test('il logo entra ed esce dalla modalità schermo; la settimana si vede, sola 
   await expect(schermo).toHaveCount(0);
   await expect(page.getByRole('navigation')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible();
+});
+
+test('la raccolta differenziata di oggi, se impostata in Impostazioni, si vede nella modalità schermo', async ({ browser }, info) => {
+  const luca = await nuovoUtente('Luca');
+  const { page } = await apri(browser, luca, info.project.use);
+  await creaFamiglia(page, 'Casa Schermo Raccolta');
+
+  const oggiNome = NOMI_GIORNO[new Date().getDay()];
+  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await apriSezione(page, 'Raccolta differenziata');
+  const sezione = page.getByRole('region', { name: 'Raccolta differenziata' });
+  await sezione.getByRole('group', { name: 'Giorni di raccolta: Organico' }).getByRole('button', { name: oggiNome, exact: true }).click();
+
+  await page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo, in sola lettura' }).click();
+  const schermo = page.getByRole('dialog', { name: 'Modalità schermo: la settimana' });
+  await expect(schermo.getByLabel(new RegExp(`Raccolta ${dataLunga(oggi())}: Organico`))).toBeVisible();
 });

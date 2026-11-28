@@ -1,34 +1,46 @@
 /**
  * Modalità schermo: la settimana a tutto schermo, in sola lettura — per un tablet appeso in cucina (o il
  * telefono), da leggere al volo senza poter toccare per sbaglio qualcosa. Sul tablet è la stessa griglia
- * della vista «Settimana» del Menu, ingrandita; sul telefono un elenco dei giorni che scorre in verticale,
- * come la vista «Giorni» ma tutti insieme. Doppio tocco su un giorno apre le sue ricette; Indietro del
- * telefono, solo in quella scheda, torna alla settimana restando a tutto schermo — si esce solo toccando
- * di nuovo il logo (mai con Indietro, per non uscirne per sbaglio mentre si legge).
+ * del Calendario, ingrandita; sul telefono un elenco dei giorni che scorre in verticale, uno sopra l'altro
+ * invece che affiancati. Doppio tocco su un giorno apre le sue ricette; Indietro del telefono, solo in
+ * quella scheda, torna alla settimana restando a tutto schermo — si esce solo toccando di nuovo il logo
+ * (mai con Indietro, per non uscirne per sbaglio mentre si legge). In fondo, se la famiglia l'ha impostata
+ * (Impostazioni › Raccolta differenziata), la raccolta del giorno.
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useVista } from '../dati/contesto';
+import { righeAttive, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
 import { chiLoMangia, type DatiMenu, descrivi, useDatiMenu, useProlungaFissi } from '../dati/menu';
 import { type CategoriaPasto, dataLunga, giorniDellaSettimana, lunedi, nomeGiorno, nomeSettimana, type PortataMenu } from '../dominio/menu';
+import { type GiorniRaccolta, raccoltaDa, TIPI_RACCOLTA, tipiDelGiorno } from '../dominio/raccolta';
 import type { Indice } from '../dominio/ricette';
 import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
 import { chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { Foglio } from './Foglio';
-import { Icona } from './Icona';
 import { sigleDi } from './Sigla';
 
-/**
- * Riga della raccolta differenziata: solo grafica, grigio chiaro, uguale per ogni giorno — nessun dato
- * vero finché non ci sarà da importare un calendario della raccolta (vedi il canvas «layout C»). Riserva
- * solo lo spazio e fa vedere com'è, senza dire (per ora) cosa si raccoglie in un giorno piuttosto che in un altro.
- */
-function RaccoltaDifferenziata() {
+const emojiTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.emoji;
+const nomeTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
+
+/** Cosa passa in un giorno: le vere emoji dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
+function CellaRaccolta({ giorno, giorniRaccolta }: { giorno: string; giorniRaccolta: GiorniRaccolta }) {
+  const tipi = tipiDelGiorno(giorniRaccolta, giorno);
+  if (!tipi.length) {
+    return (
+      <span className="tenue" aria-hidden>
+        –
+      </span>
+    );
+  }
   return (
-    <span className="schermo-raccolta-icona" aria-hidden="true">
-      <Icona nome="raccolta" grandezza={18} />
+    <span aria-label={`Raccolta ${dataLunga(giorno)}: ${tipi.map(nomeTipo).join(', ')}`}>
+      {tipi.map((t) => (
+        <span key={t} aria-hidden>
+          {emojiTipo(t)}
+        </span>
+      ))}
     </span>
   );
 }
@@ -153,6 +165,9 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
   const piatti = (data: string, categoria: string) => dati.portate.filter((p) => p.data === data && p.categoria === categoria);
   const conferme = vista.righe.conferma_pasto;
   const confermato = (id: string) => !!conferme?.some((x) => x.portata_id === id && x.attiva && !x.eliminato_il);
+  const famiglia = righeAttive(vista, 'famiglia')[0];
+  const giorniRaccolta = raccoltaDa(famiglia?.impostazioni);
+  const raccoltaConfigurata = Object.keys(giorniRaccolta).length > 0;
   const apriGiorno = (g: string) => tocca(g, () => setGiornoAperto(g));
   const perGiornoAperto = giornoAperto ? categorie.map((c) => ({ c, portate: piatti(giornoAperto, c.valore) })).filter((x) => x.portate.length > 0) : [];
 
@@ -181,21 +196,16 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
             categorie={categorie}
             oggiData={giorno}
             scelto={giorno}
-            cella={(g, c) => (
-              <button key={`${g}|${c.valore}`} className="schermo-tocco" onClick={() => apriGiorno(g)} aria-label={`Apri ${dataLunga(g)} (doppio tocco)`}>
-                <CellaLettura indice={indice} dati={dati} categoria={c} portate={piatti(g, c.valore)} confermato={confermato} />
-              </button>
-            )}
+            apriGiorno={apriGiorno}
+            cella={(g, c) => <CellaLettura key={`${g}|${c.valore}`} indice={indice} dati={dati} categoria={c} portate={piatti(g, c.valore)} confermato={confermato} />}
           />
         ) : null}
-        {largo && (
-          <div className="schermo-raccolta" role="group" aria-label="Raccolta differenziata: non ancora collegata a un calendario">
-            <span className="schermo-raccolta-etichetta" aria-hidden="true">
-              <Icona nome="raccolta" grandezza={16} />
-            </span>
+        {largo && raccoltaConfigurata && (
+          <div className="schermo-raccolta" role="group" aria-label="Raccolta differenziata">
+            <span className="schermo-raccolta-etichetta" aria-hidden="true" />
             {giorni.map((g) => (
               <span key={g} className="schermo-raccolta-cella">
-                <RaccoltaDifferenziata />
+                <CellaRaccolta giorno={g} giorniRaccolta={giorniRaccolta} />
               </span>
             ))}
           </div>
@@ -211,7 +221,11 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
                     {diOggi && ' · oggi'}
                   </span>
                   {categorie.map((c) => rigaPastoTelefono(indice, dati, c, piatti(g, c.valore)))}
-                  <RaccoltaDifferenziata />
+                  {raccoltaConfigurata && (
+                    <div className="schermo-giorno-raccolta">
+                      <CellaRaccolta giorno={g} giorniRaccolta={giorniRaccolta} />
+                    </div>
+                  )}
                 </button>
               );
             })}
