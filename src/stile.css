@@ -3416,6 +3416,42 @@ details > summary:has(.primo-presto) {
 .icona-raccolta.tipo-carta {
   color: var(--blu);
 }
+.raccolta-mese-griglia {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.raccolta-mese-griglia .intest {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--testo-tenue);
+  padding-bottom: 4px;
+}
+.raccolta-giorno {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 4px 0;
+  border-radius: 8px;
+}
+.raccolta-giorno.fuori {
+  opacity: 0.35;
+}
+.raccolta-giorno.oggi {
+  background: var(--primario-tenue);
+}
+.raccolta-giorno-numero {
+  font-size: 0.75rem;
+}
+.raccolta-giorno-icone {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+}
 .avanzi-vuoto {
   margin: 0;
   padding: 8px 10px;

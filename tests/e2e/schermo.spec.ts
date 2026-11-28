@@ -70,8 +70,11 @@ test('la raccolta differenziata di oggi, se impostata in Impostazioni, si vede n
   const oggiNome = NOMI_GIORNO[new Date().getDay()];
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await apriSezione(page, 'Raccolta differenziata');
-  const sezione = page.getByRole('region', { name: 'Raccolta differenziata' });
-  await sezione.getByRole('group', { name: 'Giorni di raccolta: Organico' }).getByRole('button', { name: oggiNome, exact: true }).click();
+  await page.getByRole('button', { name: '+ Aggiungi una regola' }).click();
+  const foglio = page.getByRole('dialog', { name: 'Nuova regola' });
+  await foglio.getByRole('button', { name: 'Organico', exact: true }).click();
+  await foglio.getByRole('button', { name: oggiNome, exact: true }).click();
+  await foglio.getByRole('button', { name: 'Aggiungi questa regola' }).click();
 
   await page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo, in sola lettura' }).click();
   const schermo = page.getByRole('dialog', { name: 'Modalità schermo: la settimana' });
