@@ -17,6 +17,9 @@ export function useLargo() {
 
 /** Quanto deve spostarsi il dito, e quanto più di lato che in verticale, perché sia uno scorrimento. */
 const SOGLIA_DITO = 50;
+/** Quanto vicino al bordo conta come «arrivata»: lo scroll-snap (scroll-padding-left, per l'angolo in alto a
+ * sinistra agganciato) ferma il bordo sinistro qualche pixel oltre lo zero, non esattamente a 0. */
+const SOGLIA_BORDO = 16;
 
 /**
  * Scorrimento col dito a sinistra o a destra (e frecce della tastiera): `passo(+1)` va avanti, `passo(-1)` indietro.
@@ -44,8 +47,8 @@ export function useScorrimento(passo: (verso: 1 | -1, bersaglio: Element) => voi
       if (i.scorre) {
         // Prima si scorre la griglia; si cambia settimana solo se all'inizio del gesto era già al bordo.
         const max = i.scorre.scrollWidth - i.scorre.clientWidth;
-        if (verso === 1 && i.sx < max - 4) return;
-        if (verso === -1 && i.sx > 4) return;
+        if (verso === 1 && i.sx < max - SOGLIA_BORDO) return;
+        if (verso === -1 && i.sx > SOGLIA_BORDO) return;
       }
       passo(verso, i.bersaglio);
     },
@@ -60,8 +63,8 @@ export function useScorrimento(passo: (verso: 1 | -1, bersaglio: Element) => voi
       const verso = e.key === 'ArrowRight' ? 1 : -1;
       if (scorre) {
         const max = scorre.scrollWidth - scorre.clientWidth;
-        if (verso === 1 && scorre.scrollLeft < max - 4) return;
-        if (verso === -1 && scorre.scrollLeft > 4) return;
+        if (verso === 1 && scorre.scrollLeft < max - SOGLIA_BORDO) return;
+        if (verso === -1 && scorre.scrollLeft > SOGLIA_BORDO) return;
       }
       e.preventDefault();
       passo(verso, bersaglio);

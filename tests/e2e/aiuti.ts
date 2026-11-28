@@ -73,7 +73,10 @@ export async function scorri(elemento: Locator, verso: 'avanti' | 'indietro') {
 export async function vaiAllaSettimanaDi(page: Page, data: string) {
   const giorno = page.getByRole('button', { name: `Apri ${dataLunga(data)}` });
   const griglia = page.getByRole('region', { name: 'Settimana' });
-  const verso: 'avanti' | 'indietro' = data < oggi() ? 'indietro' : 'avanti';
+  // La direzione si decide guardando il lunedì già visibile, non «oggi»: altrimenti tornare a oggi dopo essere
+  // andati avanti (o viceversa) sbaglia verso e scorre all'infinito nella direzione opposta.
+  const visibile = await griglia.locator('[data-giorno]').first().getAttribute('data-giorno');
+  const verso: 'avanti' | 'indietro' = data < (visibile ?? oggi()) ? 'indietro' : 'avanti';
   for (let i = 0; i < 8 && !(await giorno.count()); i++) {
     // Sul telefono la griglia scorre lei i giorni: si cambia settimana solo quando è già al bordo (vedi useScorrimento).
     await griglia.evaluate((el, v) => void (el.scrollLeft = v === 'avanti' ? el.scrollWidth : 0), verso);
