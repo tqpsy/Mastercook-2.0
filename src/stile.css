@@ -1601,6 +1601,8 @@ div.piatto-riquadro {
   grid-template-columns: 76px repeat(var(--giorni, 7), minmax(0, 1fr));
   gap: 8px;
   align-items: stretch;
+}
+.settimana-scroll {
   margin-bottom: 8px;
 }
 .testa-giorno {
@@ -1639,15 +1641,24 @@ div.piatto-riquadro {
   font-size: 1.5rem;
 }
 .riempi-vuoti {
-  margin: 14px 0;
-  min-height: 52px;
+  margin: 0;
+  min-height: 40px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-/* Menu: «Oggi» e «⋯» su una riga; «Riempi i vuoti» sempre a portata di pollice. */
+/* Menu: «Oggi», «Riempi i vuoti» (Antonino) e «⋯» in una sola casella, sempre uguale. */
 .comandi-menu {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   margin: 8px 0 12px;
+  padding: 6px 10px;
   gap: 8px;
+  border: 1px solid var(--bordo);
+  border-radius: 16px;
+  background: var(--superficie);
 }
 .scelte.segmenti {
   margin: 0;
@@ -1738,16 +1749,10 @@ div.piatto-riquadro {
 .riquadri.riquadri-menu-largo {
   grid-template-rows: none;
 }
-.comandi-menu.largo .riempi-vuoti {
-  margin: 0;
-  min-height: 44px;
-  background: var(--senape);
-  border-color: var(--senape);
-  color: #2b2418;
-}
-/* Settimana sul telefono: due giorni e mezzo alla volta, si scorre di lato e si ferma su un giorno. */
-.settimana-griglia.scorre {
-  grid-template-columns: 52px repeat(var(--giorni, 7), 128px);
+/* Settimana sul telefono: due giorni e mezzo alla volta, si scorre di lato e si ferma su un giorno. Lo scorrimento
+   (orizzontale qui, verticale sempre: vedi .settimana-scroll più sotto) sta sull'involucro, non sulla griglia:
+   altrimenti le righe non crescerebbero più coi piatti (vedi la nota lì). */
+.settimana-scroll.scorre {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-left: 52px;
@@ -1757,14 +1762,18 @@ div.piatto-riquadro {
   mask-image: linear-gradient(to right, #000 85%, transparent);
   scrollbar-width: none;
 }
-.settimana-griglia.scorre::-webkit-scrollbar {
+.settimana-scroll.scorre::-webkit-scrollbar {
   display: none;
 }
-.settimana-griglia.scorre > .testa-giorno {
+.settimana-scroll.scorre .settimana-griglia {
+  grid-template-columns: 52px repeat(var(--giorni, 7), 128px);
+  width: max-content;
+}
+.settimana-scroll.scorre .testa-giorno {
   scroll-snap-align: start;
 }
-.settimana-griglia.scorre > .angolo,
-.settimana-griglia.scorre .testa-pasto-settimana {
+.settimana-scroll.scorre .angolo,
+.settimana-scroll.scorre .testa-pasto-settimana {
   position: sticky;
   left: 0;
   z-index: 2;
@@ -2621,12 +2630,17 @@ details > summary:has(.primo-presto) {
     min-height: 40px;
     flex-shrink: 0;
   }
+  .comandi-menu:not(.largo) .riempi-vuoti {
+    flex-shrink: 1;
+    padding: 0 8px;
+    font-size: 0.88rem;
+  }
 }
 .settimana-griglia .testa-giorno:not(.scelto) {
   background: var(--sfondo);
 }
-/* La riga dei giorni resta sempre in vista: ancorata in cima alla griglia (che scorre lei, non la pagina, quando
-   i piatti sono tanti: vedi useFinoInFondo e .settimana-griglia.riempie più sotto). */
+/* La riga dei giorni resta sempre in vista: ancorata in cima a .settimana-scroll (che scorre lei, non la
+   pagina, quando i piatti sono tanti: vedi .settimana-scroll più sotto). */
 .settimana-griglia .testa-giorno,
 .settimana-griglia .angolo {
   position: sticky;
@@ -2638,16 +2652,14 @@ details > summary:has(.primo-presto) {
 }
 
 /* Menu senza titolo della settimana: si scorre col dito e i riquadri riempiono lo schermo (altezza da useFinoInFondo). */
-/* Riga dei comandi del Menu: ancorata in alto, una sola riga, sempre della stessa altezza. */
+/* Riga dei comandi del Menu: ancorata in alto, una sola casella (Oggi, Antonino, «⋯»), sempre della stessa altezza. */
 .comandi-menu {
   position: sticky;
   top: 0;
   z-index: 4;
   flex-wrap: nowrap;
-  height: 60px;
-  margin: 0 -16px 8px;
-  padding: 0 16px;
-  background: var(--sfondo);
+  min-height: 56px;
+  margin: 0 0 8px;
 }
 .comandi-menu .torna-oggi {
   flex-shrink: 0;
@@ -2655,14 +2667,28 @@ details > summary:has(.primo-presto) {
 .comandi-menu .torna-oggi:disabled {
   opacity: 0.4;
 }
-.settimana-griglia.riempie {
+/* Rete di sicurezza: se per qualche pixel la pagina riuscisse comunque a scorrere (tra la casella dei comandi
+   e il fondo c'è anche il margine riservato alla barra delle schede sotto), l'area della griglia resta ancorata
+   subito sotto la casella invece di scorrere via con la pagina: a scorrere restano solo le celle, dentro di sé. */
+.area-scorrevole {
+  position: sticky;
+  top: 64px;
+  z-index: 1;
+}
+.settimana-scroll {
+  /* Lo scorrimento verticale (quando i piatti sono tanti) sta qui, non sulla griglia: altrimenti un browser
+     tratta la griglia come «contenitore con scorrimento» e le righe non crescono più coi piatti (l'altezza
+     automatica dei suoi elementi diventa zero), sconfinando l'una nell'altra invece di allungarsi. L'altezza
+     (min e max uguali, calcolati da useFinoInFondo) sta in riga, impostata da lì. */
   overflow-y: auto;
-  grid-template-rows: auto repeat(var(--pasti, 3), minmax(76px, 1fr));
+}
+.settimana-griglia {
+  grid-template-rows: auto repeat(var(--pasti, 3), minmax(auto, 1fr));
   row-gap: 4px;
   column-gap: 10px;
 }
 /* I pasti di uno stesso giorno restano vicini: la colonna si legge come una corsia sola, colorata per tipo di pasto. */
-.settimana-griglia.riempie .riquadro.cella {
+.settimana-griglia .riquadro.cella {
   border-radius: 8px;
 }
 .settimana-griglia .riquadro.cella .piatto-riquadro {
@@ -2945,8 +2971,6 @@ details > summary:has(.primo-presto) {
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-.comandi-menu.largo .riempi-vuoti.con-antonino {
   padding-left: 6px;
 }
 
@@ -4115,16 +4139,18 @@ details.sezione {
   /* Colonna delle icone dei pasti: al minimo, così resta più posto ai giorni. */
   --schermo-gutter: 48px;
 }
-.schermo-settimana .settimana-griglia {
+.schermo-settimana .settimana-scroll {
   /* `useFinoInFondo` (pensato per la pagina Calendario normale) mette qui un min-height e un max-height in
-     linea, calcolati sulla pagina scorrevole: non valgono nella modalità schermo, dove questa griglia riempie
+     linea, calcolati sulla pagina scorrevole: non valgono nella modalità schermo, dove l'involucro riempie
      la sua riga di griglia (vedi .schermo-corpo). */
   min-height: 0 !important;
   max-height: none !important;
   height: 100%;
   margin-bottom: 0;
+}
+.schermo-settimana .settimana-griglia {
   grid-template-columns: var(--schermo-gutter) repeat(var(--giorni, 7), minmax(0, 1fr));
-  grid-template-rows: auto repeat(var(--pasti), minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--pasti), minmax(auto, 1fr));
 }
 .schermo-settimana .riquadro.cella {
   min-height: 0;

@@ -179,14 +179,28 @@ export function SettimanaGriglia({
     if (largo || !el) return;
     const tutti = elencoGiorni.split(',');
     const i = tutti.indexOf(scelto);
-    const colonna = el.querySelector<HTMLElement>(`[data-giorno="${tutti[Math.max(0, i)]}"]`);
-    if (colonna && i > 0) el.scrollLeft = colonna.offsetLeft - 52;
+    if (i <= 0) return;
+    const colonne = tutti.map((g) => el.querySelector<HTMLElement>(`[data-giorno="${g}"]`));
+    const massimo = el.scrollWidth - el.clientWidth;
+    // Vicino alla fine della settimana non c'è abbastanza settimana dopo per mettere il giorno scelto tutto a
+    // sinistra (sotto l'angolo agganciato): si usa il giorno più recente che ci sta, così non resta mezzo
+    // nascosto sotto l'angolo.
+    let colonna: HTMLElement | null = null;
+    for (let k = 0; k <= i; k++) {
+      const c = colonne[k];
+      if (!c || c.offsetLeft - 52 > massimo) break;
+      colonna = c;
+    }
+    if (colonna) el.scrollLeft = Math.max(0, colonna.offsetLeft - 52);
   }, [largo, elencoGiorni, scelto]);
   return (
     <>
+      {/* Lo scorrimento (e l'altezza di useFinoInFondo) stanno su questo involucro, non sulla griglia stessa:
+          se la griglia fosse lei lo scorrevole, perderebbe la crescita automatica delle righe coi piatti (le
+          celle piene sconfinerebbero in quelle sotto invece di allungare la riga). */}
       <div
         ref={scorre}
-        className={`settimana-griglia riempie${largo ? '' : ' scorre'}`}
+        className={`settimana-scroll${largo ? '' : ' scorre'}`}
         role="region"
         aria-label="Settimana"
         tabIndex={largo ? undefined : 0}
@@ -195,32 +209,36 @@ export function SettimanaGriglia({
           const max = el.scrollWidth - el.clientWidth;
           setPagina(max > 0 ? Math.round((el.scrollLeft / max) * (pagine - 1)) : 0);
         }}
-        style={{
-          ['--giorni' as string]: giorni.length,
-          ['--pasti' as string]: categorie.length,
-        }}
       >
-        <span className="angolo" />
-        {giorni.map((g) => (
-          <button
-            key={g}
-            data-giorno={g}
-            className={`testa-giorno${g === (largo ? oggiData : scelto) ? ' scelto' : ''}${g === oggiData ? ' oggi' : ''}`}
-            aria-label={`Apri ${dataLunga(g)}`}
-            onClick={() => apriGiorno(g)}
-          >
-            {nomeGiorno(g, true)} <strong>{Number(g.slice(8))}</strong>
-          </button>
-        ))}
-        {categorie.map((c) => (
-          <div key={c.valore} style={{ display: 'contents' }}>
-            <span className="testa-pasto-settimana">
-              <span aria-hidden>{c.emoji}</span>
-              <small>{largo ? c.nome.toLowerCase() : c.nome.slice(0, 3).toLowerCase()}</small>
-            </span>
-            {giorni.map((g) => cella(g, c))}
-          </div>
-        ))}
+        <div
+          className="settimana-griglia"
+          style={{
+            ['--giorni' as string]: giorni.length,
+            ['--pasti' as string]: categorie.length,
+          }}
+        >
+          <span className="angolo" />
+          {giorni.map((g) => (
+            <button
+              key={g}
+              data-giorno={g}
+              className={`testa-giorno${g === (largo ? oggiData : scelto) ? ' scelto' : ''}${g === oggiData ? ' oggi' : ''}`}
+              aria-label={`Apri ${dataLunga(g)}`}
+              onClick={() => apriGiorno(g)}
+            >
+              {nomeGiorno(g, true)} <strong>{Number(g.slice(8))}</strong>
+            </button>
+          ))}
+          {categorie.map((c) => (
+            <div key={c.valore} style={{ display: 'contents' }}>
+              <span className="testa-pasto-settimana">
+                <span aria-hidden>{c.emoji}</span>
+                <small>{largo ? c.nome.toLowerCase() : c.nome.slice(0, 3).toLowerCase()}</small>
+              </span>
+              {giorni.map((g) => cella(g, c))}
+            </div>
+          ))}
+        </div>
       </div>
       {!largo && (
         <div className="pallini-pagina" aria-hidden>

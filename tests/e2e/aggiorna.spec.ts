@@ -14,5 +14,7 @@ test('impostazioni: «Aggiorna l’app» ricarica e si torna nell’app', async 
   const ricarica = page.waitForEvent('load');
   await page.getByRole('button', { name: /Aggiorna l’app/ }).click();
   await ricarica;
-  await expect(page.getByText('Casa Aggiorna', { exact: true })).toBeVisible({ timeout: 30_000 });
+  // Dopo la ricarica si riapre sul Calendario, dove il nome della famiglia non si vede più (non c'è in
+  // nessuna scheda): la barra delle schede conferma che si è tornati nell'app, non a un accesso o un errore.
+  await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 30_000 });
 });

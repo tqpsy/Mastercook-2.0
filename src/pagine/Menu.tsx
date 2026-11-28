@@ -134,8 +134,8 @@ export function Menu() {
     </button>
   );
   const riempi = fine >= giorno && vuoti > 0 && (
-    <button className={`bottone primario riempi-vuoti con-antonino${largo ? '' : ' pieno'}`} onClick={() => setProponi(true)} aria-label="Antonino, riempi la settimana">
-      <FacciaAntonino piccola /> Riempi i vuoti{largo ? '' : ' della settimana'}
+    <button className="bottone primario riempi-vuoti con-antonino" onClick={() => setProponi(true)} aria-label="Antonino, riempi la settimana">
+      <FacciaAntonino piccola /> Riempi i vuoti
     </button>
   );
   /** Il contenuto della finestra di un giorno: come «Oggi», ma per il giorno toccato in cima alla griglia. */
@@ -173,17 +173,17 @@ export function Menu() {
 
   return (
     <>
-      {/* Ancorata in alto e sempre uguale: «Oggi», (sul tablet «Riempi i vuoti») e «⋯». */}
+      {/* Ancorata in alto, una casella sola, sempre uguale: «Oggi», «Riempi i vuoti» (Antonino) e «⋯», collegati tra loro. */}
       <div className={`riga comandi-menu${largo ? ' largo' : ''}`}>
         {tornaOggi}
+        {riempi}
         <span className="cresce" />
-        {largo && riempi}
         {altreAzioni}
       </div>
 
       <div className="area-scorrevole" {...scorrimento}>
         <SettimanaGriglia
-          riserva={largo ? 16 : 120}
+          riserva={largo ? 16 : 40}
           largo={largo}
           giorni={giorni}
           categorie={categorie}
@@ -193,8 +193,6 @@ export function Menu() {
           apriGiorno={apriGiorno}
         />
       </div>
-
-      {!largo && riempi}
 
       {nuova && (
         <NuovoPiatto
