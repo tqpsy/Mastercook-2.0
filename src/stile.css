@@ -2694,6 +2694,14 @@ details > summary:has(.primo-presto) {
 .settimana-griglia .riquadro.cella .piatto-riquadro {
   font-size: 0.9rem;
 }
+/* Raccolta differenziata: una riga in più in fondo alla griglia, con le icone colorate dei tipi del giorno. */
+.cella-raccolta-settimana {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 1.1rem;
+}
 @media (min-width: 900px),
   (orientation: landscape) and (min-width: 560px) and (max-height: 600px) {
   .settimana-griglia .riquadro.cella .piatto-riquadro {
@@ -4128,14 +4136,12 @@ details.sezione {
 .schermo-corpo {
   flex: 1;
   min-height: 0;
-  /* Griglia (non flex): la riga della settimana a 1fr e la riga della raccolta alla sua altezza naturale,
-     così la prima ha davvero lo spazio che resta e non trabocca (un 1fr dentro un flex:1 non lo garantiva). */
+  /* Griglia a una riga sola (non flex): così l'unico figlio (la settimana, o sul telefono l'elenco dei
+     giorni) ha davvero tutto lo spazio che resta, e può scorrere lui invece di far scorrere la pagina. */
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  row-gap: 8px;
+  grid-template-rows: minmax(0, 1fr);
   padding: 16px calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left));
   box-sizing: border-box;
-  overflow-y: auto;
   /* Colonna delle icone dei pasti: al minimo, così resta più posto ai giorni. */
   --schermo-gutter: 48px;
 }
@@ -4180,27 +4186,6 @@ details.sezione {
   font-size: 1.5rem;
 }
 
-/* Raccolta differenziata: una riga in più sotto la griglia, allineata alle stesse colonne (gutter + 7 giorni). */
-.schermo-raccolta {
-  flex: none;
-  display: grid;
-  grid-template-columns: var(--schermo-gutter) repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 8px;
-}
-.schermo-raccolta-etichetta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.schermo-raccolta-cella {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 4px 0;
-  font-size: 1.2rem;
-}
 /* Sul telefono: in fondo alla scheda del giorno, con un filo tratteggiato sopra. */
 .schermo-giorno-raccolta {
   display: flex;
