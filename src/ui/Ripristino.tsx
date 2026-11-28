@@ -75,7 +75,7 @@ export function Ripristino({ nomeUtente, fatto, trasporto = trasportoSupabase }:
             <strong>{String(file.tabelle.famiglia[0].nome)}</strong>, esportata il {data}: {file.conteggi.membro} persone, {file.conteggi.vincolo_alimentare} tra allergie, intolleranze ed esigenze.
           </p>
           <p>Verrà creata una famiglia nuova, separata da quelle che hai già. Gli inviti e gli accessi non vengono ripristinati.</p>
-          <button className="bottone primario pieno" onClick={() => void ripristina(file, `${String(file.tabelle.famiglia[0].nome)} (ripristinata)`)} disabled={attendi}>
+          <button className="bottone primario pieno" onClick={() => void ripristina(file, String(file.tabelle.famiglia[0].nome))} disabled={attendi}>
             {attendi ? 'Ripristino…' : 'Ripristina in una famiglia nuova'}
           </button>
         </div>

@@ -19,12 +19,12 @@ import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
 import { chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { Foglio } from './Foglio';
-import { Icona } from './Icona';
+import { IconaRaccolta } from './Icona';
 import { sigleDi } from './Sigla';
 
 const nomeTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
 
-/** Cosa passa in un giorno: le vere icone dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
+/** Cosa passa in un giorno: le icone colorate dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
 function CellaRaccolta({ giorno, giorniRaccolta }: { giorno: string; giorniRaccolta: GiorniRaccolta }) {
   const tipi = tipiDelGiorno(giorniRaccolta, giorno);
   if (!tipi.length) {
@@ -35,9 +35,9 @@ function CellaRaccolta({ giorno, giorniRaccolta }: { giorno: string; giorniRacco
     );
   }
   return (
-    <span className="schermo-raccolta-icone" aria-label={`Raccolta ${dataLunga(giorno)}: ${tipi.map(nomeTipo).join(', ')}`}>
+    <span aria-label={`Raccolta ${dataLunga(giorno)}: ${tipi.map(nomeTipo).join(', ')}`}>
       {tipi.map((t) => (
-        <Icona key={t} nome={t} grandezza={20} />
+        <IconaRaccolta key={t} tipo={t} grandezza={18} />
       ))}
     </span>
   );

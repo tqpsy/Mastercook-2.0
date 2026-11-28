@@ -7,7 +7,6 @@ import { piuGiorni } from './scadenze';
 
 export type TipoRaccolta = 'organico' | 'carta' | 'plastica' | 'vetro' | 'indifferenziato';
 
-/** `valore` è anche il nome dell'icona in `ui/Icona.tsx` (una forma per tipo, non un'emoji). */
 export const TIPI_RACCOLTA: { valore: TipoRaccolta; nome: string }[] = [
   { valore: 'organico', nome: 'Organico' },
   { valore: 'carta', nome: 'Carta e cartone' },
