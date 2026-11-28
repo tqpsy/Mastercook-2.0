@@ -3416,6 +3416,23 @@ details > summary:has(.primo-presto) {
 .icona-raccolta.tipo-carta {
   color: var(--blu);
 }
+.icona-pasto {
+  display: inline-flex;
+  vertical-align: -0.15em;
+}
+.icona-pasto svg {
+  width: 1em;
+  height: 1em;
+}
+.icona-pasto.tipo-colazione {
+  color: var(--senape);
+}
+.icona-pasto.tipo-pranzo {
+  color: var(--arancio);
+}
+.icona-pasto.tipo-cena {
+  color: var(--blu);
+}
 .raccolta-mese-griglia {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
