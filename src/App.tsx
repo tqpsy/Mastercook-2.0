@@ -61,6 +61,27 @@ function codiceInvitoDalLink(): string | null {
   return leggi<string>(CHIAVE_INVITO);
 }
 
+/**
+ * Schermo di avvio (fase «carico»): il contorno si disegna una volta, poi il logo si riempie dal basso.
+ * Se l'attesa si allunga resta un respiro leggero di sola opacità: niente da ridisegnare, niente tremolii.
+ */
+function SchermoAvvio() {
+  const [contornoFatto, setContornoFatto] = useState(false);
+  const [livelloFatto, setLivelloFatto] = useState(false);
+  const classi = `avvio-logo${contornoFatto ? ' livello-su' : ''}${livelloFatto ? ' attesa' : ''}`;
+  return (
+    <main className="avvio-schermo">
+      <div className={classi}>
+        <img className="avvio-spento" src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
+        <img className="avvio-pieno" src={`${import.meta.env.BASE_URL}icona.svg`} alt="" onAnimationEnd={() => setLivelloFatto(true)} />
+        <svg className="avvio-contorno" viewBox="0 0 100 100" aria-hidden="true">
+          <rect x="2" y="2" width="96" height="96" rx="20" pathLength={100} onAnimationEnd={() => setContornoFatto(true)} />
+        </svg>
+      </div>
+    </main>
+  );
+}
+
 export function App() {
   if (!configurato) {
     return (
@@ -169,7 +190,7 @@ function ConAccesso() {
 
   switch (fase.tipo) {
     case 'carico':
-      return null;
+      return <SchermoAvvio />;
     case 'accesso':
       return <Accesso invito={!!invito} />;
     case 'consenso':
