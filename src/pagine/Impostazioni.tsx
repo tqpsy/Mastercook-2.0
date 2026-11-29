@@ -424,6 +424,7 @@ function RaccoltaDifferenziata() {
   const [fase, setFase] = useState<FaseLetturaRaccolta>('preparo');
   const [secondi, setSecondi] = useState(0);
   const [esito, setEsito] = useState<string | null>(null);
+  const [proposta, setProposta] = useState<{ regole: Regola[]; eccezioni: Eccezione[] } | null>(null);
   const [nuovaRegola, setNuovaRegola] = useState(false);
   const [nuovaEccezione, setNuovaEccezione] = useState(false);
 
@@ -460,28 +461,30 @@ function RaccoltaDifferenziata() {
         setEsito(SPIEGA_ERRORE_RACCOLTA[r.errore] + (r.dettaglio ? ` (Risposta di Google: ${r.dettaglio})` : ''));
         return;
       }
-      const proposta = raccoltaDaLettura(r.calendario);
-      if (!proposta.regole.length && !proposta.eccezioni.length) {
+      const letto = raccoltaDaLettura(r.calendario);
+      if (!letto.regole.length && !letto.eccezioni.length) {
         setEsito('Non ho trovato regole né eccezioni in questo calendario: aggiungile a mano qui sotto.');
         return;
       }
-      const domanda = `Ho letto: ${proposta.regole.length ? proposta.regole.map((r) => `${nomeTipoDi(r.tipo).toLowerCase()} ${descriviRegola(r).toLowerCase()}`).join(', ') : 'nessuna regola fissa'}.${
-        proposta.eccezioni.length ? ` Più ${proposta.eccezioni.length} ${proposta.eccezioni.length === 1 ? 'eccezione' : 'eccezioni'} (festività).` : ''
-      } Sostituisco le regole di questi tipi e aggiungo le eccezioni?`;
-      if (!window.confirm(domanda)) return;
-      // Le regole lette sostituiscono quelle vecchie per gli stessi tipi; le eccezioni si aggiungono.
-      const tipiLetti = new Set(proposta.regole.map((r) => r.tipo));
-      await esegui('imposta_raccolta', {
-        raccolta: {
-          ...calendario,
-          regole: [...calendario.regole.filter((r) => !tipiLetti.has(r.tipo)), ...proposta.regole],
-          eccezioni: [...calendario.eccezioni, ...proposta.eccezioni],
-        },
-      });
-      setEsito('Calendario aggiornato.');
+      setProposta(letto);
     } finally {
       setLeggo(false);
     }
+  }
+
+  async function confermaProposta() {
+    if (!proposta) return;
+    // Le regole lette sostituiscono quelle vecchie per gli stessi tipi; le eccezioni si aggiungono.
+    const tipiLetti = new Set(proposta.regole.map((r) => r.tipo));
+    await esegui('imposta_raccolta', {
+      raccolta: {
+        ...calendario,
+        regole: [...calendario.regole.filter((r) => !tipiLetti.has(r.tipo)), ...proposta.regole],
+        eccezioni: [...calendario.eccezioni, ...proposta.eccezioni],
+      },
+    });
+    setProposta(null);
+    setEsito('Calendario aggiornato.');
   }
 
   function scegli(e: ChangeEvent<HTMLInputElement>) {
@@ -592,6 +595,48 @@ function RaccoltaDifferenziata() {
       </div>
       {nuovaRegola && <NuovaRegola zone={calendario.zone} chiudi={() => setNuovaRegola(false)} salva={(r) => salva({ regole: [...calendario.regole, r] })} />}
       {nuovaEccezione && <NuovaEccezione chiudi={() => setNuovaEccezione(false)} salva={(e) => salva({ eccezioni: [...calendario.eccezioni, e] })} />}
+      {proposta && (
+        <Foglio titolo="Ho letto questo calendario" chiudi={() => setProposta(null)}>
+          <p className="tenue" style={{ marginTop: 0 }}>
+            Le regole di questi tipi sostituiscono quelle che avevi; le eccezioni si aggiungono a quelle che avevi già.
+          </p>
+          {proposta.regole.length > 0 && (
+            <>
+              <h3 style={{ marginBottom: 6 }}>Regole</h3>
+              <ul className="elenco" style={{ marginBottom: 14 }}>
+                {proposta.regole.map((r, i) => (
+                  <li key={i} className="riga">
+                    <IconaRaccolta tipo={r.tipo} titolo={nomeTipoDi(r.tipo)} />
+                    <span className="cresce">
+                      {nomeTipoDi(r.tipo)} · {descriviRegola(r)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {proposta.eccezioni.length > 0 && (
+            <>
+              <h3 style={{ marginBottom: 6 }}>Eccezioni e festività</h3>
+              <ul className="elenco" style={{ marginBottom: 14 }}>
+                {proposta.eccezioni.map((e, i) => (
+                  <li key={i} className="riga">
+                    <span className="cresce">{descriviEccezione(e)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div className="riga" style={{ gap: 8, justifyContent: 'flex-end' }}>
+            <button className="bottone piccolo" onClick={() => setProposta(null)}>
+              Annulla
+            </button>
+            <button className="bottone primario piccolo" onClick={() => void confermaProposta()}>
+              Sostituisci e aggiungi
+            </button>
+          </div>
+        </Foglio>
+      )}
     </details>
   );
 }
