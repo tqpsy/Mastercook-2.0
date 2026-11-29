@@ -65,7 +65,7 @@ function codiceInvitoDalLink(): string | null {
  * Schermo di avvio (fase «carico»): il contorno si disegna una volta, poi il logo si riempie dal basso.
  * Se l'attesa si allunga resta un respiro leggero di sola opacità: niente da ridisegnare, niente tremolii.
  */
-function SchermoAvvio() {
+function SchermoAvvio({ completata }: { completata: () => void }) {
   const [contornoFatto, setContornoFatto] = useState(false);
   const [livelloFatto, setLivelloFatto] = useState(false);
   const classi = `avvio-logo${contornoFatto ? ' livello-su' : ''}${livelloFatto ? ' attesa' : ''}`;
@@ -73,7 +73,15 @@ function SchermoAvvio() {
     <main className="avvio-schermo">
       <div className={classi}>
         <img className="avvio-spento" src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
-        <img className="avvio-pieno" src={`${import.meta.env.BASE_URL}icona.svg`} alt="" onAnimationEnd={() => setLivelloFatto(true)} />
+        <img
+          className="avvio-pieno"
+          src={`${import.meta.env.BASE_URL}icona.svg`}
+          alt=""
+          onAnimationEnd={() => {
+            setLivelloFatto(true);
+            completata();
+          }}
+        />
         <svg className="avvio-contorno" viewBox="0 0 100 100" aria-hidden="true">
           <rect x="2" y="2" width="96" height="96" rx="20" pathLength={100} onAnimationEnd={() => setContornoFatto(true)} />
         </svg>
@@ -188,43 +196,59 @@ function ConAccesso() {
 
   const nomeGoogle = String(auth?.user.user_metadata?.given_name ?? auth?.user.user_metadata?.name ?? '').split(' ')[0];
 
-  switch (fase.tipo) {
-    case 'carico':
-      return <SchermoAvvio />;
-    case 'accesso':
-      return <Accesso invito={!!invito} />;
-    case 'consenso':
-      return <Consenso fatto={() => setRiprova((n) => n + 1)} esci={() => void esci()} />;
-    case 'invito':
-      return (
-        <Invito
-          codice={fase.codice}
-          nomeSuggerito={nomeGoogle}
-          entrato={apri}
-          annulla={() => {
-            scrivi(CHIAVE_INVITO, null);
-            setInvito(null);
-          }}
-        />
-      );
-    case 'nuova':
-      return <NuovaFamiglia nomeSuggerito={nomeGoogle} creata={apri} utenteId={utenteId!} />;
-    case 'errore':
-      return (
-        <main className="centrata">
-          <div className="avviso errore">{fase.testo}</div>
-          <button className="bottone primario" onClick={() => setRiprova((n) => n + 1)}>
-            Riprova
-          </button>
-        </main>
-      );
-    case 'pronta':
-      return (
-        <FamigliaAperta key={`${fase.sessione.utenteId}:${fase.sessione.famiglia}:${fase.sessione.ruolo}:${fase.sessione.dove}`} sessione={fase.sessione}>
-          <Guscio email={auth?.user.email ?? ''} apriFamiglia={apri} />
-        </FamigliaAperta>
-      );
+  // L'animazione dello schermo di avvio si vede sempre almeno una volta per intero: se l'accesso è già pronto
+  // prima che il contorno e il livello abbiano finito, resta comunque davanti finché non arrivano in fondo
+  // (altrimenti su una rete veloce sparirebbe a metà, o del tutto, prima di essere notata). Una volta mostrata,
+  // non torna più: fasi come «carico» possono ripresentarsi più avanti (un invito in arrivo) senza riaprirla.
+  // Con «meno movimento» parte già finita: niente da animare, niente onAnimationEnd ad avvisare quando è fatto.
+  const [animazioneFinita, setAnimazioneFinita] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [schermoAvvioFatto, setSchermoAvvioFatto] = useState(false);
+  if (!schermoAvvioFatto && fase.tipo !== 'carico' && animazioneFinita) setSchermoAvvioFatto(true);
+
+  const contenuto = (() => {
+    switch (fase.tipo) {
+      case 'carico':
+        return null;
+      case 'accesso':
+        return <Accesso invito={!!invito} />;
+      case 'consenso':
+        return <Consenso fatto={() => setRiprova((n) => n + 1)} esci={() => void esci()} />;
+      case 'invito':
+        return (
+          <Invito
+            codice={fase.codice}
+            nomeSuggerito={nomeGoogle}
+            entrato={apri}
+            annulla={() => {
+              scrivi(CHIAVE_INVITO, null);
+              setInvito(null);
+            }}
+          />
+        );
+      case 'nuova':
+        return <NuovaFamiglia nomeSuggerito={nomeGoogle} creata={apri} utenteId={utenteId!} />;
+      case 'errore':
+        return (
+          <main className="centrata">
+            <div className="avviso errore">{fase.testo}</div>
+            <button className="bottone primario" onClick={() => setRiprova((n) => n + 1)}>
+              Riprova
+            </button>
+          </main>
+        );
+      case 'pronta':
+        return (
+          <FamigliaAperta key={`${fase.sessione.utenteId}:${fase.sessione.famiglia}:${fase.sessione.ruolo}:${fase.sessione.dove}`} sessione={fase.sessione}>
+            <Guscio email={auth?.user.email ?? ''} apriFamiglia={apri} />
+          </FamigliaAperta>
+        );
+    }
+  })();
+
+  if (!schermoAvvioFatto && (fase.tipo === 'carico' || !animazioneFinita)) {
+    return <SchermoAvvio completata={() => setAnimazioneFinita(true)} />;
   }
+  return contenuto;
 }
 
 type Scheda = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze' | 'famiglia' | 'impostazioni';
