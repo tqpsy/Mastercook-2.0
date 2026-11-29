@@ -17,7 +17,7 @@ import { raccoltaDa } from '../dominio/raccolta';
 import type { Indice } from '../dominio/ricette';
 import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
-import { CellaRaccolta, chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
+import { CellaRaccolta, chiMangia, formattaPorzioni, PIATTI_VISIBILI_IN_CELLA, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { Foglio } from './Foglio';
 import { Icona, IconaPasto } from './Icona';
 import { sigleDi } from './Sigla';
@@ -43,10 +43,12 @@ function CellaLettura({
       </div>
     );
   }
+  const mostrate = portate.slice(0, PIATTI_VISIBILI_IN_CELLA);
+  const altriNascosti = portate.length - mostrate.length;
   return (
     <div className={`riquadro t-${c.valore} cella`}>
       <ul className="piatti-riquadro">
-        {portate.map((p) => {
+        {mostrate.map((p) => {
           const d = descrivi(indice, dati, p);
           return (
             <li key={p.id}>
@@ -59,6 +61,11 @@ function CellaLettura({
             </li>
           );
         })}
+        {altriNascosti > 0 && (
+          <li>
+            <p className="nota-piatto piu-piatti">+{altriNascosti} altri</p>
+          </li>
+        )}
       </ul>
     </div>
   );

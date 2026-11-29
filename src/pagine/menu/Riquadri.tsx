@@ -60,6 +60,9 @@ export function SigleDi({ sigle, chi }: { sigle: Map<string, SiglaPersona>; chi:
   );
 }
 
+/** Quanti piatti stare in una cella della settimana prima di riassumere il resto con «+N altri». */
+export const PIATTI_VISIBILI_IN_CELLA = 2;
+
 /**
  * Un pasto di un giorno come riquadro, uguale a quelli di Oggi: i piatti con le sigle di chi li mangia
  * (tocco = scheda del piatto), gli ospiti, «+» per aggiungere. `cella`: la versione compatta della settimana.
@@ -93,6 +96,10 @@ export function RiquadroMenu({
   const confermato = (id: string) => !!conferme?.some((x) => x.portata_id === id && x.attiva && !x.eliminato_il);
   const etichetta = `Aggiungi a ${c.nome.toLowerCase()} di ${dataLunga(data)}`;
   const vuoto = portate.length === 0;
+  // Nella settimana (cella) non più di PIATTI_VISIBILI_IN_CELLA piatti, altrimenti un giorno pieno
+  // allungherebbe la riga per tutti gli altri: gli altri si vedono aprendo il giorno.
+  const mostrate = cella ? portate.slice(0, PIATTI_VISIBILI_IN_CELLA) : portate;
+  const altriNascosti = portate.length - mostrate.length;
   return (
     <div className={`riquadro t-${c.valore}${vuoto ? ' vuoto' : ''}${cella ? ' cella' : ''}`}>
       {!cella && (
@@ -116,7 +123,7 @@ export function RiquadroMenu({
         </button>
       ) : (
         <ul className="piatti-riquadro">
-          {portate.map((p) => {
+          {mostrate.map((p) => {
             const d = descrivi(indice, dati, p);
             const nota = [p.avanzo_di && 'avanzo', d.dopo > 0 && `+${d.dopo.toLocaleString('it-IT')} per i giorni dopo`, p.in_attesa && 'in invio'].filter(Boolean).join(' · ');
             return (
@@ -134,23 +141,30 @@ export function RiquadroMenu({
                     {d.eccezioni.length > 0 && ` · ${chiLoMangia(dati, d.eccezioni)}`}
                   </span>
                 </button>
-                {/* I piatti a parte (Sara mangia altro) con la sua sigla: si aprono sulla scheda del piatto. */}
-                {d.eccezioni
-                  .filter((e) => e.tipo === 'alternativa')
-                  .map((e) => {
-                    const persona = dati.persone.find((x) => x.id === e.membro_id);
-                    if (!persona) return null;
-                    const titolo = (e.ricetta_id ? indice.perId.get(e.ricetta_id)?.titolo : null) ?? e.testo ?? 'altro';
-                    return (
-                      <button key={e.id} className="piatto-riquadro a-parte" onClick={() => apri(p.id)} aria-label={`Apri ${titolo} (per ${persona.nome})`}>
-                        <span className="nome-piatto">{titolo}</span>
-                        {dati.persone.length > 1 && <SigleDi sigle={sigle} chi={[persona.id]} />}
-                      </button>
-                    );
-                  })}
+                {/* I piatti a parte (Sara mangia altro) con la sua sigla: si aprono sulla scheda del piatto.
+                    Non in cella, per restare compatti: si vedono aprendo il giorno o il piatto. */}
+                {!cella &&
+                  d.eccezioni
+                    .filter((e) => e.tipo === 'alternativa')
+                    .map((e) => {
+                      const persona = dati.persone.find((x) => x.id === e.membro_id);
+                      if (!persona) return null;
+                      const titolo = (e.ricetta_id ? indice.perId.get(e.ricetta_id)?.titolo : null) ?? e.testo ?? 'altro';
+                      return (
+                        <button key={e.id} className="piatto-riquadro a-parte" onClick={() => apri(p.id)} aria-label={`Apri ${titolo} (per ${persona.nome})`}>
+                          <span className="nome-piatto">{titolo}</span>
+                          {dati.persone.length > 1 && <SigleDi sigle={sigle} chi={[persona.id]} />}
+                        </button>
+                      );
+                    })}
               </li>
             );
           })}
+          {altriNascosti > 0 && (
+            <li>
+              <p className="nota-piatto piu-piatti">+{altriNascosti} altri</p>
+            </li>
+          )}
         </ul>
       )}
       {!vuoto && !cella && largo && (
