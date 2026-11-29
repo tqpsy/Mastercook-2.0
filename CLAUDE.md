@@ -39,3 +39,9 @@ npm run valuta:scontrini   # misura la lettura degli scontrini (corpus in tests/
 ```
 Velocità: `scripts/velocita/` (semina una famiglia sul server di prova, serve una build, misura su un telefono simulato lento; istruzioni in testa ai file).
 La CI (`.github/workflows/ci.yml`) esegue gli stessi passi. A ogni push su `main`, `pubblica.yml` applica le migrazioni (Supabase CLI fissata a 2.122.1) e pubblica su GitHub Pages.
+
+## Flusso con git (per risparmiare tempo e token)
+- Modifiche piccole e a basso rischio (testo, CSS, pulizia di codice morto, refactor senza cambio di comportamento): `npm run lint && npm run typecheck`, poi commit e push diretti sul branch di sviluppo, senza aprire una PR.
+- Modifiche a `src/dominio/` o `src/dati/`: aggiungere `npm test` (dominio, è rapido) prima del push.
+- Migrazioni in `supabase/migrations/`, flussi complessi coperti da Playwright, CI/CD o dipendenze: apri una PR e aspetta la CI invece di far girare tutto in locale.
+- Il push su `main` resta sempre da confermare esplicitamente con Luca: applica le migrazioni e pubblica subito l'app.

@@ -22,6 +22,14 @@
     <meta property="og:locale" content="it_IT" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>Mastercook</title>
+    <style>
+      /* Finché React non ha ancora disegnato niente, la radice è vuota: sfondo petrolio subito invece del
+         bianco di default, senza un elemento a parte che dovrebbe poi sparire da sola. */
+      #radice:empty {
+        min-height: 100vh;
+        background: #12656f;
+      }
+    </style>
   </head>
   <body>
     <div id="radice"></div>
