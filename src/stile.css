@@ -4240,7 +4240,9 @@ details.sezione {
    Calendario normale, così si vede che è un tocco solo per aprire, non un pulsante «scelto». Oggi resta
    pieno di petrolio come sempre (.scelto, già nel Calendario). */
 .schermo-settimana .testa-giorno:not(.scelto) {
-  background: transparent;
+  /* Opaco (non trasparente): il tasto resta ancorato in cima allo scorrimento verticale, e se fosse
+     trasparente le schede dei pasti ci scorrerebbero sotto a vista invece che restarne coperte. */
+  background: var(--sfondo);
   border: 1px solid var(--bordo);
 }
 .schermo-settimana .testa-giorno strong {
