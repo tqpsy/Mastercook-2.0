@@ -3,7 +3,7 @@ import Dexie from 'dexie';
 import { Activity, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { configurato } from './config';
 import { Archivio } from './dati/archivio';
-import { FamigliaAperta, nomeArchivio, type Sessione, useFamiglia, useVista } from './dati/contesto';
+import { FamigliaAperta, nomeArchivio, righeAttive, type Sessione, useFamiglia, useVista } from './dati/contesto';
 import { ErroreRete } from './dati/tipi';
 import { Accesso } from './pagine/Accesso';
 import { Casa } from './pagine/Casa';
@@ -291,6 +291,9 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   useEffect(() => {
     riprendiLettura(famiglia);
   }, [famiglia]);
+  // Il nome della famiglia aperta: si vede sotto il logo, solo nella barra laterale (tablet, telefono girato).
+  const vista = useVista();
+  const famigliaRiga = righeAttive(vista, 'famiglia')[0];
   const avvisi = useAvvisi();
   const schede = useMemo(
     () =>
@@ -374,6 +377,8 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
         <button className="logo-barra" aria-label="Modalità schermo: la settimana a tutto schermo, in sola lettura" onClick={() => attivaSchermo(true)}>
           <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
         </button>
+        {/* Il nome della famiglia: solo spazio per vederlo nella barra laterale (tablet, telefono girato). */}
+        {famigliaRiga && <p className="tenue nome-famiglia-attiva">{String(famigliaRiga.nome)}</p>}
         {schede.map((s) => (
           <button
             key={s.id}

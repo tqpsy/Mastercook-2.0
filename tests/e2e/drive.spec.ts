@@ -37,8 +37,7 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await expect(spiegazione.getByText(/Non vede, non legge e non tocca/)).toBeVisible();
   await expect(spiegazione.getByText(/non passa dal server di Mastercook/)).toBeVisible();
   await spiegazione.getByRole('button', { name: 'Ho capito, continua' }).click();
-  // Si apre sul Calendario, dove il nome della famiglia non si vede (non c'è più in nessuna scheda): si aspetta
-  // la barra delle schede, segno che si è entrati nell'app.
+  // Si apre sul Calendario: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(a.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
 
   // La prima copia si salva da sola, nella cartella Mastercook.

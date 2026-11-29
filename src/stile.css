@@ -277,6 +277,10 @@ p {
   height: 24px;
   display: block;
 }
+/* Niente spazio nella barra in basso del telefono: il nome si vede solo nella barra laterale (sotto). */
+.schede .nome-famiglia-attiva {
+  display: none;
+}
 
 .scheda {
   background: var(--superficie);
@@ -1011,11 +1015,18 @@ button.etichetta {
   .schede .logo-barra {
     width: 48px;
     height: 48px;
-    margin: 0 0 18px 8px;
+    margin: 0 0 4px 8px;
   }
   .schede .logo-barra img {
     width: 32px;
     height: 32px;
+  }
+  .schede .nome-famiglia-attiva {
+    display: block;
+    margin: 0 0 14px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .testata,
   .pagina {
@@ -1067,6 +1078,10 @@ button.etichetta {
     width: 40px;
     height: 40px;
     margin: 0 0 6px 2px;
+  }
+  /* Barra troppo stretta per il nome della famiglia: resta solo l'icona. */
+  .schede .nome-famiglia-attiva {
+    display: none;
   }
   /* Il nome resta per chi usa il lettore dello schermo. */
   .schede .nome-scheda {

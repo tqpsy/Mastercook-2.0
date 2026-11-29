@@ -50,8 +50,7 @@ export async function apri(
 export async function creaFamiglia(page: Page, nome = 'Casa Prova') {
   await page.getByLabel('Nome della famiglia').fill(nome);
   await page.getByRole('button', { name: 'Crea la famiglia' }).click();
-  // Si apre sul Calendario, dove il nome della famiglia non si vede (la riga in cima è ancorata): si aspetta
-  // la barra delle schede, segno che si è entrati nell'app.
+  // Si apre sul Calendario: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible();
 }
 
