@@ -50,7 +50,8 @@ export async function apri(
 export async function creaFamiglia(page: Page, nome = 'Casa Prova') {
   await page.getByLabel('Nome della famiglia').fill(nome);
   await page.getByRole('button', { name: 'Crea la famiglia' }).click();
-  await expect(page.getByText(nome, { exact: true })).toBeVisible();
+  // Il nome della famiglia si vede solo nella barra laterale (tablet): sul telefono resta nascosto.
+  await expect(page.getByRole('navigation')).toBeVisible();
 }
 
 /** Uno scorrimento col dito sull'elemento: `avanti` = dito verso sinistra (giorno o settimana dopo), `indietro` = verso destra. */

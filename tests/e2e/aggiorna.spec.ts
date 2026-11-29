@@ -14,5 +14,6 @@ test('impostazioni: «Aggiorna l’app» ricarica e si torna nell’app', async 
   const ricarica = page.waitForEvent('load');
   await page.getByRole('button', { name: /Aggiorna l’app/ }).click();
   await ricarica;
-  await expect(page.getByText('Casa Aggiorna', { exact: true })).toBeVisible({ timeout: 30_000 });
+  // Il nome della famiglia si vede solo nella barra laterale (tablet): sul telefono resta nascosto, ma c'è.
+  await expect(page.getByText('Casa Aggiorna', { exact: true })).toHaveText('Casa Aggiorna', { timeout: 30_000 });
 });
