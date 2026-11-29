@@ -13,35 +13,14 @@ import { righeAttive, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
 import { chiLoMangia, type DatiMenu, descrivi, useDatiMenu, useProlungaFissi } from '../dati/menu';
 import { type CategoriaPasto, dataLunga, giorniDellaSettimana, lunedi, nomeGiorno, nomeSettimana, type PortataMenu } from '../dominio/menu';
-import { type CalendarioRaccolta, raccoltaDa, risolviGiorno, TIPI_RACCOLTA } from '../dominio/raccolta';
+import { raccoltaDa } from '../dominio/raccolta';
 import type { Indice } from '../dominio/ricette';
 import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
-import { chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
+import { CellaRaccolta, chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { Foglio } from './Foglio';
-import { Icona, IconaPasto, IconaRaccolta } from './Icona';
+import { Icona, IconaPasto } from './Icona';
 import { sigleDi } from './Sigla';
-
-const nomeTipo = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
-
-/** Cosa passa in un giorno: le icone colorate dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
-function CellaRaccolta({ giorno, calendario }: { giorno: string; calendario: CalendarioRaccolta }) {
-  const tipi = risolviGiorno(calendario, giorno, calendario.zonaScelta);
-  if (!tipi.length) {
-    return (
-      <span className="tenue" aria-hidden>
-        –
-      </span>
-    );
-  }
-  return (
-    <span aria-label={`Raccolta ${dataLunga(giorno)}: ${tipi.map(nomeTipo).join(', ')}`}>
-      {tipi.map((t) => (
-        <IconaRaccolta key={t} tipo={t} grandezza={18} />
-      ))}
-    </span>
-  );
-}
 
 /** Un pasto di un giorno nella griglia del tablet: come un riquadro del Menu, ma solo da guardare. */
 function CellaLettura({
@@ -181,18 +160,9 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
             scelto={giorno}
             apriGiorno={apriGiorno}
             cella={(g, c) => <CellaLettura key={`${g}|${c.valore}`} indice={indice} dati={dati} categoria={c} portate={piatti(g, c.valore)} confermato={confermato} />}
+            raccolta={raccoltaConfigurata ? (g) => <CellaRaccolta giorno={g} calendario={calendarioRaccolta} /> : undefined}
           />
         ) : null}
-        {largo && raccoltaConfigurata && (
-          <div className="schermo-raccolta" role="group" aria-label="Raccolta differenziata">
-            <span className="schermo-raccolta-etichetta" aria-hidden="true" />
-            {giorni.map((g) => (
-              <span key={g} className="schermo-raccolta-cella">
-                <CellaRaccolta giorno={g} calendario={calendarioRaccolta} />
-              </span>
-            ))}
-          </div>
-        )}
         {!largo && (
           <div className="schermo-giorni">
             {giorni.map((g) => {

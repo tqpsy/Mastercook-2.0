@@ -48,8 +48,9 @@ test('sposta solo sul telefono: dal freezer alla dispensa', async ({ browser }, 
   await page.getByLabel('Nome della famiglia').fill('Casa Locale');
   await page.getByRole('radio', { name: /Solo su questo telefono/ }).check();
   await page.getByRole('button', { name: 'Crea la famiglia' }).click();
-  // Il nome della famiglia si vede solo nella barra laterale (tablet): sul telefono resta nascosto, ma c'è.
-  await expect(page.getByText('Casa Locale', { exact: true })).toHaveText('Casa Locale', { timeout: 120_000 });
+  // Si apre sul Calendario: la barra delle schede conferma che la famiglia locale (PGlite, può metterci un po')
+  // è pronta (il nome si vede solo nella barra laterale, sul tablet).
+  await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
 
   await page.getByRole('button', { name: '+ Aggiungi' }).click();

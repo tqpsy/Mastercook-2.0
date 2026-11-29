@@ -3,13 +3,35 @@ import { useEffect, useRef, useState } from 'react';
 import { useVista } from '../../dati/contesto';
 import { NOME_ESITO } from '../../dominio/compatibilita';
 import { type CategoriaPasto, dataLunga, type Eccezione, nomeGiorno, ospitiDel, type PortataMenu } from '../../dominio/menu';
+import { type CalendarioRaccolta, risolviGiorno, TIPI_RACCOLTA } from '../../dominio/raccolta';
 import type { Indice } from '../../dominio/ricette';
 import { ICONA_ESITO } from '../Ricette';
+import { IconaPasto, IconaRaccolta } from '../../ui/Icona';
 import { Sigla, type SiglaPersona } from '../../ui/Sigla';
 import { chiLoMangia, type DatiMenu, descrivi } from '../../dati/menu';
-import { IconaPasto } from '../../ui/Icona';
 import { useFinoInFondo } from './gesti';
 import { EtichettaOspiti } from './ChiMangia';
+
+const nomeTipoRaccolta = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
+
+/** Cosa passa in un giorno: le icone colorate dei tipi configurati (Impostazioni › Raccolta differenziata), o «–». */
+export function CellaRaccolta({ giorno, calendario }: { giorno: string; calendario: CalendarioRaccolta }) {
+  const tipi = risolviGiorno(calendario, giorno, calendario.zonaScelta);
+  if (!tipi.length) {
+    return (
+      <span className="tenue" aria-hidden>
+        –
+      </span>
+    );
+  }
+  return (
+    <span aria-label={`Raccolta ${dataLunga(giorno)}: ${tipi.map(nomeTipoRaccolta).join(', ')}`}>
+      {tipi.map((t) => (
+        <IconaRaccolta key={t} tipo={t} grandezza={18} />
+      ))}
+    </span>
+  );
+}
 
 /** Le icone accanto al nome di un piatto del menu: esito per le esigenze, gusti, bloccato, già confermato. */
 export function SegniPiatto({ d, portata: p, confermato }: { d: ReturnType<typeof descrivi>; portata: PortataMenu; confermato: boolean }) {
@@ -156,6 +178,7 @@ export function SettimanaGriglia({
   scelto,
   cella,
   apriGiorno,
+  raccolta,
 }: {
   riserva: number;
   largo: boolean;
@@ -165,11 +188,14 @@ export function SettimanaGriglia({
   scelto: string;
   cella: (data: string, c: CategoriaPasto) => React.ReactNode;
   apriGiorno: (data: string) => void;
+  /** Un'altra riga in fondo, con cosa portare fuori: solo se la famiglia ha impostato la raccolta differenziata. */
+  raccolta?: (data: string) => React.ReactNode;
 }) {
   const scorre = useRef<HTMLDivElement>(null);
   const [pagina, setPagina] = useState(0);
   const pagine = 3;
-  useFinoInFondo(scorre, riserva, true, `${largo}|${categorie.length}`);
+  const righe = categorie.length + (raccolta ? 1 : 0);
+  useFinoInFondo(scorre, riserva, true, `${largo}|${righe}`);
   // Sul telefono si parte dal giorno scelto (di solito oggi). Solo quando cambiano settimana o giorno scelto:
   // `giorni` è un elenco nuovo a ogni disegno, e riportare la griglia a oggi a ogni disegno impediva di scorrerla.
   const elencoGiorni = giorni.join(',');
@@ -178,14 +204,28 @@ export function SettimanaGriglia({
     if (largo || !el) return;
     const tutti = elencoGiorni.split(',');
     const i = tutti.indexOf(scelto);
-    const colonna = el.querySelector<HTMLElement>(`[data-giorno="${tutti[Math.max(0, i)]}"]`);
-    if (colonna && i > 0) el.scrollLeft = colonna.offsetLeft - 52;
+    if (i <= 0) return;
+    const colonne = tutti.map((g) => el.querySelector<HTMLElement>(`[data-giorno="${g}"]`));
+    const massimo = el.scrollWidth - el.clientWidth;
+    // Vicino alla fine della settimana non c'è abbastanza settimana dopo per mettere il giorno scelto tutto a
+    // sinistra (sotto l'angolo agganciato): si usa il giorno più recente che ci sta, così non resta mezzo
+    // nascosto sotto l'angolo.
+    let colonna: HTMLElement | null = null;
+    for (let k = 0; k <= i; k++) {
+      const c = colonne[k];
+      if (!c || c.offsetLeft - 52 > massimo) break;
+      colonna = c;
+    }
+    if (colonna) el.scrollLeft = Math.max(0, colonna.offsetLeft - 52);
   }, [largo, elencoGiorni, scelto]);
   return (
     <>
+      {/* Lo scorrimento (e l'altezza di useFinoInFondo) stanno su questo involucro, non sulla griglia stessa:
+          se la griglia fosse lei lo scorrevole, perderebbe la crescita automatica delle righe coi piatti (le
+          celle piene sconfinerebbero in quelle sotto invece di allungare la riga). */}
       <div
         ref={scorre}
-        className={`settimana-griglia riempie${largo ? '' : ' scorre'}`}
+        className={`settimana-scroll${largo ? '' : ' scorre'}`}
         role="region"
         aria-label="Settimana"
         tabIndex={largo ? undefined : 0}
@@ -194,32 +234,49 @@ export function SettimanaGriglia({
           const max = el.scrollWidth - el.clientWidth;
           setPagina(max > 0 ? Math.round((el.scrollLeft / max) * (pagine - 1)) : 0);
         }}
-        style={{
-          ['--giorni' as string]: giorni.length,
-          ['--pasti' as string]: categorie.length,
-        }}
       >
-        <span className="angolo" />
-        {giorni.map((g) => (
-          <button
-            key={g}
-            data-giorno={g}
-            className={`testa-giorno${g === (largo ? oggiData : scelto) ? ' scelto' : ''}${g === oggiData ? ' oggi' : ''}`}
-            aria-label={`Apri ${dataLunga(g)}`}
-            onClick={() => apriGiorno(g)}
-          >
-            {nomeGiorno(g, true)} <strong>{Number(g.slice(8))}</strong>
-          </button>
-        ))}
-        {categorie.map((c) => (
-          <div key={c.valore} style={{ display: 'contents' }}>
-            <span className="testa-pasto-settimana">
-              <IconaPasto valore={c.valore} emoji={c.emoji} />
-              <small>{largo ? c.nome.toLowerCase() : c.nome.slice(0, 3).toLowerCase()}</small>
-            </span>
-            {giorni.map((g) => cella(g, c))}
-          </div>
-        ))}
+        <div
+          className="settimana-griglia"
+          style={{
+            ['--giorni' as string]: giorni.length,
+            ['--pasti' as string]: righe,
+          }}
+        >
+          <span className="angolo" />
+          {giorni.map((g) => (
+            <button
+              key={g}
+              data-giorno={g}
+              className={`testa-giorno${g === (largo ? oggiData : scelto) ? ' scelto' : ''}${g === oggiData ? ' oggi' : ''}`}
+              aria-label={`Apri ${dataLunga(g)}`}
+              onClick={() => apriGiorno(g)}
+            >
+              {nomeGiorno(g, true)} <strong>{Number(g.slice(8))}</strong>
+            </button>
+          ))}
+          {categorie.map((c) => (
+            <div key={c.valore} style={{ display: 'contents' }}>
+              <span className="testa-pasto-settimana">
+                <IconaPasto valore={c.valore} emoji={c.emoji} />
+                <small>{largo ? c.nome.toLowerCase() : c.nome.slice(0, 3).toLowerCase()}</small>
+              </span>
+              {giorni.map((g) => cella(g, c))}
+            </div>
+          ))}
+          {raccolta && (
+            <div style={{ display: 'contents' }}>
+              <span className="testa-pasto-settimana" aria-hidden>
+                <span>♻️</span>
+                <small>{largo ? 'raccolta' : 'racc'}</small>
+              </span>
+              {giorni.map((g) => (
+                <span key={g} className="cella-raccolta-settimana">
+                  {raccolta(g)}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       {!largo && (
         <div className="pallini-pagina" aria-hidden>

@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { useFamiglia, useVista } from '../dati/contesto';
+import { righeAttive, useFamiglia, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
 import { type CategoriaPasto, dataLunga, giorniDellaSettimana, lunedi, ospitiDel, ripetiSettimana } from '../dominio/menu';
+import { raccoltaDa } from '../dominio/raccolta';
 import { ProponiSettimana } from './Proposte';
 import { FacciaAntonino } from './Antonino';
 import { oggi, piuGiorni } from '../dominio/scadenze';
 import { sigleDi } from '../ui/Sigla';
 import { useDatiMenu, useProlungaFissi } from '../dati/menu';
 import { useLargo, useScorrimento } from './menu/gesti';
-import { RiquadroMenu, SettimanaGriglia } from './menu/Riquadri';
+import { CellaRaccolta, RiquadroMenu, SettimanaGriglia } from './menu/Riquadri';
 import { NuovoPiatto } from './menu/NuovoPiatto';
 import { SchedaPiatto } from './menu/SchedaPiatto';
 import { SchedaOspiti } from './menu/ChiMangia';
@@ -20,6 +21,9 @@ export function Menu() {
   const indice = useIndice(vista);
   const dati = useDatiMenu(vista);
   const { esegui } = useFamiglia();
+  const famigliaRiga = righeAttive(vista, 'famiglia')[0];
+  const calendarioRaccolta = raccoltaDa(famigliaRiga?.impostazioni);
+  const raccoltaConfigurata = calendarioRaccolta.regole.length > 0;
   const giorno = oggi();
   const [lun, setLunStato] = useState(() => lunedi(giorno));
   // Il giorno in evidenza nella griglia (di solito oggi): sul telefono è anche quello a cui scorre la settimana.
@@ -134,8 +138,8 @@ export function Menu() {
     </button>
   );
   const riempi = fine >= giorno && vuoti > 0 && (
-    <button className={`bottone primario riempi-vuoti con-antonino${largo ? '' : ' pieno'}`} onClick={() => setProponi(true)} aria-label="Antonino, riempi la settimana">
-      <FacciaAntonino piccola /> Riempi i vuoti{largo ? '' : ' della settimana'}
+    <button className="bottone primario riempi-vuoti con-antonino" onClick={() => setProponi(true)} aria-label="Antonino, riempi la settimana">
+      <FacciaAntonino piccola /> Riempi i vuoti
     </button>
   );
   /** Il contenuto della finestra di un giorno: come «Oggi», ma per il giorno toccato in cima alla griglia. */
@@ -173,17 +177,17 @@ export function Menu() {
 
   return (
     <>
-      {/* Ancorata in alto e sempre uguale: «Oggi», (sul tablet «Riempi i vuoti») e «⋯». */}
+      {/* Ancorata in alto, una casella sola, sempre uguale: «Oggi», «Riempi i vuoti» (Antonino) e «⋯», collegati tra loro. */}
       <div className={`riga comandi-menu${largo ? ' largo' : ''}`}>
         {tornaOggi}
+        {riempi}
         <span className="cresce" />
-        {largo && riempi}
         {altreAzioni}
       </div>
 
       <div className="area-scorrevole" {...scorrimento}>
         <SettimanaGriglia
-          riserva={largo ? 16 : 120}
+          riserva={largo ? 16 : 40}
           largo={largo}
           giorni={giorni}
           categorie={categorie}
@@ -191,10 +195,9 @@ export function Menu() {
           scelto={scelto}
           cella={(g, c) => riquadro(g, c, true)}
           apriGiorno={apriGiorno}
+          raccolta={raccoltaConfigurata ? (g) => <CellaRaccolta giorno={g} calendario={calendarioRaccolta} /> : undefined}
         />
       </div>
-
-      {!largo && riempi}
 
       {nuova && (
         <NuovoPiatto

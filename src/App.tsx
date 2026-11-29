@@ -291,7 +291,7 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   useEffect(() => {
     riprendiLettura(famiglia);
   }, [famiglia]);
-  // Il nome della famiglia aperta: sempre visibile, qualunque sia la scheda attuale (non solo su Oggi).
+  // Il nome della famiglia aperta: si vede sotto il logo, solo nella barra laterale (tablet, telefono girato).
   const vista = useVista();
   const famigliaRiga = righeAttive(vista, 'famiglia')[0];
   const avvisi = useAvvisi();
