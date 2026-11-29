@@ -1639,6 +1639,18 @@ div.piatto-riquadro {
   font-size: 0.85rem;
   border-radius: 9px;
 }
+/* Il titolo su una riga sola: niente testo a capo che allunga la cella (si legge tutto aprendo il giorno). */
+.riquadro.cella .nome-piatto {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.piu-piatti {
+  margin: 0;
+  padding: 1px 7px 0;
+}
 .riquadro.cella .sigla {
   width: 18px;
   height: 18px;
@@ -1690,7 +1702,7 @@ div.piatto-riquadro {
   text-align: center;
 }
 .testa-pasto-settimana span {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
 }
 .riempi-vuoti {
   margin: 0;
@@ -2735,7 +2747,10 @@ details > summary:has(.primo-presto) {
   overflow-y: auto;
 }
 .settimana-griglia {
-  grid-template-rows: auto repeat(var(--pasti, 3), minmax(auto, 1fr));
+  /* Niente «1fr»: le righe sono alte quanto il loro contenuto (al massimo PIATTI_VISIBILI_IN_CELLA piatti),
+     non si spartiscono lo spazio libero del contenitore. Un giorno pieno non allunga più gli altri, e un
+     pasto con poco dentro (es. la raccolta differenziata) non viene gonfiato solo per riempire lo schermo. */
+  grid-template-rows: auto repeat(var(--pasti, 3), auto);
   row-gap: 4px;
   column-gap: 10px;
 }
@@ -4258,7 +4273,7 @@ details.sezione {
 }
 .schermo-settimana .settimana-griglia {
   grid-template-columns: var(--schermo-gutter) repeat(var(--giorni, 7), minmax(0, 1fr));
-  grid-template-rows: auto repeat(var(--pasti), minmax(auto, 1fr));
+  grid-template-rows: auto repeat(var(--pasti), auto);
 }
 .schermo-settimana .riquadro.cella {
   min-height: 0;
@@ -4294,7 +4309,7 @@ details.sezione {
   display: none;
 }
 .schermo-settimana .testa-pasto-settimana span {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
 }
 
 /* Sul telefono: in fondo alla scheda del giorno, con un filo tratteggiato sopra. */
