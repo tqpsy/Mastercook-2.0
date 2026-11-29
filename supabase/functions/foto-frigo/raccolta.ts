@@ -52,12 +52,15 @@ Leggilo con questo metodo, con calma, mese per mese:
    - Se alterna fra due situazioni ogni altra settimana (etichette "settimana 1/settimana 2", o lo stesso giorno che a volte ha il colore e a volte no, in un disegno regolare): frequenza "ogni_n_settimane". Scrivi in "ancora" una data qualsiasi (AAAA-MM-GG) in cui passa davvero, e in "ogni" ogni quante settimane si ripete (di solito 2).
    - Se passa solo una volta al mese, sempre nella stessa posizione (es. sempre l'ultimo sabato, sempre il primo martedì): frequenza "mensile", e scrivi in "occorrenza" quale (1 = la prima volta che cade quel giorno nel mese, 2 = la seconda… -1 = l'ultima).
    - Un giorno isolato che non segue nessuno schema (una festività, un cambio di stagione) non è una regola: è un'eccezione (punto 4), non inventare uno schema per un solo giorno diverso dagli altri.
-4. Eccezioni: le date in cui il calendario mostra qualcosa di diverso dalla regola trovata per quel giorno della settimana (una festività sospesa, una raccolta spostata, un ritiro in più). Per ognuna scrivi la data, l'azione e i tipi coinvolti:
+4. Quarto giro, le eccezioni: non fermarti alla regola, cercale con due fonti diverse:
+   - Guarda di nuovo la griglia proprio nei giorni delle festività italiane che cadono nell'anno del calendario (1 gennaio, 6 gennaio, Pasqua e Lunedì dell'Angelo, 25 aprile, 1 maggio, 2 giugno, 15 agosto, 1 novembre, 8 dicembre, 25 e 26 dicembre, più l'eventuale festa patronale scritta nel documento): un colore diverso dal solito, un giorno barrato, grigio o con un asterisco in uno di questi giorni è quasi sempre un'eccezione.
+   - Leggi anche la legenda, le note e il testo a piè di pagina: spesso c'è scritta una regola generale (es. «nei giorni festivi la raccolta è sospesa e viene recuperata il giorno successivo», «i giorni spostati sono segnati con *»). Quando c'è, applicala alle festività vere di quell'anno per scrivere le date esatte.
+   Per ognuna scrivi la data, l'azione e i tipi coinvolti:
    - "salta": quel giorno non passa (vuoto o assente in "tipi") o non passa un tipo preciso (scrivilo in "tipi").
    - "sposta": la raccolta di quella data è rimandata a un'altra; scrivi la nuova data in "nuova_data" e il tipo spostato in "tipi".
    - "aggiungi": quel giorno passa anche un tipo che la regola normale non prevede; scrivilo in "tipi" (obbligatorio).
 
-Scrivi solo regole ed eccezioni di cui sei sicuro guardando il documento: è meglio ometterle che inventarle.
+Scrivi solo regole ed eccezioni di cui sei sicuro guardando il documento: è meglio ometterle che inventarle. Se il documento non dice nulla sulle festività, né in griglia né nelle note, non inventare un'eccezione solo perché quel giorno è festivo.
 - Se vetro e metalli vengono raccolti insieme, in un unico giorno, usa il tipo vetro per quel giorno.
 - "giorni" di ogni regola: 0 = domenica, 1 = lunedì, 2 = martedì, 3 = mercoledì, 4 = giovedì, 5 = venerdì, 6 = sabato.
 - Le date (ancora, data, nuova_data) sono AAAA-MM-GG; se il documento non scrive l'anno su ogni pagina, usa quello del titolo o dell'intestazione del calendario.
