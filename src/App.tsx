@@ -147,6 +147,18 @@ function ConAccesso() {
     return { tipo: 'carico' };
   }, [auth, utenteId, invito, famiglie, aperta]);
 
+  // Lo schermo di avvio (index.html) sparisce al primo disegno vero, non solo quando la famiglia è pronta:
+  // anche l'accesso o il consenso sono già un contenuto reale, meglio di un altro istante di sfondo petrolio fermo.
+  const avvioNascostoRef = useRef(false);
+  useEffect(() => {
+    if (fase.tipo === 'carico' || avvioNascostoRef.current) return;
+    avvioNascostoRef.current = true;
+    const avvio = document.getElementById('avvio-iniziale');
+    if (!avvio) return;
+    avvio.classList.add('avvio-sparisce');
+    setTimeout(() => avvio.setAttribute('hidden', ''), 300);
+  }, [fase.tipo]);
+
   // Si ricorda la famiglia aperta per poterla riaprire senza rete.
   const sessioneAperta = fase.tipo === 'pronta' ? fase.sessione : null;
   useEffect(() => {

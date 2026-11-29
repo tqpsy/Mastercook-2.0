@@ -45,7 +45,7 @@ export default defineConfig({
         theme_color: '#2b2c2e',
         // Sfondo petrolio come l'icona: se il telefono mette l'icona su un fondo, il fondo è dello stesso colore.
         background_color: '#12656f',
-        display: 'standalone',
+        display: 'fullscreen',
         start_url: '/Mastercook-2.0/',
         scope: '/Mastercook-2.0/',
         icons: [
