@@ -143,6 +143,18 @@ const SPIEGA_ERRORE_RACCOLTA: Record<ErroreRaccolta, string> = {
   formato: 'Questo file non lo so leggere: usa un PDF o una foto (JPEG o PNG).',
 };
 
+type FaseLetturaRaccolta = 'preparo' | 'invio';
+
+const NOME_FASE_RACCOLTA: Record<FaseLetturaRaccolta, string> = {
+  preparo: 'Preparo il file',
+  invio: 'Google legge il calendario, mese per mese…',
+};
+
+/** Non sappiamo davvero a che punto è Gemini: la barra sale in fretta all'inizio e poi sempre più piano, senza mai arrivare in fondo prima che sia finito davvero. */
+function quotaLetturaRaccolta(fase: FaseLetturaRaccolta, secondi: number): number {
+  return fase === 'preparo' ? 0.08 : 0.2 + 0.68 * (1 - Math.exp(-secondi / 25));
+}
+
 const ORDINALI_MESE = ['il primo', 'il secondo', 'il terzo', 'il quarto', 'il quinto'];
 const nomeGiornoN = (n: number) => GIORNI_RACCOLTA.find((g) => g.n === n)!.nome;
 const formattaData = (d: string) => d.split('-').reverse().join('/');
@@ -409,9 +421,17 @@ function RaccoltaDifferenziata() {
   const rigaFamiglia = righeAttive(vista, 'famiglia')[0];
   const calendario = raccoltaDa(rigaFamiglia?.impostazioni);
   const [leggo, setLeggo] = useState(false);
+  const [fase, setFase] = useState<FaseLetturaRaccolta>('preparo');
+  const [secondi, setSecondi] = useState(0);
   const [esito, setEsito] = useState<string | null>(null);
   const [nuovaRegola, setNuovaRegola] = useState(false);
   const [nuovaEccezione, setNuovaEccezione] = useState(false);
+
+  useEffect(() => {
+    if (!leggo) return;
+    const t = setInterval(() => setSecondi((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [leggo]);
 
   function salva(nuovo: Partial<CalendarioRaccolta>) {
     const prossimo = { ...calendario, ...nuovo };
@@ -427,11 +447,14 @@ function RaccoltaDifferenziata() {
 
   async function leggiFile(f: File) {
     setEsito(null);
+    setSecondi(0);
+    setFase('preparo');
     setLeggo(true);
     try {
       const mime = f.type || (f.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : '');
       const immagine = mime.startsWith('image/');
       const dati = immagine ? await riduciFoto(f) : f;
+      setFase('invio');
       const r = await leggiRaccoltaConGemini(famiglia, dati, immagine ? 'image/jpeg' : mime, { dove, utenteId });
       if ('errore' in r) {
         setEsito(SPIEGA_ERRORE_RACCOLTA[r.errore] + (r.dettaglio ? ` (Risposta di Google: ${r.dettaglio})` : ''));
@@ -477,9 +500,26 @@ function RaccoltaDifferenziata() {
           Il calendario del comune: in Oggi e in Modalità schermo lo ricordiamo la sera prima e il giorno stesso.
         </p>
         {leggo ? (
-          <p className="tenue" role="status" style={{ marginTop: 0 }}>
-            Leggo il calendario, mese per mese…
-          </p>
+          <div style={{ marginBottom: 14 }}>
+            <div className="riga" style={{ justifyContent: 'space-between' }}>
+              <p className="tenue" role="status" aria-live="polite" style={{ margin: 0 }}>
+                {NOME_FASE_RACCOLTA[fase]}
+              </p>
+              <span className="tenue" aria-label="Tempo trascorso">
+                {Math.floor(secondi / 60)}:{String(secondi % 60).padStart(2, '0')}
+              </span>
+            </div>
+            <div
+              className="barra-lettura"
+              role="progressbar"
+              aria-label="Avanzamento della lettura"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(quotaLetturaRaccolta(fase, secondi) * 100)}
+            >
+              <span style={{ width: `${Math.round(quotaLetturaRaccolta(fase, secondi) * 100)}%` }} />
+            </div>
+          </div>
         ) : (
           <div className="riga" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
             <label className="bottone piccolo">
