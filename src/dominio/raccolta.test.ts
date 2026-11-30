@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CALENDARIO_VUOTO, type CalendarioRaccolta, promemoriaRaccolta, raccoltaDa, raccoltaDaLettura, risolviGiorno } from './raccolta';
+import { CALENDARIO_VUOTO, type CalendarioRaccolta, derivaRegole, promemoriaRaccolta, raccoltaDa, raccoltaDaGiorniLetti, raccoltaDaLettura, risolviGiorno } from './raccolta';
 
 describe('raccolta differenziata: calendario a regole', () => {
   it('senza impostazioni: calendario vuoto', () => {
@@ -175,5 +175,55 @@ describe('raccolta differenziata: calendario a regole', () => {
       { tipo: 'vetro', quando: 'domani' },
     ]);
     expect(promemoriaRaccolta(CALENDARIO_VUOTO, '2026-11-27')).toEqual([]);
+  });
+
+  describe('derivaRegole: dedotte dalle date, senza che nessuno le dichiari', () => {
+    const giorno = (data: string, tipi: CalendarioRaccolta['regole'][number]['tipo'][]) => ({ data, tipi });
+
+    it('ogni_settimana: capita ogni settimana sullo stesso giorno (tollera una festività saltata)', () => {
+      // Martedì 2026: 3, 10, 17, 24 novembre, 1 dicembre (tutti martedì). Il 24 manca (festività): salta a 1/12.
+      const giorni = ['2026-11-03', '2026-11-10', '2026-11-17', '2026-12-01'].map((d) => giorno(d, ['organico']));
+      expect(derivaRegole(giorni)).toEqual([{ tipo: 'organico', giorni: [2], frequenza: 'ogni_settimana' }]);
+    });
+
+    it('ogni_n_settimane: lo stesso passo di settimane in settimane, non «mensile» per coincidenza', () => {
+      // Sabati 2026 ogni 2 settimane: 7 e 21 novembre, 5 e 19 dicembre.
+      const giorni = ['2026-11-07', '2026-11-21', '2026-12-05', '2026-12-19'].map((d) => giorno(d, ['vetro']));
+      expect(derivaRegole(giorni)).toEqual([{ tipo: 'vetro', giorni: [6], frequenza: 'ogni_n_settimane', ogni: 2, ancora: '2026-11-07' }]);
+    });
+
+    it('mensile: la stessa occorrenza del giorno nel mese (qui sempre l’ultimo sabato)', () => {
+      // Novembre: sabati 7,14,21,28 (ultimo 28). Dicembre: sabati 5,12,19,26 (ultimo 26).
+      const giorni = ['2026-11-28', '2026-12-26'].map((d) => giorno(d, ['indifferenziato']));
+      expect(derivaRegole(giorni)).toEqual([{ tipo: 'indifferenziato', giorni: [6], frequenza: 'mensile', occorrenza: -1 }]);
+    });
+
+    it('troppo irregolare: nessuna regola, restano date isolate', () => {
+      // Quattro giovedì a distanze sempre diverse (1, 3, 4 settimane): nessun passo a maggioranza.
+      const giorni = ['2026-11-05', '2026-11-12', '2026-12-03', '2026-12-31'].map((d) => giorno(d, ['carta']));
+      expect(derivaRegole(giorni)).toEqual([]);
+    });
+
+    it('una sola volta: non basta per una regola', () => {
+      expect(derivaRegole([giorno('2026-11-05', ['carta'])])).toEqual([]);
+    });
+
+    it('stesso tipo settimanale su più giorni della settimana: si unisce in una sola regola', () => {
+      // Organico ogni lunedì (30/11, 7/12, 14/12) e ogni giovedì (3/12, 10/12, 17/12).
+      const giorni = [
+        ...['2026-11-30', '2026-12-07', '2026-12-14'].map((d) => giorno(d, ['organico'])),
+        ...['2026-12-03', '2026-12-10', '2026-12-17'].map((d) => giorno(d, ['organico'])),
+      ];
+      expect(derivaRegole(giorni)).toEqual([{ tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' }]);
+    });
+  });
+
+  it('raccoltaDaGiorniLetti: regole ed eccezioni calcolate insieme, senza che nessuno le dichiari', () => {
+    const settimanali = ['2026-11-03', '2026-11-10', '2026-11-17', '2026-11-24', '2026-12-01'].map((d) => ({ data: d, tipi: ['organico' as const] }));
+    // 2026-11-18 è un mercoledì isolato con la carta: non una regola, un'eccezione («in più»).
+    const isolato = { data: '2026-11-18', tipi: ['carta' as const] };
+    const letto = raccoltaDaGiorniLetti([...settimanali, isolato]);
+    expect(letto.regole).toEqual([{ id: letto.regole[0].id, tipo: 'organico', giorni: [2], frequenza: 'ogni_settimana' }]);
+    expect(letto.eccezioni).toEqual([{ id: letto.eccezioni[0].id, data: '2026-11-18', azione: 'aggiungi', tipi: ['carta'] }]);
   });
 });

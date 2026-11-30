@@ -21,6 +21,7 @@ import { oggi } from '../dominio/scadenze';
 import { spiegaMotivo } from '../dati/messaggi';
 import { VERSIONE_APP } from '../dati/tipi';
 import { type ErroreRaccolta, impostaChiave, leggiRaccoltaConGemini, type StatoChiave, statoChiave } from '../piattaforma/fotoFrigo';
+import { leggiRaccoltaDaPdfLocale } from '../ui/raccoltaPdf';
 import { cancellaLocale, famiglieLocali } from '../piattaforma/locale/motore';
 import { type AnteprimaEliminazione, anteprimaEliminazione, eliminaFamiglia, eliminaMioAccount, type FamigliaMia, mieFamiglie } from '../piattaforma/supabase';
 import { Foglio } from '../ui/Foglio';
@@ -453,6 +454,19 @@ function RaccoltaDifferenziata() {
     setLeggo(true);
     try {
       const mime = f.type || (f.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : '');
+      // Molti PDF del comune non sono una foto ma una pagina disegnata, con i colori veri: si leggono da qui,
+      // sul telefono, senza Gemini — più preciso e gratis. Solo se non ha questa forma si torna a Gemini.
+      if (mime === 'application/pdf') {
+        const locale = await leggiRaccoltaDaPdfLocale(f);
+        if (locale) {
+          if (!locale.regole.length && !locale.eccezioni.length) {
+            setEsito(`Ho letto ${locale.giorniLetti} giorni dal documento ma non ci ho trovato nessuna regola né eccezione: aggiungile a mano qui sotto.`);
+            return;
+          }
+          setProposta(locale);
+          return;
+        }
+      }
       const immagine = mime.startsWith('image/');
       const dati = immagine ? await riduciFoto(f) : f;
       setFase('invio');
