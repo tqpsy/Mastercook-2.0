@@ -47,15 +47,15 @@ export interface CalendarioLetto {
 
 export const ISTRUZIONI_RACCOLTA = `Sei l'aiuto di un'app di cucina italiana. Nel documento c'è il calendario della raccolta differenziata di un comune italiano: di solito un calendario annuale con un riquadro per ogni mese, dove ogni giorno porta un colore o un simbolo (spesso con una legenda a parte che dice quale colore o simbolo corrisponde a quale tipo). I tipi possibili: organico, carta e cartone, plastica e metalli (anche "multimateriale leggero"), vetro, indifferenziato (anche "secco" o "secco residuo").
 
-Leggilo con questo metodo, con calma, mese per mese:
+Leggilo con questo metodo, con calma, mese per mese. L'ordine è importante: scrivi prima "giorni", solo guardando il documento, e solo dopo "regole", guardando quello che hai appena scritto in "giorni" (non il contrario: "regole" si deduce da "giorni", "giorni" non si deduce da "regole").
 1. Primo giro: per ogni mese, guarda ogni giorno uno per uno e annota il colore o il simbolo che porta, e a quale tipo corrisponde secondo la legenda.
 2. Secondo giro: per ogni mese, ricontrolla di aver guardato davvero tutti i giorni e tutti i colori o simboli diversi che compaiono nel calendario; se in un mese ne hai saltato uno, tornaci e leggilo.
-3. Terzo giro: confronta i mesi fra loro, giorno della settimana per giorno della settimana (tutti i lunedì, tutti i martedì…), per trovare lo schema che si ripete e scrivere una "regola":
-   - Se un giorno della settimana porta sempre lo stesso tipo in ogni mese: frequenza "ogni_settimana".
+3. Scrivi queste annotazioni in "giorni": un elenco con la data e i tipi di ogni giorno del calendario che porta un colore o un simbolo, uno per uno, così come li hai appena letti — anche quelli che ti sembrano del tutto normali, non solo quelli che ti sembrano un'eccezione: qui non devi giudicare quali siano eccezioni, solo trascrivere quello che vedi. Ometti solo i giorni senza nessun colore o simbolo.
+4. Terzo giro: solo adesso, guardando l'elenco "giorni" che hai appena scritto (non il documento una terza volta), confronta i mesi fra loro, giorno della settimana per giorno della settimana (tutti i lunedì, tutti i martedì…), per trovare lo schema che si ripete nella maggioranza dei casi e scrivere una "regola":
+   - Se un giorno della settimana porta sempre (o quasi sempre: qualche eccezione isolata è normale) lo stesso tipo in ogni mese: frequenza "ogni_settimana".
    - Se alterna fra due situazioni ogni altra settimana (etichette "settimana 1/settimana 2", o lo stesso giorno che a volte ha il colore e a volte no, in un disegno regolare): frequenza "ogni_n_settimane". Scrivi in "ancora" una data qualsiasi (AAAA-MM-GG) in cui passa davvero, e in "ogni" ogni quante settimane si ripete (di solito 2).
    - Se passa solo una volta al mese, sempre nella stessa posizione (es. sempre l'ultimo sabato, sempre il primo martedì): frequenza "mensile", e scrivi in "occorrenza" quale (1 = la prima volta che cade quel giorno nel mese, 2 = la seconda… -1 = l'ultima).
-   - Un giorno isolato che non segue nessuno schema (una festività, un cambio di stagione) non è una regola: non inventare uno schema per un solo giorno diverso dagli altri, lascialo fuori da "regole" (tornerà nel punto 4).
-4. Scrivi anche "giorni": un elenco con la data e i tipi di ogni giorno del calendario che porta un colore o un simbolo, anche quelli che rientrano già nella regola trovata — non solo quelli che ti sembrano un'eccezione. Qui serve soltanto la lettura di ogni giorno così com'è sul documento (le annotazioni del primo e secondo giro), non una tua valutazione su cosa sia normale o no: è dal confronto con la regola, fatto fuori da te, che si vede da solo quale giorno fa eccezione. Ometti solo i giorni senza nessun colore o simbolo.
+   - Un giorno isolato nell'elenco "giorni" che non segue nessuno schema (una festività, un cambio di stagione) non è una regola: non inventare uno schema per un solo giorno diverso dagli altri, e soprattutto non toglierlo o cambiarlo in "giorni" per farlo tornare con la regola — resta scritto in "giorni" così com'è, la differenza con la regola si vede da sola.
 
 Scrivi solo regole e giorni di cui sei sicuro guardando il documento: è meglio ometterli che inventarli.
 - Se vetro e metalli vengono raccolti insieme, in un unico giorno, usa il tipo vetro per quel giorno.
@@ -63,9 +63,22 @@ Scrivi solo regole e giorni di cui sei sicuro guardando il documento: è meglio 
 - Le date (ancora, data) sono AAAA-MM-GG; se il documento non scrive l'anno su ogni pagina, usa quello del titolo o dell'intestazione del calendario.
 Non inventare nulla che non sia scritto nel documento.`;
 
+// L'ordine dei campi conta: Gemini li scrive nell'ordine in cui compaiono qui, e "giorni" deve uscire prima di
+// "regole" (le istruzioni lo spiegano), altrimenti "regole" rischia di essere scritta guardando "giorni" invece del contrario.
 const SCHEMA_RACCOLTA = {
   type: 'OBJECT',
   properties: {
+    giorni: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          data: { type: 'STRING' },
+          tipi: { type: 'ARRAY', items: { type: 'STRING', enum: [...TIPI] } },
+        },
+        required: ['data', 'tipi'],
+      },
+    },
     regole: {
       type: 'ARRAY',
       items: {
@@ -81,19 +94,8 @@ const SCHEMA_RACCOLTA = {
         required: ['tipo', 'giorni', 'frequenza'],
       },
     },
-    giorni: {
-      type: 'ARRAY',
-      items: {
-        type: 'OBJECT',
-        properties: {
-          data: { type: 'STRING' },
-          tipi: { type: 'ARRAY', items: { type: 'STRING', enum: [...TIPI] } },
-        },
-        required: ['data', 'tipi'],
-      },
-    },
   },
-  required: ['regole', 'giorni'],
+  required: ['giorni', 'regole'],
 };
 
 const giornoValido = (g: unknown): g is number => typeof g === 'number' && Number.isInteger(g) && g >= 0 && g <= 6;

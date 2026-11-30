@@ -424,7 +424,7 @@ function RaccoltaDifferenziata() {
   const [fase, setFase] = useState<FaseLetturaRaccolta>('preparo');
   const [secondi, setSecondi] = useState(0);
   const [esito, setEsito] = useState<string | null>(null);
-  const [proposta, setProposta] = useState<{ regole: Regola[]; eccezioni: Eccezione[] } | null>(null);
+  const [proposta, setProposta] = useState<{ regole: Regola[]; eccezioni: Eccezione[]; giorniLetti: number } | null>(null);
   const [nuovaRegola, setNuovaRegola] = useState(false);
   const [nuovaEccezione, setNuovaEccezione] = useState(false);
 
@@ -463,10 +463,14 @@ function RaccoltaDifferenziata() {
       }
       const letto = raccoltaDaLettura(r.calendario);
       if (!letto.regole.length && !letto.eccezioni.length) {
-        setEsito('Non ho trovato regole né eccezioni in questo calendario: aggiungile a mano qui sotto.');
+        setEsito(
+          r.calendario.giorni.length
+            ? `Ho letto ${r.calendario.giorni.length} giorni dal documento ma non ci ho trovato nessuna regola né eccezione: aggiungile a mano qui sotto.`
+            : 'Non ho trovato regole né eccezioni in questo calendario: aggiungile a mano qui sotto.',
+        );
         return;
       }
-      setProposta(letto);
+      setProposta({ ...letto, giorniLetti: r.calendario.giorni.length });
     } finally {
       setLeggo(false);
     }
@@ -599,6 +603,9 @@ function RaccoltaDifferenziata() {
         <Foglio titolo="Ho letto questo calendario" chiudi={() => setProposta(null)}>
           <p className="tenue" style={{ marginTop: 0 }}>
             Le regole di questi tipi sostituiscono quelle che avevi; le eccezioni si aggiungono a quelle che avevi già.
+          </p>
+          <p className="tenue piccolo" style={{ marginTop: 0 }}>
+            Gemini ha trascritto {proposta.giorniLetti} {proposta.giorniLetti === 1 ? 'giorno' : 'giorni'} con un colore o un simbolo nel documento: è da lì che vengono le eccezioni qui sotto.
           </p>
           {proposta.regole.length > 0 && (
             <>
