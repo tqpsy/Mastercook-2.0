@@ -181,5 +181,10 @@ export function leggiCalendarioPdf(testi: ElementoTesto[], campiona: CampionaCol
       giorni.push({ data, tipi: tipo ? [tipo] : [] });
     }
   });
+  // Mesi e legenda trovati non bastano: se quasi nessun giorno ha un colore riconosciuto, il documento ha
+  // probabilmente una forma diversa da quella attesa (icone senza sfondo, colori che la legenda non copre…) —
+  // meglio dirlo (null, si torna a Gemini) che restituire un calendario quasi tutto vuoto.
+  const conTipo = giorni.filter((g) => g.tipi.length > 0).length;
+  if (conTipo / giorni.length < 0.1) return null;
   return giorni;
 }

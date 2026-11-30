@@ -43,21 +43,26 @@ describe('leggiCalendarioPdf: il calendario letto dai colori veri del PDF, senza
     expect(leggiCalendarioPdf(testi, creaCampiona([{ x0: 515, x1: 535, y0: 585, y1: 589, colore: MARRONE }]))).toBeNull();
   });
 
+  const colorePerGiorni = (colX: number, giorni: number[], colore: [number, number, number]) =>
+    giorni.map((g) => ({ x0: colX - 20, x1: colX + 70, y0: yDelGiorno(g) - 3, y1: yDelGiorno(g) + 3, colore }));
+  const legendaRettangoli = [
+    { x0: 515, x1: 535, y0: 585, y1: 589, colore: MARRONE }, // Organico: le pasticche di colore iniziano subito dopo l'etichetta
+    { x0: 522, x1: 542, y0: 575, y1: 579, colore: VERDE }, // Vetro/Lattine
+    { x0: 507, x1: 527, y0: 595, y1: 599, colore: AZZURRO }, // Carta
+  ];
+
   it('legge il mese, il giorno e il tipo di ogni riga colorata', () => {
     const testi = [{ str: '2026', x: 500, y: 800 } as ElementoTesto, ...testiMese(COL_X[0], 'Luglio'), ...testiMese(COL_X[1], 'Agosto'), ...legendaTesti()];
     const campiona = creaCampiona([
-      // legenda: le pasticche di colore iniziano subito dopo l'etichetta (x + larghezza + 3)
-      { x0: 515, x1: 535, y0: 585, y1: 589, colore: MARRONE }, // Organico
-      { x0: 522, x1: 542, y0: 575, y1: 579, colore: VERDE }, // Vetro/Lattine
-      { x0: 507, x1: 527, y0: 595, y1: 599, colore: AZZURRO }, // Carta
-      // il 3 luglio (organico) e il 10 agosto (vetro) sono colorati; il resto è bianco (nessun tipo quel giorno)
-      { x0: 0, x1: 90, y0: yDelGiorno(3) - 3, y1: yDelGiorno(3) + 3, colore: MARRONE },
-      { x0: 90, x1: 180, y0: yDelGiorno(10) - 3, y1: yDelGiorno(10) + 3, colore: VERDE },
+      ...legendaRettangoli,
+      // organico ogni martedì di luglio, vetro ogni due sabati di agosto: il resto è bianco (nessun tipo quel giorno)
+      ...colorePerGiorni(COL_X[0], [7, 14, 21, 28], MARRONE),
+      ...colorePerGiorni(COL_X[1], [1, 15, 29], VERDE),
     ]);
     const giorni = leggiCalendarioPdf(testi, campiona);
     expect(giorni).not.toBeNull();
-    expect(giorni!.find((g) => g.data === '2026-07-03')).toEqual({ data: '2026-07-03', tipi: ['organico'] });
-    expect(giorni!.find((g) => g.data === '2026-08-10')).toEqual({ data: '2026-08-10', tipi: ['vetro'] });
+    expect(giorni!.find((g) => g.data === '2026-07-07')).toEqual({ data: '2026-07-07', tipi: ['organico'] });
+    expect(giorni!.find((g) => g.data === '2026-08-01')).toEqual({ data: '2026-08-01', tipi: ['vetro'] });
     expect(giorni!.find((g) => g.data === '2026-07-01')).toEqual({ data: '2026-07-01', tipi: [] });
     expect(giorni).toHaveLength(62); // 31 luglio + 31 agosto
   });
@@ -69,13 +74,16 @@ describe('leggiCalendarioPdf: il calendario letto dai colori veri del PDF, senza
       ...testiMese(COL_X[1], 'Gennaio'),
       ...legendaTesti(),
     ];
-    const campiona = creaCampiona([
-      { x0: 515, x1: 535, y0: 585, y1: 589, colore: MARRONE },
-      { x0: 522, x1: 542, y0: 575, y1: 579, colore: VERDE },
-      { x0: 507, x1: 527, y0: 595, y1: 599, colore: AZZURRO },
-    ]);
+    const campiona = creaCampiona([...legendaRettangoli, ...colorePerGiorni(COL_X[0], [1, 8, 15, 22, 29], MARRONE), ...colorePerGiorni(COL_X[1], [5, 12, 19, 26], VERDE)]);
     const giorni = leggiCalendarioPdf(testi, campiona);
     expect(giorni!.some((g) => g.data === '2026-12-01')).toBe(true);
-    expect(giorni!.some((g) => g.data === '2027-01-01')).toBe(true);
+    expect(giorni!.some((g) => g.data === '2027-01-05')).toBe(true);
+  });
+
+  it('null se quasi nessun giorno ha un colore riconosciuto (forma diversa da quella attesa)', () => {
+    const testi = [{ str: '2026', x: 500, y: 800 } as ElementoTesto, ...testiMese(COL_X[0], 'Luglio'), ...testiMese(COL_X[1], 'Agosto'), ...legendaTesti()];
+    // un solo giorno colorato su 62: troppo poco per fidarsi che la lettura funzioni per questo documento.
+    const campiona = creaCampiona([...legendaRettangoli, ...colorePerGiorni(COL_X[0], [7], MARRONE)]);
+    expect(leggiCalendarioPdf(testi, campiona)).toBeNull();
   });
 });
