@@ -21,6 +21,7 @@ import { oggi } from '../dominio/scadenze';
 import { spiegaMotivo } from '../dati/messaggi';
 import { VERSIONE_APP } from '../dati/tipi';
 import { type ErroreRaccolta, impostaChiave, leggiRaccoltaConGemini, type StatoChiave, statoChiave } from '../piattaforma/fotoFrigo';
+import { leggiRaccoltaDaPdfLocale } from '../ui/raccoltaPdf';
 import { cancellaLocale, famiglieLocali } from '../piattaforma/locale/motore';
 import { type AnteprimaEliminazione, anteprimaEliminazione, eliminaFamiglia, eliminaMioAccount, type FamigliaMia, mieFamiglie } from '../piattaforma/supabase';
 import { Foglio } from '../ui/Foglio';
@@ -34,6 +35,7 @@ import { SpiegazioneDrive, spiegaErroreDrive } from '../ui/Drive';
 import { Ripristino } from '../ui/Ripristino';
 import { TestoPrivacy } from './Privacy';
 import { leggiTema, scegliTema, type Tema } from '../ui/tema';
+import { apriSempreInModalitaSchermo, impostaApriSempreInModalitaSchermo } from '../ui/schermoAvvio';
 import { COSTRUITA_IL, cercaAggiornamento, type EsitoAggiornamento } from '../ui/aggiornamento';
 
 export function Impostazioni({
@@ -76,6 +78,7 @@ export function Impostazioni({
         </summary>
         <div className="scheda">
           <SceltaTema />
+          <SchermoAllAvvio />
           <Aggiornamento />
         </div>
       </details>
@@ -142,6 +145,18 @@ const SPIEGA_ERRORE_RACCOLTA: Record<ErroreRaccolta, string> = {
   illeggibile: 'Non ho trovato un calendario della raccolta in questo file.',
   formato: 'Questo file non lo so leggere: usa un PDF o una foto (JPEG o PNG).',
 };
+
+type FaseLetturaRaccolta = 'preparo' | 'invio';
+
+const NOME_FASE_RACCOLTA: Record<FaseLetturaRaccolta, string> = {
+  preparo: 'Preparo il file',
+  invio: 'Google legge il calendario, mese per mese…',
+};
+
+/** Non sappiamo davvero a che punto è Gemini: la barra sale in fretta all'inizio e poi sempre più piano, senza mai arrivare in fondo prima che sia finito davvero. */
+function quotaLetturaRaccolta(fase: FaseLetturaRaccolta, secondi: number): number {
+  return fase === 'preparo' ? 0.08 : 0.2 + 0.68 * (1 - Math.exp(-secondi / 25));
+}
 
 const ORDINALI_MESE = ['il primo', 'il secondo', 'il terzo', 'il quarto', 'il quinto'];
 const nomeGiornoN = (n: number) => GIORNI_RACCOLTA.find((g) => g.n === n)!.nome;
@@ -409,9 +424,18 @@ function RaccoltaDifferenziata() {
   const rigaFamiglia = righeAttive(vista, 'famiglia')[0];
   const calendario = raccoltaDa(rigaFamiglia?.impostazioni);
   const [leggo, setLeggo] = useState(false);
+  const [fase, setFase] = useState<FaseLetturaRaccolta>('preparo');
+  const [secondi, setSecondi] = useState(0);
   const [esito, setEsito] = useState<string | null>(null);
+  const [proposta, setProposta] = useState<{ regole: Regola[]; eccezioni: Eccezione[]; giorniLetti: number } | null>(null);
   const [nuovaRegola, setNuovaRegola] = useState(false);
   const [nuovaEccezione, setNuovaEccezione] = useState(false);
+
+  useEffect(() => {
+    if (!leggo) return;
+    const t = setInterval(() => setSecondi((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [leggo]);
 
   function salva(nuovo: Partial<CalendarioRaccolta>) {
     const prossimo = { ...calendario, ...nuovo };
@@ -427,38 +451,60 @@ function RaccoltaDifferenziata() {
 
   async function leggiFile(f: File) {
     setEsito(null);
+    setSecondi(0);
+    setFase('preparo');
     setLeggo(true);
     try {
       const mime = f.type || (f.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : '');
+      // Molti PDF del comune non sono una foto ma una pagina disegnata, con i colori veri: si leggono da qui,
+      // sul telefono, senza Gemini — più preciso e gratis. Solo se non ha questa forma si torna a Gemini.
+      if (mime === 'application/pdf') {
+        const locale = await leggiRaccoltaDaPdfLocale(f);
+        if (locale) {
+          if (!locale.regole.length && !locale.eccezioni.length) {
+            setEsito(`Ho letto ${locale.giorniLetti} giorni dal documento ma non ci ho trovato nessuna regola né eccezione: aggiungile a mano qui sotto.`);
+            return;
+          }
+          setProposta(locale);
+          return;
+        }
+      }
       const immagine = mime.startsWith('image/');
       const dati = immagine ? await riduciFoto(f) : f;
+      setFase('invio');
       const r = await leggiRaccoltaConGemini(famiglia, dati, immagine ? 'image/jpeg' : mime, { dove, utenteId });
       if ('errore' in r) {
         setEsito(SPIEGA_ERRORE_RACCOLTA[r.errore] + (r.dettaglio ? ` (Risposta di Google: ${r.dettaglio})` : ''));
         return;
       }
-      const proposta = raccoltaDaLettura(r.calendario);
-      if (!proposta.regole.length && !proposta.eccezioni.length) {
-        setEsito('Non ho trovato regole né eccezioni in questo calendario: aggiungile a mano qui sotto.');
+      const letto = raccoltaDaLettura(r.calendario);
+      if (!letto.regole.length && !letto.eccezioni.length) {
+        setEsito(
+          r.calendario.giorni.length
+            ? `Ho letto ${r.calendario.giorni.length} giorni dal documento ma non ci ho trovato nessuna regola né eccezione: aggiungile a mano qui sotto.`
+            : 'Non ho trovato regole né eccezioni in questo calendario: aggiungile a mano qui sotto.',
+        );
         return;
       }
-      const domanda = `Ho letto: ${proposta.regole.length ? proposta.regole.map((r) => `${nomeTipoDi(r.tipo).toLowerCase()} ${descriviRegola(r).toLowerCase()}`).join(', ') : 'nessuna regola fissa'}.${
-        proposta.eccezioni.length ? ` Più ${proposta.eccezioni.length} ${proposta.eccezioni.length === 1 ? 'eccezione' : 'eccezioni'} (festività).` : ''
-      } Sostituisco le regole di questi tipi e aggiungo le eccezioni?`;
-      if (!window.confirm(domanda)) return;
-      // Le regole lette sostituiscono quelle vecchie per gli stessi tipi; le eccezioni si aggiungono.
-      const tipiLetti = new Set(proposta.regole.map((r) => r.tipo));
-      await esegui('imposta_raccolta', {
-        raccolta: {
-          ...calendario,
-          regole: [...calendario.regole.filter((r) => !tipiLetti.has(r.tipo)), ...proposta.regole],
-          eccezioni: [...calendario.eccezioni, ...proposta.eccezioni],
-        },
-      });
-      setEsito('Calendario aggiornato.');
+      setProposta({ ...letto, giorniLetti: r.calendario.giorni.length });
     } finally {
       setLeggo(false);
     }
+  }
+
+  async function confermaProposta() {
+    if (!proposta) return;
+    // Le regole lette sostituiscono quelle vecchie per gli stessi tipi; le eccezioni si aggiungono.
+    const tipiLetti = new Set(proposta.regole.map((r) => r.tipo));
+    await esegui('imposta_raccolta', {
+      raccolta: {
+        ...calendario,
+        regole: [...calendario.regole.filter((r) => !tipiLetti.has(r.tipo)), ...proposta.regole],
+        eccezioni: [...calendario.eccezioni, ...proposta.eccezioni],
+      },
+    });
+    setProposta(null);
+    setEsito('Calendario aggiornato.');
   }
 
   function scegli(e: ChangeEvent<HTMLInputElement>) {
@@ -477,9 +523,26 @@ function RaccoltaDifferenziata() {
           Il calendario del comune: in Oggi e in Modalità schermo lo ricordiamo la sera prima e il giorno stesso.
         </p>
         {leggo ? (
-          <p className="tenue" role="status" style={{ marginTop: 0 }}>
-            Leggo il calendario, mese per mese…
-          </p>
+          <div style={{ marginBottom: 14 }}>
+            <div className="riga" style={{ justifyContent: 'space-between' }}>
+              <p className="tenue" role="status" aria-live="polite" style={{ margin: 0 }}>
+                {NOME_FASE_RACCOLTA[fase]}
+              </p>
+              <span className="tenue" aria-label="Tempo trascorso">
+                {Math.floor(secondi / 60)}:{String(secondi % 60).padStart(2, '0')}
+              </span>
+            </div>
+            <div
+              className="barra-lettura"
+              role="progressbar"
+              aria-label="Avanzamento della lettura"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(quotaLetturaRaccolta(fase, secondi) * 100)}
+            >
+              <span style={{ width: `${Math.round(quotaLetturaRaccolta(fase, secondi) * 100)}%` }} />
+            </div>
+          </div>
         ) : (
           <div className="riga" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
             <label className="bottone piccolo">
@@ -552,6 +615,51 @@ function RaccoltaDifferenziata() {
       </div>
       {nuovaRegola && <NuovaRegola zone={calendario.zone} chiudi={() => setNuovaRegola(false)} salva={(r) => salva({ regole: [...calendario.regole, r] })} />}
       {nuovaEccezione && <NuovaEccezione chiudi={() => setNuovaEccezione(false)} salva={(e) => salva({ eccezioni: [...calendario.eccezioni, e] })} />}
+      {proposta && (
+        <Foglio titolo="Ho letto questo calendario" chiudi={() => setProposta(null)}>
+          <p className="tenue" style={{ marginTop: 0 }}>
+            Le regole di questi tipi sostituiscono quelle che avevi; le eccezioni si aggiungono a quelle che avevi già.
+          </p>
+          <p className="tenue piccolo" style={{ marginTop: 0 }}>
+            Gemini ha trascritto {proposta.giorniLetti} {proposta.giorniLetti === 1 ? 'giorno' : 'giorni'} con un colore o un simbolo nel documento: è da lì che vengono le eccezioni qui sotto.
+          </p>
+          {proposta.regole.length > 0 && (
+            <>
+              <h3 style={{ marginBottom: 6 }}>Regole</h3>
+              <ul className="elenco" style={{ marginBottom: 14 }}>
+                {proposta.regole.map((r, i) => (
+                  <li key={i} className="riga">
+                    <IconaRaccolta tipo={r.tipo} titolo={nomeTipoDi(r.tipo)} />
+                    <span className="cresce">
+                      {nomeTipoDi(r.tipo)} · {descriviRegola(r)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {proposta.eccezioni.length > 0 && (
+            <>
+              <h3 style={{ marginBottom: 6 }}>Eccezioni e festività</h3>
+              <ul className="elenco" style={{ marginBottom: 14 }}>
+                {proposta.eccezioni.map((e, i) => (
+                  <li key={i} className="riga">
+                    <span className="cresce">{descriviEccezione(e)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div className="riga" style={{ gap: 8, justifyContent: 'flex-end' }}>
+            <button className="bottone piccolo" onClick={() => setProposta(null)}>
+              Annulla
+            </button>
+            <button className="bottone primario piccolo" onClick={() => void confermaProposta()}>
+              Sostituisci e aggiungi
+            </button>
+          </div>
+        </Foglio>
+      )}
     </details>
   );
 }
@@ -1155,6 +1263,29 @@ function SceltaTema() {
       </div>
       <p className="tenue" style={{ marginBottom: 0 }}>
         {tema === 'automatico' ? 'Segue l’impostazione del telefono.' : 'Vale solo su questo dispositivo.'}
+      </p>
+    </div>
+  );
+}
+
+/** Per un tablet fisso in cucina: riparte sempre in Modalità schermo (sola lettura), qualunque fosse lo stato lasciato dall'ultima volta. */
+function SchermoAllAvvio() {
+  const [attivo, setAttivo] = useState(apriSempreInModalitaSchermo);
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <label className="riga" style={{ margin: '8px 0' }}>
+        <input
+          type="checkbox"
+          checked={attivo}
+          onChange={(e) => {
+            impostaApriSempreInModalitaSchermo(e.target.checked);
+            setAttivo(e.target.checked);
+          }}
+        />
+        <span>📺 Apri sempre in Modalità schermo all’avvio</span>
+      </label>
+      <p className="tenue" style={{ marginBottom: 0 }}>
+        Per un tablet fisso in cucina: a ogni avvio riparte sulla settimana a tutto schermo, in sola lettura. Vale solo su questo dispositivo.
       </p>
     </div>
   );

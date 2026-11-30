@@ -14,7 +14,7 @@ describe('calendario della raccolta differenziata con Gemini', () => {
         { tipo: 'carta', giorni: [3], frequenza: 'ogni_n_settimane', ogni: 2, ancora: '2026-12-02' },
         { tipo: 'indifferenziato', giorni: [6], frequenza: 'mensile', occorrenza: -1 },
       ],
-      eccezioni: [],
+      giorni: [],
     });
     expect(leggiRaccoltaGemini(testo)).toEqual({
       regole: [
@@ -22,45 +22,44 @@ describe('calendario della raccolta differenziata con Gemini', () => {
         { tipo: 'carta', giorni: [3], frequenza: 'ogni_n_settimane', ogni: 2, ancora: '2026-12-02' },
         { tipo: 'indifferenziato', giorni: [6], frequenza: 'mensile', occorrenza: -1 },
       ],
-      eccezioni: [],
+      giorni: [],
     });
   });
 
-  it('eccezioni: sposta vuole una nuova_data valida, aggiungi vuole almeno un tipo', () => {
+  it('giorni: la data deve avere senso, i tipi sconosciuti si scartano (il giorno resta, anche senza tipi)', () => {
     const testo = JSON.stringify({
       regole: [],
-      eccezioni: [
-        { data: '2026-12-25', azione: 'salta' },
-        { data: '2026-12-26', azione: 'sposta' }, // manca nuova_data
-        { data: '2026-12-26', azione: 'sposta', nuova_data: '2026-12-27', tipi: ['organico'] },
-        { data: '2026-12-31', azione: 'aggiungi' }, // manca tipi
-        { data: '2026-12-31', azione: 'aggiungi', tipi: ['vetro'] },
+      giorni: [
+        { data: '2026-12-25', tipi: ['organico'] },
+        { data: '2026-12-26', tipi: ['umido', 'vetro'] }, // "umido" sconosciuto, resta solo vetro
+        { data: '2026-12-27', tipi: [] }, // giorno senza colore: resta, serve per sapere che non c'è niente
+        { data: 'non una data', tipi: ['organico'] }, // scartato
       ],
     });
     expect(leggiRaccoltaGemini(testo)).toEqual({
       regole: [],
-      eccezioni: [
-        { data: '2026-12-25', azione: 'salta' },
-        { data: '2026-12-26', azione: 'sposta', nuovaData: '2026-12-27', tipi: ['organico'] },
-        { data: '2026-12-31', azione: 'aggiungi', tipi: ['vetro'] },
+      giorni: [
+        { data: '2026-12-25', tipi: ['organico'] },
+        { data: '2026-12-26', tipi: ['vetro'] },
+        { data: '2026-12-27', tipi: [] },
       ],
     });
   });
 
   it('elenchi vuoti se non trova nulla; null solo se la risposta non si capisce', () => {
-    expect(leggiRaccoltaGemini('{"regole":[],"eccezioni":[]}')).toEqual({ regole: [], eccezioni: [] });
+    expect(leggiRaccoltaGemini('{"regole":[],"giorni":[]}')).toEqual({ regole: [], giorni: [] });
     expect(leggiRaccoltaGemini('non json')).toBeNull();
     expect(leggiRaccoltaGemini('{}')).toBeNull();
   });
 
-  it('manda il documento e rende regole ed eccezioni lette', async () => {
+  it('manda il documento e rende regole e giorni letti', async () => {
     let corpo = '';
     const chiama = (async (_u: unknown, o?: RequestInit) => {
       corpo = String(o?.body);
-      return gemini('{"regole":[{"tipo":"organico","giorni":[1,4],"frequenza":"ogni_settimana"}],"eccezioni":[{"data":"2026-12-25","azione":"salta"}]}');
+      return gemini('{"regole":[{"tipo":"organico","giorni":[1,4],"frequenza":"ogni_settimana"}],"giorni":[{"data":"2026-12-25","tipi":["vetro"]}]}');
     }) as typeof fetch;
     const r = await leggiRaccoltaDocumento('QUJD', 'application/pdf', 'chiave', chiama);
-    expect(r).toMatchObject({ calendario: { regole: [{ tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' }], eccezioni: [{ data: '2026-12-25', azione: 'salta' }] } });
+    expect(r).toMatchObject({ calendario: { regole: [{ tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' }], giorni: [{ data: '2026-12-25', tipi: ['vetro'] }] } });
     expect(corpo).toContain('QUJD');
   });
 
