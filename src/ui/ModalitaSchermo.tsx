@@ -17,10 +17,14 @@ import { raccoltaDa } from '../dominio/raccolta';
 import type { Indice } from '../dominio/ricette';
 import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
-import { CellaRaccolta, chiMangia, formattaPorzioni, PIATTI_VISIBILI_IN_CELLA, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
+import { CellaRaccolta, chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { Foglio } from './Foglio';
 import { Icona, IconaPasto } from './Icona';
 import { sigleDi } from './Sigla';
+
+/** Qui c'è più spazio verticale che nel Calendario (niente barra dei comandi, solo da guardare): un piatto in
+ * più prima di riassumere il resto con «+N altri». */
+const PIATTI_VISIBILI_IN_CELLA_SCHERMO = 4;
 
 /** Un pasto di un giorno nella griglia del tablet: come un riquadro del Menu, ma solo da guardare. */
 function CellaLettura({
@@ -43,7 +47,7 @@ function CellaLettura({
       </div>
     );
   }
-  const mostrate = portate.slice(0, PIATTI_VISIBILI_IN_CELLA);
+  const mostrate = portate.slice(0, PIATTI_VISIBILI_IN_CELLA_SCHERMO);
   const altriNascosti = portate.length - mostrate.length;
   return (
     <div className={`riquadro t-${c.valore} cella`}>

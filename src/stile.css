@@ -2765,6 +2765,9 @@ details > summary:has(.primo-presto) {
      automatica dei suoi elementi diventa zero), sconfinando l'una nell'altra invece di allungarsi. L'altezza
      (min e max uguali, calcolati da useFinoInFondo) sta in riga, impostata da lì. */
   overflow-y: auto;
+  /* Un filo di margine prima del taglio: senza, quando il contenuto sfiora l'altezza disponibile, l'ultima
+     riga (di solito la raccolta differenziata) resta a metà fuori e serve scorrere apposta per vederla. */
+  padding-bottom: 6px;
 }
 .settimana-griglia {
   /* Niente «1fr»: le righe sono alte quanto il loro contenuto (al massimo PIATTI_VISIBILI_IN_CELLA piatti),
