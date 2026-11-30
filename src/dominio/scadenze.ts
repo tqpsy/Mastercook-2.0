@@ -177,22 +177,27 @@ export function descriviData(l: LottoData, oggiData: string): string {
 const PRIORITA: Record<StatoData, number> = { scaduto: 0, oggi: 1, presto: 2, oltre_tmc: 3, sconosciuta: 4, ok: 5 };
 
 /**
- * «Da usare presto»: scaduti secondo la data registrata, poi in scadenza oggi, poi nei prossimi giorni,
- * poi oltre il TMC, poi quelli senza data verificata (stimata o sconosciuta) che vanno controllati.
+ * Ordine per urgenza: scaduti secondo la data registrata, poi in scadenza oggi, poi nei prossimi giorni,
+ * poi oltre il TMC, poi quelli senza data verificata (stimata o sconosciuta), poi gli altri.
  * A parità, prima la data più vicina; le stime dopo le date della confezione.
  */
+export function confrontaUrgenza(a: LottoData, b: LottoData, oggiData: string): number {
+  return (
+    PRIORITA[statoData(a, oggiData)] - PRIORITA[statoData(b, oggiData)] ||
+    (a.data_limite ?? '9999').localeCompare(b.data_limite ?? '9999') ||
+    Number(a.tipo_data === 'stimata') - Number(b.tipo_data === 'stimata')
+  );
+}
+
+/** «Da usare presto»: come `confrontaUrgenza`, ma solo scaduti, in scadenza o da controllare (non gli «ok» con data certa). */
 export function daUsarePresto<T extends LottoData & { chiuso_il?: unknown }>(lotti: T[], oggiData: string): T[] {
   return lotti
     .filter((l) => !l.chiuso_il)
-    .map((l) => ({ l, s: statoData(l, oggiData) }))
-    .filter(({ l, s }) => s !== 'ok' || l.tipo_data === 'stimata')
-    .sort(
-      (a, b) =>
-        PRIORITA[a.s] - PRIORITA[b.s] ||
-        (a.l.data_limite ?? '9999').localeCompare(b.l.data_limite ?? '9999') ||
-        Number(a.l.tipo_data === 'stimata') - Number(b.l.tipo_data === 'stimata'),
-    )
-    .map(({ l }) => l);
+    .filter((l) => {
+      const s = statoData(l, oggiData);
+      return s !== 'ok' || l.tipo_data === 'stimata';
+    })
+    .sort((a, b) => confrontaUrgenza(a, b, oggiData));
 }
 
 export interface Movimento {

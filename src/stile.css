@@ -2202,6 +2202,26 @@ details > summary:has(.primo-presto) {
   width: 1.35em;
   height: 1.35em;
 }
+/* Casa: filtro per reparto, solo icone rotonde (tocco sull'icona attiva la spegne). */
+.scelte.filtro-reparti {
+  gap: 10px;
+}
+.scelte.filtro-reparti button {
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  display: grid;
+  place-items: center;
+}
+.scelte.filtro-reparti button[aria-pressed='true'] {
+  background: var(--senape-tenue);
+  border: 3px solid var(--senape);
+  color: var(--testo);
+}
+
 /* Scelta: anello senape, non fondo petrolio (i piatti disegnati sono petrolio e sparirebbero). */
 .scelte button.icona-scelta[aria-pressed='true'] {
   background: var(--senape-tenue);
