@@ -1633,11 +1633,15 @@ div.piatto-riquadro {
   opacity: 0.6;
 }
 .riquadro.cella .piatto-riquadro {
-  min-height: 42px;
-  padding: 6px 7px;
-  gap: 3px;
-  font-size: 0.85rem;
-  border-radius: 9px;
+  min-height: 32px;
+  padding: 4px 6px;
+  gap: 2px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+}
+/* Niente spazio fra un piatto e l'altro oltre quello della lista stessa: entrano 3 piatti invece di 2. */
+.riquadro.cella .piatti-riquadro {
+  gap: 4px;
 }
 /* Il titolo su una riga sola: niente testo a capo che allunga la cella (si legge tutto aprendo il giorno). */
 .riquadro.cella .nome-piatto {
@@ -1649,12 +1653,13 @@ div.piatto-riquadro {
 }
 .piu-piatti {
   margin: 0;
-  padding: 1px 7px 0;
+  padding: 0 6px;
+  font-size: 0.74rem;
 }
 .riquadro.cella .sigla {
-  width: 18px;
-  height: 18px;
-  font-size: 0.55rem;
+  width: 15px;
+  height: 15px;
+  font-size: 0.48rem;
   box-shadow: 0 0 0 1.5px var(--superficie);
 }
 .riquadro.cella .sigle .sigla + .sigla {
@@ -2759,7 +2764,7 @@ details > summary:has(.primo-presto) {
   border-radius: 8px;
 }
 .settimana-griglia .riquadro.cella .piatto-riquadro {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 /* Raccolta differenziata: una riga in più in fondo alla griglia, con le icone colorate dei tipi del giorno. */
 .cella-raccolta-settimana {
@@ -2772,7 +2777,7 @@ details > summary:has(.primo-presto) {
 @media (min-width: 900px),
   (orientation: landscape) and (min-width: 560px) and (max-height: 600px) {
   .settimana-griglia .riquadro.cella .piatto-riquadro {
-    font-size: 0.96rem;
+    font-size: 0.86rem;
   }
   .settimana-griglia .testa-giorno {
     font-size: 1rem;
