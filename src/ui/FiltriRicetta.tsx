@@ -26,6 +26,7 @@ export function CercaRicetta({
   filtro,
   cambia,
   autoFocus,
+  tipiRapidi = true,
 }: {
   indice: Indice;
   etichetta: string;
@@ -35,6 +36,8 @@ export function CercaRicetta({
   filtro: FiltroIngredienti;
   cambia: (f: Partial<FiltroIngredienti>) => void;
   autoFocus?: boolean;
+  /** La riga di «tipi rapidi» (pasta, riso, carne…) sotto la ricerca: la si nasconde quando sta altrove (es. nel foglio Filtri di «Aggiungi piatto»). */
+  tipiRapidi?: boolean;
 }) {
   // Solo gli ingredienti che qualche ricetta usa (con i loro «genitori»: pasta, funghi…).
   const usati = useMemo(() => indice.estendi(indice.ricette.flatMap((r) => r.ingredienti.map((g) => g.ingrediente_id))), [indice]);
@@ -73,13 +76,15 @@ export function CercaRicetta({
           </div>
         </div>
       )}
-      <div className="scelte compatte" role="group" aria-label="Ingrediente principale" style={{ marginTop: 6 }}>
-        {PRINCIPALI.map((p) => (
-          <button key={p.id} type="button" aria-pressed={filtro.principale === p.id} onClick={() => cambia({ principale: filtro.principale === p.id ? null : p.id })}>
-            {p.emoji} {p.nome}
-          </button>
-        ))}
-      </div>
+      {tipiRapidi && (
+        <div className="scelte compatte" role="group" aria-label="Ingrediente principale" style={{ marginTop: 6 }}>
+          {PRINCIPALI.map((p) => (
+            <button key={p.id} type="button" aria-pressed={filtro.principale === p.id} onClick={() => cambia({ principale: filtro.principale === p.id ? null : p.id })}>
+              {p.emoji} {p.nome}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

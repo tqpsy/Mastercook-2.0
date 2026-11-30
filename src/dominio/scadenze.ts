@@ -195,6 +195,16 @@ export function daUsarePresto<T extends LottoData & { chiuso_il?: unknown }>(lot
     .map(({ l }) => l);
 }
 
+/** «Da usare presto», un lotto per ingrediente (il più urgente): per mostrare cosa sta per scadere senza righe doppie. */
+export function ingredientiDaUsarePresto<T extends LottoData & { chiuso_il?: unknown; ingrediente_id: string }>(lotti: T[], oggiData: string): T[] {
+  const visti = new Set<string>();
+  return daUsarePresto(lotti, oggiData).filter((l) => {
+    if (visti.has(l.ingrediente_id)) return false;
+    visti.add(l.ingrediente_id);
+    return true;
+  });
+}
+
 export interface Movimento {
   lotto_id: string;
   variazione: number;

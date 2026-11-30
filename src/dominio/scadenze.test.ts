@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import catalogo from '../catalogo/catalogo.json';
 import type { Catalogo } from '../catalogo/tipi';
 import { Indice } from './ricette';
-import { daUsarePresto, descriviData, descriviDurata, eFresco, piuGiorni, scadutoVero, spreco, statoData, stima, tipoFresco } from './scadenze';
+import { daUsarePresto, descriviData, descriviDurata, eFresco, ingredientiDaUsarePresto, piuGiorni, scadutoVero, spreco, statoData, stima, tipoFresco } from './scadenze';
 
 const indice = new Indice(catalogo as Catalogo);
 const insalata = indice.ingrediente('ing:insalata')!;
@@ -45,6 +45,16 @@ describe('scadenze e stime (T-SCA)', () => {
       { id: 'stima_lontana', data_limite: '2026-11-20', tipo_data: 'stimata' as const },
     ];
     expect(daUsarePresto(lotti, OGGI).map((l) => l.id)).toEqual(['scaduto', 'oggi', 'presto', 'tmc', 'sconosciuto', 'stima_lontana']);
+  });
+
+  it('T-SCA-7 «ingredienti da usare presto»: un lotto per ingrediente, il più urgente', () => {
+    const lotti = [
+      { id: 'spinaci_vecchi', ingrediente_id: 'ing:spinaci', data_limite: '2026-10-26', tipo_data: 'scadenza' as const },
+      { id: 'spinaci_nuovi', ingrediente_id: 'ing:spinaci', data_limite: OGGI, tipo_data: 'scadenza' as const },
+      { id: 'yogurt', ingrediente_id: 'ing:yogurt', data_limite: '2026-10-29', tipo_data: 'scadenza' as const },
+      { id: 'latte_a_posto', ingrediente_id: 'ing:latte', data_limite: '2026-12-01', tipo_data: 'scadenza' as const },
+    ];
+    expect(ingredientiDaUsarePresto(lotti, OGGI).map((l) => l.id)).toEqual(['spinaci_vecchi', 'yogurt']);
   });
 
   it('T-CAS-3 statistiche di spreco: solo spreco e scaduto, per ingrediente e unità', () => {

@@ -90,7 +90,10 @@ test('Antonino propone un piatto ⛔ solo se si può togliere l’ingrediente, e
   // Ricette con le zucchine, solo primi: tra le idee anche quella da fare senza parmigiano.
   await nuovo.getByLabel('Cosa si mangia').fill('zucchin');
   await nuovo.getByRole('group', { name: 'Ingredienti trovati' }).getByRole('button', { name: /Zucchin/ }).first().click();
-  await nuovo.getByRole('group', { name: 'Categoria' }).getByRole('button', { name: /Primo/ }).click();
+  await nuovo.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  const filtri = page.getByRole('dialog', { name: 'Filtri' });
+  await filtri.getByRole('group', { name: 'Categoria' }).getByRole('button', { name: /Primo/ }).click();
+  await filtri.getByRole('button', { name: 'Chiudi' }).click();
   const idea = nuovo.getByRole('region', { name: 'Antonino consiglia' });
   // Un'idea alla volta: si va avanti finché arriva quella con ✂️ (prima vengono quelle adatte così come sono).
   for (let i = 0; i < 15 && !(await idea.getByText(/Si fa senza .* per Sara/).isVisible()); i++) await idea.getByRole('button', { name: '🔄 Un’altra' }).click();
