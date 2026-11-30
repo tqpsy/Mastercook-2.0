@@ -1611,8 +1611,8 @@ div.piatto-riquadro {
   flex: 1;
 }
 .riquadro.cella {
-  padding: 6px;
-  gap: 4px;
+  padding: 5px;
+  gap: 3px;
   border-radius: 14px;
   min-height: 76px;
 }
@@ -1633,11 +1633,15 @@ div.piatto-riquadro {
   opacity: 0.6;
 }
 .riquadro.cella .piatto-riquadro {
-  min-height: 42px;
-  padding: 6px 7px;
-  gap: 3px;
-  font-size: 0.85rem;
-  border-radius: 9px;
+  min-height: 28px;
+  padding: 3px 5px;
+  gap: 1px;
+  font-size: 0.72rem;
+  border-radius: 8px;
+}
+/* Niente spazio fra un piatto e l'altro oltre quello della lista stessa: entrano 3 piatti invece di 2. */
+.riquadro.cella .piatti-riquadro {
+  gap: 4px;
 }
 /* Il titolo su una riga sola: niente testo a capo che allunga la cella (si legge tutto aprendo il giorno). */
 .riquadro.cella .nome-piatto {
@@ -1649,12 +1653,13 @@ div.piatto-riquadro {
 }
 .piu-piatti {
   margin: 0;
-  padding: 1px 7px 0;
+  padding: 0 6px;
+  font-size: 0.74rem;
 }
 .riquadro.cella .sigla {
-  width: 18px;
-  height: 18px;
-  font-size: 0.55rem;
+  width: 15px;
+  height: 15px;
+  font-size: 0.48rem;
   box-shadow: 0 0 0 1.5px var(--superficie);
 }
 .riquadro.cella .sigle .sigla + .sigla {
@@ -1662,7 +1667,7 @@ div.piatto-riquadro {
 }
 .settimana-griglia {
   display: grid;
-  grid-template-columns: 76px repeat(var(--giorni, 7), minmax(0, 1fr));
+  grid-template-columns: 34px repeat(var(--giorni, 7), minmax(0, 1fr));
   gap: 8px;
   align-items: stretch;
 }
@@ -1701,8 +1706,13 @@ div.piatto-riquadro {
   color: var(--testo-tenue);
   text-align: center;
 }
+/* Solo l'icona, colorata come la propria riga: il nome del pasto non serve (ogni «+Aggiungi» lo dice già),
+   e lascia più posto ai giorni. */
+.testa-pasto-settimana small {
+  display: none;
+}
 .testa-pasto-settimana span {
-  font-size: 1.2rem;
+  font-size: 1rem;
 }
 .riempi-vuoti {
   margin: 0;
@@ -1830,7 +1840,7 @@ div.piatto-riquadro {
   display: none;
 }
 .settimana-scroll.scorre .settimana-griglia {
-  grid-template-columns: 52px repeat(var(--giorni, 7), 128px);
+  grid-template-columns: 30px repeat(var(--giorni, 7), 128px);
   width: max-content;
 }
 .settimana-scroll.scorre .testa-giorno {
@@ -2759,9 +2769,11 @@ details > summary:has(.primo-presto) {
   border-radius: 8px;
 }
 .settimana-griglia .riquadro.cella .piatto-riquadro {
-  font-size: 0.9rem;
+  font-size: 0.74rem;
 }
-/* Raccolta differenziata: una riga in più in fondo alla griglia, con le icone colorate dei tipi del giorno. */
+/* Raccolta differenziata: una riga in più in fondo alla griglia, con le icone colorate dei tipi del giorno.
+   Le icone sono ingrandite con un trasform (non con la loro dimensione vera): visivamente più grandi senza
+   occupare più spazio nella riga, che resta alta come le altre. */
 .cella-raccolta-settimana {
   display: flex;
   align-items: center;
@@ -2769,10 +2781,13 @@ details > summary:has(.primo-presto) {
   gap: 2px;
   font-size: 1.1rem;
 }
+.cella-raccolta-settimana .icona-raccolta {
+  transform: scale(1.25);
+}
 @media (min-width: 900px),
   (orientation: landscape) and (min-width: 560px) and (max-height: 600px) {
   .settimana-griglia .riquadro.cella .piatto-riquadro {
-    font-size: 0.96rem;
+    font-size: 0.8rem;
   }
   .settimana-griglia .testa-giorno {
     font-size: 1rem;
@@ -3527,10 +3542,11 @@ details > summary:has(.primo-presto) {
   color: var(--senape);
 }
 .icona-pasto.tipo-pranzo {
-  color: var(--arancio);
+  color: var(--primario);
 }
 .icona-pasto.tipo-cena {
-  color: var(--blu);
+  /* --rovere da solo si legge marrone, non rosso: più vicino a come si vede la tinta (chiara) della sua riga. */
+  color: color-mix(in srgb, var(--rovere) 50%, var(--errore) 50%);
 }
 .raccolta-mese-griglia {
   display: grid;
@@ -4260,7 +4276,7 @@ details.sezione {
   padding: 16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   box-sizing: border-box;
   /* Colonna delle icone dei pasti: al minimo, così resta più posto ai giorni. */
-  --schermo-gutter: 48px;
+  --schermo-gutter: 34px;
 }
 .schermo-settimana .settimana-scroll {
   /* `useFinoInFondo` (pensato per la pagina Calendario normale) mette qui un min-height e un max-height in
@@ -4304,12 +4320,8 @@ details.sezione {
   gap: 0;
   padding: 0 2px;
 }
-/* Via l'etichetta sotto l'icona (colazione/pranzo/cena): la colonna resta larga solo quanto l'icona. */
-.schermo-settimana .testa-pasto-settimana small {
-  display: none;
-}
 .schermo-settimana .testa-pasto-settimana span {
-  font-size: 1.2rem;
+  font-size: 1rem;
 }
 
 /* Sul telefono: in fondo alla scheda del giorno, con un filo tratteggiato sopra. */

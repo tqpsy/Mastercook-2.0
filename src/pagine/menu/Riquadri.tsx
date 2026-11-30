@@ -61,7 +61,7 @@ export function SigleDi({ sigle, chi }: { sigle: Map<string, SiglaPersona>; chi:
 }
 
 /** Quanti piatti stare in una cella della settimana prima di riassumere il resto con «+N altri». */
-export const PIATTI_VISIBILI_IN_CELLA = 2;
+export const PIATTI_VISIBILI_IN_CELLA = 3;
 
 /**
  * Un pasto di un giorno come riquadro, uguale a quelli di Oggi: i piatti con le sigle di chi li mangia
