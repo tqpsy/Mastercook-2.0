@@ -411,6 +411,11 @@ p {
   padding: 0 12px;
   font-size: 0.92rem;
 }
+/* «Filtri» in «Aggiungi piatto»: come un bottone normale, ma col bordo petrolio quando c'è un filtro attivo. */
+.bottone.filtri[aria-pressed='true'] {
+  border-color: var(--primario);
+  color: var(--primario);
+}
 .bottone.pieno {
   width: 100%;
 }
@@ -568,6 +573,20 @@ p {
 }
 .avviso.info {
   background: var(--primario-tenue);
+}
+/* «Scadono presto» in «Aggiungi piatto»: il testo e la ✕ su una riga, sotto il bottone per filtrare. */
+.avviso.scadenze {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.avviso.scadenze .chiudi-avviso {
+  all: unset;
+  flex: none;
+  cursor: pointer;
+  color: var(--attenzione);
+  font-size: 0.9rem;
+  padding: 2px 4px;
 }
 
 .foglio-sfondo {
@@ -2227,6 +2246,17 @@ details > summary:has(.primo-presto) {
   background: var(--senape-tenue);
   border: 3px solid var(--senape);
   color: var(--testo);
+}
+/* «⏰ In scadenza» nel foglio Filtri: ambrato come l'avviso delle scadenze, non petrolio come le altre scelte. */
+.scelte button.scadenza {
+  border-color: var(--attenzione);
+  color: var(--attenzione);
+  background: var(--attenzione-tenue);
+}
+.scelte button.scadenza[aria-pressed='true'] {
+  background: var(--attenzione);
+  border-color: var(--attenzione);
+  color: #fff;
 }
 
 /* Scelta del piatto per un pasto, dall'alto: categorie, ingrediente, nome, idea, ricette trovate, chi mangia.

@@ -52,7 +52,7 @@ function giaNelMenu(indice: Indice, dati: DatiMenu, giorni: string[]) {
     .filter((p): p is { data: string; categoria: string; ricetta: Ricetta; bloccata: boolean } => !!p.ricetta);
 }
 
-function nomiInsieme(nomi: string[]): string {
+export function nomiInsieme(nomi: string[]): string {
   return nomi.length < 2 ? nomi.join('') : `${nomi.slice(0, -1).join(', ')} e ${nomi[nomi.length - 1]}`;
 }
 

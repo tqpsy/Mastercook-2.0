@@ -475,7 +475,10 @@ test('ricette ⭐ preferite e 💫 da ospiti, cerca per ingrediente e suggerite,
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: /^Aggiungi a cena di / }).first().click();
   const foglio = page.getByRole('dialog');
-  await foglio.getByRole('group', { name: 'Ricette segnate' }).getByRole('button', { name: '⭐ Preferite' }).click();
+  await foglio.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  const filtri = page.getByRole('dialog', { name: 'Filtri' });
+  await filtri.getByRole('group', { name: 'Solo' }).getByRole('button', { name: '⭐ Preferite' }).click();
+  await filtri.getByRole('button', { name: 'Chiudi' }).click();
   const risultati = foglio.getByRole('list', { name: 'Risultati' });
   await expect(risultati.getByRole('button')).toHaveCount(1);
   await expect(risultati.getByRole('button', { name: /Spaghetti alla carbonara/ })).toBeVisible();
