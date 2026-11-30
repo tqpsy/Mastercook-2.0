@@ -23,7 +23,7 @@ import { EtichettaData, useConsiglioPosto } from './comuni';
 
 const DATA_MOVIMENTO = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
 
-type Azione = 'usa' | 'spreco' | 'correggi' | 'sposta' | 'data' | 'occhio' | 'misura' | 'confezione' | null;
+type Azione = 'usa' | 'spreco' | 'correggi' | 'sposta' | 'data' | 'occhio' | 'misura' | 'confezione' | 'reparto' | null;
 
 const TITOLI: Record<Exclude<Azione, null>, string> = {
   usa: 'Quanto ne hai usato?',
@@ -34,6 +34,7 @@ const TITOLI: Record<Exclude<Azione, null>, string> = {
   occhio: 'A occhio: quanto ne hai?',
   misura: 'Quanto pesa adesso?',
   confezione: 'Quanto contiene una confezione chiusa?',
+  reparto: 'Correggi la categoria',
 };
 
 const NOME_CAUSALE: Record<string, string> = {
@@ -67,6 +68,7 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
   const [dove, setDove] = useState<Luogo>(l.luogo === 'frigo' ? 'freezer' : 'frigo');
   const [tipo, setTipo] = useState<TipoData>(l.tipo_data);
   const [data, setData] = useState(l.data_limite ?? '');
+  const [repartoScelto, setRepartoScelto] = useState('altro');
   const [errore, setErrore] = useState<string | null>(null);
   const frigo = useFrigo();
   const prodotti = useProdotti();
@@ -94,6 +96,7 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
     setAzione(a);
     setErrore(null);
     setEraScaduto(false);
+    if (a === 'reparto') setRepartoScelto(ing?.reparto ?? 'altro');
     cambiaScritta({
       numero: a === 'confezione' && (l.confezione || g.taglia) ? String(l.confezione ?? g.taglia).replace('.', ',') : '',
       quante: '1',
@@ -178,6 +181,11 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
       if (typeof q === 'string') return setErrore(q);
       await esegui('cambia_livello', { lotto_id: l.id, livello: null, quantita: q.valore, unita: q.unita, nuovo_id: crypto.randomUUID() });
       return chiudi();
+    } else if (azione === 'reparto') {
+      if (!ing) return setErrore('Ingrediente non trovato.');
+      // Un ingrediente di sistema non si modifica: la correzione sta nelle impostazioni della famiglia.
+      if (ing.di_sistema) await esegui('imposta_reparto_ingrediente', { ingrediente_id: ing.id, reparto: repartoScelto });
+      else await esegui('modifica_ingrediente', { id: ing.id, versione_attesa: ing.versione ?? 1, campi: { reparto: repartoScelto } });
     }
     setAzione(null);
   }
@@ -336,6 +344,9 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
                   Pesa
                 </button>
               )}
+              <button className="bottone" onClick={() => apri('reparto')}>
+                Correggi la categoria
+              </button>
             </div>
           </details>
         </>
@@ -416,6 +427,25 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
                   }}
                 />
               )}
+            </>
+          )}
+          {azione === 'reparto' && (
+            <>
+              <p className="tenue" style={{ marginTop: 0 }}>
+                {ing?.di_sistema
+                  ? 'Vale solo per come la vedi tu: il catalogo non cambia.'
+                  : 'È un ingrediente tuo: la categoria cambia per sempre, come gli altri suoi dati.'}
+              </p>
+              <label className="campo">
+                <span>Categoria</span>
+                <select className="dato" aria-label="Categoria" value={repartoScelto} onChange={(e) => setRepartoScelto(e.target.value)}>
+                  {indice.catalogo.reparti.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.emoji} {r.nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </>
           )}
           {errore && (
