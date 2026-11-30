@@ -132,12 +132,32 @@ describe('raccolta differenziata: calendario a regole', () => {
         { tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' },
         { tipo: 'vetro', giorni: [9], frequenza: 'ogni_settimana' }, // giorno non valido, scartata
       ],
-      eccezioni: [{ data: '2026-12-25', azione: 'salta' }],
+      giorni: [],
     });
     expect(letto.regole).toHaveLength(1);
     expect(letto.regole[0]).toMatchObject({ tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' });
     expect(typeof letto.regole[0].id).toBe('string');
-    expect(letto.eccezioni).toEqual([{ id: letto.eccezioni[0].id, data: '2026-12-25', azione: 'salta' }]);
+    expect(letto.eccezioni).toEqual([]);
+  });
+
+  it('le eccezioni si calcolano dal confronto fra i giorni letti e le regole, non le manda Gemini', () => {
+    // 2026-11-30 è lunedì, 2026-12-03 è giovedì, 2026-12-25 è venerdì.
+    const letto = raccoltaDaLettura({
+      regole: [{ tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' }],
+      giorni: [
+        { data: '2026-11-30', tipi: [] }, // la regola prevede organico, il documento non lo segna: salta
+        { data: '2026-12-03', tipi: ['organico'] }, // come previsto: nessuna eccezione
+        { data: '2026-12-25', tipi: ['vetro'] }, // non previsto da nessuna regola: aggiungi
+        { data: 'non una data', tipi: ['organico'] }, // scartato
+      ],
+    });
+    expect(letto.eccezioni).toHaveLength(2);
+    expect(letto.eccezioni).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ data: '2026-11-30', azione: 'salta', tipi: ['organico'] }),
+        expect.objectContaining({ data: '2026-12-25', azione: 'aggiungi', tipi: ['vetro'] }),
+      ]),
+    );
   });
 
   it('promemoria: oggi e domani, senza doppioni se un tipo passa in entrambi', () => {

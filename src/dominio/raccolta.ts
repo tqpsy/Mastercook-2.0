@@ -6,8 +6,12 @@
  * in anno, si aggiungono solo le eccezioni nuove (es. le festività dell'anno che viene).
  *
  * La fonte principale è la lettura di una foto o di un PDF del calendario del comune con Gemini
- * (src/piattaforma/fotoFrigo.ts): il documento ha già stampata tutta la complessità vera. La procedura
- * guidata in Impostazioni serve per chi non ha un documento, o per correggere/aggiungere a mano.
+ * (src/piattaforma/fotoFrigo.ts): il documento ha già stampata tutta la complessità vera. Gemini legge le
+ * regole e trascrive giorno per giorno cosa vede sul documento; le eccezioni (festività saltate, spostate, o
+ * una raccolta in più) le calcola `raccoltaDaLettura` qui sotto, confrontando quella trascrizione con le
+ * regole appena lette — un confronto meccanico su 365 giorni, più affidabile fatto dal codice che chiesto a
+ * un modello linguistico. La procedura guidata in Impostazioni serve per chi non ha un documento, o per
+ * correggere/aggiungere a mano.
  */
 import { lunedi } from './menu';
 import { giorniTra, piuGiorni } from './scadenze';
@@ -72,6 +76,12 @@ export interface CalendarioRaccolta {
 }
 
 export const CALENDARIO_VUOTO: CalendarioRaccolta = { regole: [], eccezioni: [], zone: [] };
+
+/** Cosa Gemini ha letto per quel giorno sul documento: la data e i tipi che porta (vuoto = nessun colore). */
+export interface GiornoLetto {
+  data: string;
+  tipi: TipoRaccolta[];
+}
 
 const dataValida = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 const giornoSettimanaValido = (g: unknown): g is number => typeof g === 'number' && Number.isInteger(g) && g >= 0 && g <= 6;
@@ -140,12 +150,15 @@ export function raccoltaDa(impostazioni: unknown): CalendarioRaccolta {
 }
 
 /**
- * Il risultato della lettura di un calendario con Gemini (src/piattaforma/fotoFrigo.ts): regole ed eccezioni
- * senza ancora un id, pulite come quelle salvate e con un id assegnato, pronte da mostrare e poi da salvare.
+ * Il risultato della lettura di un calendario con Gemini (src/piattaforma/fotoFrigo.ts): le regole lette, pulite
+ * e con un id; le eccezioni non arrivano da Gemini ma si calcolano qui, confrontando i giorni trascritti con le
+ * regole appena pulite (vedi `eccezioniDaGiorni`).
  */
-export function raccoltaDaLettura(letta: { regole: Omit<Regola, 'id'>[]; eccezioni: Omit<Eccezione, 'id'>[] }): { regole: Regola[]; eccezioni: Eccezione[] } {
+export function raccoltaDaLettura(letta: { regole: Omit<Regola, 'id'>[]; giorni: GiornoLetto[] }): { regole: Regola[]; eccezioni: Eccezione[] } {
   const conId = <T extends object>(x: T) => ({ ...x, id: crypto.randomUUID() });
-  return raccoltaDa({ raccolta: { regole: letta.regole.map(conId), eccezioni: letta.eccezioni.map(conId), zone: [] } });
+  const regole = letta.regole.map(conId).map(regolaDa).filter((x): x is Regola => !!x);
+  const eccezioni = eccezioniDaGiorni(regole, letta.giorni).map(conId).map(eccezioneDa).filter((x): x is Eccezione => !!x);
+  return { regole, eccezioni };
 }
 
 /** Quale occorrenza del mese è una data, per il giorno della settimana che è (1 = la prima, -1 = se è anche l'ultima). */
@@ -170,6 +183,27 @@ function regolaAttivaIl(r: Regola, data: string): boolean {
   // mensile
   const occ = occorrenzaNelMese(data);
   return r.occorrenza === -1 ? occ.ultima : occ.indice === r.occorrenza;
+}
+
+/**
+ * Le eccezioni: confrontando ogni giorno trascritto con quanto prevedono le regole per quel giorno della
+ * settimana, un tipo previsto che quel giorno non c'è diventa «salta», uno che c'è e la regola non prevede
+ * diventa «aggiungi». Una raccolta spostata risulta quindi in due eccezioni (salta sulla data vecchia, aggiungi
+ * su quella nuova) invece di una «sposta» sola: il risultato per la famiglia è lo stesso (vedi `risolviGiorno`),
+ * cambia solo come viene descritta nell'elenco.
+ */
+function eccezioniDaGiorni(regole: Regola[], giorni: GiornoLetto[]): Omit<Eccezione, 'id'>[] {
+  const eccezioni: Omit<Eccezione, 'id'>[] = [];
+  for (const g of giorni) {
+    if (!dataValida(g.data)) continue;
+    const letti = new Set(g.tipi.filter((t) => VALORI.includes(t)));
+    const previsti = new Set(regole.filter((r) => regolaAttivaIl(r, g.data)).map((r) => r.tipo));
+    const mancano = [...previsti].filter((t) => !letti.has(t));
+    const extra = [...letti].filter((t) => !previsti.has(t));
+    if (mancano.length) eccezioni.push({ data: g.data, azione: 'salta', tipi: mancano });
+    if (extra.length) eccezioni.push({ data: g.data, azione: 'aggiungi', tipi: extra });
+  }
+  return eccezioni;
 }
 
 /** I tipi che passano in un giorno, per una zona (se il comune ne ha più di una): regole più le eccezioni di quella data. */
