@@ -145,7 +145,7 @@ function pastoInEvidenza(pasti: CategoriaPasto[], diOggi: PortataMenu[], attive:
  * Oggi: in grande il prossimo pasto (Mangiato, Cambia, ricetta), poi ciò che è da usare presto e il resto
  * della giornata, con i piatti a parte di chi mangia altro e gli avvisi per chi ha esigenze. Toccando un
  * piatto si apre la ricetta; la spesa mostra solo ciò che manca per i piatti di oggi.
- * Da 900 px in su: il pasto a sinistra, scadenze e spesa a destra.
+ * Da 900 px in su: saluto e spesa affiancati, poi raccolta differenziata e «da usare presto» affiancati.
  */
 export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void }) {
   const vista = useVista();
@@ -292,39 +292,37 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void
         )}
       </section>
 
-      <div className="oggi-lato">
-        <button className="bottone pieno primario spesa-oggi" onClick={() => setSpesa(true)} disabled={!indice}>
-          <Icona nome="spesa" />
-          Spesa per oggi{mancano ? ` · ${mancano} ${mancano === 1 ? 'cosa' : 'cose'}` : ''}
-        </button>
+      <button className="bottone pieno primario spesa-oggi" onClick={() => setSpesa(true)} disabled={!indice}>
+        <Icona nome="spesa" />
+        Spesa per oggi{mancano ? ` · ${mancano} ${mancano === 1 ? 'cosa' : 'cose'}` : ''}
+      </button>
 
-        {indice && arretrati.length > 0 && (
-          <section className="scheda" aria-label="Pasti da confermare">
-            <h3 style={{ marginTop: 0 }}>Pasti da confermare</h3>
-            <p className="tenue" style={{ marginTop: 0 }}>
-              Confermare toglie dalla casa ciò che è stato usato: così frigo e dispensa restano veri.
-            </p>
-            <ul className="elenco">
-              {arretrati.map((p) => {
-                const titolo = titoloDi(indice, p);
-                const categoria = dati.categorie.find((c) => c.valore === p.categoria);
-                return (
-                  <li key={p.id} className="riga" style={{ flexWrap: 'wrap' }}>
-                    <span className="cresce">
-                      {titolo}{' '}
-                      <span className="tenue">
-                        · {formattaGiorno(p.data)}
-                        {categoria && `, ${categoria.nome.toLowerCase()}`}
-                      </span>
+      {indice && arretrati.length > 0 && (
+        <section className="scheda pasti-da-confermare" aria-label="Pasti da confermare">
+          <h3 style={{ marginTop: 0 }}>Pasti da confermare</h3>
+          <p className="tenue" style={{ marginTop: 0 }}>
+            Confermare toglie dalla casa ciò che è stato usato: così frigo e dispensa restano veri.
+          </p>
+          <ul className="elenco">
+            {arretrati.map((p) => {
+              const titolo = titoloDi(indice, p);
+              const categoria = dati.categorie.find((c) => c.valore === p.categoria);
+              return (
+                <li key={p.id} className="riga" style={{ flexWrap: 'wrap' }}>
+                  <span className="cresce">
+                    {titolo}{' '}
+                    <span className="tenue">
+                      · {formattaGiorno(p.data)}
+                      {categoria && `, ${categoria.nome.toLowerCase()}`}
                     </span>
-                    <StatoPasto titolo={titolo} apri={() => setAperto(p.id)} segna={() => setSegnati([p.id])} />
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-      </div>
+                  </span>
+                  <StatoPasto titolo={titolo} apri={() => setAperto(p.id)} segna={() => setSegnati([p.id])} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {indice && portataAperta && (
         <ConfermaPasto
