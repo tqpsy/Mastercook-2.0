@@ -339,7 +339,9 @@ test('scelta del piatto: filtri per categoria e ingrediente, un’idea alla volt
   await aggiungiPersona(page, 'Sara');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
-  const foglio = page.getByRole('dialog');
+  const foglio = page.getByRole('dialog', { name: `Cena di ${dataLunga(oggi())}` });
+  // Categoria e ingrediente principale sono nel foglio «Filtri», sopra questo.
+  const filtri = page.getByRole('dialog', { name: 'Filtri' });
 
   // Chi mangia è sotto l'idea e la ricerca.
   const idea = foglio.getByRole('region', { name: 'Antonino consiglia' });
@@ -347,8 +349,10 @@ test('scelta del piatto: filtri per categoria e ingrediente, un’idea alla volt
   expect((await chi.boundingBox())!.y).toBeGreaterThan((await idea.boundingBox())!.y);
 
   // Primo di pesce: l'idea e la ricerca seguono gli stessi filtri.
-  await foglio.getByRole('group', { name: 'Categoria' }).getByRole('button', { name: /Primo/ }).click();
-  await foglio.getByRole('group', { name: 'Ingrediente principale' }).getByRole('button', { name: /Pesce/ }).click();
+  await foglio.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  await filtri.getByRole('group', { name: 'Categoria' }).getByRole('button', { name: /Primo/ }).click();
+  await filtri.getByRole('group', { name: 'Ingrediente principale' }).getByRole('button', { name: /Pesce/ }).click();
+  await filtri.getByRole('button', { name: 'Chiudi' }).click();
   const risultati = foglio.getByRole('list', { name: 'Risultati' });
   await expect(risultati.getByRole('button', { name: /Spaghetti alle vongole/ })).toBeVisible();
   await expect(risultati.getByRole('button', { name: /carbonara/ })).toHaveCount(0);
@@ -359,7 +363,9 @@ test('scelta del piatto: filtri per categoria e ingrediente, un’idea alla volt
   await expect(idea.getByRole('button', { name: /^Metti nel menu/ })).not.toHaveAttribute('aria-label', prima!);
   await expect(idea.getByText(/^2 di \d+$/)).toBeVisible();
   // Una sola casella: scrivendo un ingrediente lo propone come filtro preciso.
-  await foglio.getByRole('group', { name: 'Ingrediente principale' }).getByRole('button', { name: /Pesce/ }).click();
+  await foglio.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  await filtri.getByRole('group', { name: 'Ingrediente principale' }).getByRole('button', { name: /Pesce/ }).click();
+  await filtri.getByRole('button', { name: 'Chiudi' }).click();
   await foglio.getByLabel('Cosa si mangia').fill('zucchin');
   await foglio.getByRole('group', { name: 'Ingredienti trovati' }).getByRole('button', { name: /Zucchine/ }).click();
   await expect(foglio.getByRole('button', { name: /Togli Zucchine/ })).toBeVisible();
