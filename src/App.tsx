@@ -28,6 +28,7 @@ import { AvvisoMancanti } from './ui/AvvisoMancanti';
 import { AvvisoSync, useStatoBreve } from './ui/StatoSync';
 import { AvvisoLetturaFoto } from './ui/AvvisoLetturaFoto';
 import { ModalitaSchermo } from './ui/ModalitaSchermo';
+import { apriSempreInModalitaSchermo } from './ui/schermoAvvio';
 import { riprendiLettura } from './piattaforma/letturaFoto';
 
 const CHIAVE_INVITO = 'mc-invito';
@@ -279,7 +280,9 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   const [scheda, setScheda] = useState<Scheda>('menu');
   // Modalità schermo: solo la settimana, a tutto schermo e in sola lettura (tablet in cucina, o telefono).
   // Non è un passo della cronologia apposta: si entra ed esce solo toccando il logo, mai con Indietro.
-  const [schermo, setSchermo] = useState(() => leggi<boolean>(CHIAVE_SCHERMO) ?? false);
+  // Se questo dispositivo ha «apri sempre in modalità schermo» (Impostazioni), si parte da lì a ogni avvio,
+  // qualunque fosse lo stato lasciato dall'ultima volta.
+  const [schermo, setSchermo] = useState(() => apriSempreInModalitaSchermo() || (leggi<boolean>(CHIAVE_SCHERMO) ?? false));
   const attivaSchermo = (attivo: boolean) => {
     setSchermo(attivo);
     scrivi(CHIAVE_SCHERMO, attivo);

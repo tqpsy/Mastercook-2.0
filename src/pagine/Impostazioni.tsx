@@ -34,6 +34,7 @@ import { SpiegazioneDrive, spiegaErroreDrive } from '../ui/Drive';
 import { Ripristino } from '../ui/Ripristino';
 import { TestoPrivacy } from './Privacy';
 import { leggiTema, scegliTema, type Tema } from '../ui/tema';
+import { apriSempreInModalitaSchermo, impostaApriSempreInModalitaSchermo } from '../ui/schermoAvvio';
 import { COSTRUITA_IL, cercaAggiornamento, type EsitoAggiornamento } from '../ui/aggiornamento';
 
 export function Impostazioni({
@@ -76,6 +77,7 @@ export function Impostazioni({
         </summary>
         <div className="scheda">
           <SceltaTema />
+          <SchermoAllAvvio />
           <Aggiornamento />
         </div>
       </details>
@@ -1247,6 +1249,29 @@ function SceltaTema() {
       </div>
       <p className="tenue" style={{ marginBottom: 0 }}>
         {tema === 'automatico' ? 'Segue l’impostazione del telefono.' : 'Vale solo su questo dispositivo.'}
+      </p>
+    </div>
+  );
+}
+
+/** Per un tablet fisso in cucina: riparte sempre in Modalità schermo (sola lettura), qualunque fosse lo stato lasciato dall'ultima volta. */
+function SchermoAllAvvio() {
+  const [attivo, setAttivo] = useState(apriSempreInModalitaSchermo);
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <label className="riga" style={{ margin: '8px 0' }}>
+        <input
+          type="checkbox"
+          checked={attivo}
+          onChange={(e) => {
+            impostaApriSempreInModalitaSchermo(e.target.checked);
+            setAttivo(e.target.checked);
+          }}
+        />
+        <span>📺 Apri sempre in Modalità schermo all’avvio</span>
+      </label>
+      <p className="tenue" style={{ marginBottom: 0 }}>
+        Per un tablet fisso in cucina: a ogni avvio riparte sulla settimana a tutto schermo, in sola lettura. Vale solo su questo dispositivo.
       </p>
     </div>
   );
