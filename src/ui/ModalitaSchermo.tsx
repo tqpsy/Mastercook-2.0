@@ -4,23 +4,27 @@
  * del Calendario, ingrandita; sul telefono un elenco dei giorni che scorre in verticale, uno sopra l'altro
  * invece che affiancati. Un tocco su un giorno apre le sue ricette; Indietro del telefono, solo in
  * quella scheda, torna alla settimana restando a tutto schermo — si esce solo toccando di nuovo il logo
- * (mai con Indietro, per non uscirne per sbaglio mentre si legge). In fondo, se la famiglia l'ha impostata
- * (Impostazioni › Raccolta differenziata), la raccolta del giorno.
+ * (mai con Indietro, per non uscirne per sbaglio mentre si legge). Nel dettaglio del giorno, un piatto con
+ * ricetta si tocca per leggerla e, da lì, avviare «Cucina passo passo» come da Oggi. In fondo, se la
+ * famiglia l'ha impostata (Impostazioni › Raccolta differenziata), la raccolta del giorno.
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { righeAttive, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
 import { chiLoMangia, type DatiMenu, descrivi, useDatiMenu, useProlungaFissi } from '../dati/menu';
-import { type CategoriaPasto, dataLunga, giorniDellaSettimana, lunedi, nomeGiorno, nomeSettimana, type PortataMenu } from '../dominio/menu';
+import { type CategoriaPasto, dataLunga, type Eccezione, giorniDellaSettimana, lunedi, nomeGiorno, nomeSettimana, type PortataMenu } from '../dominio/menu';
 import { raccoltaDa } from '../dominio/raccolta';
 import type { Indice } from '../dominio/ricette';
 import { oggi } from '../dominio/scadenze';
 import { useLargo } from '../pagine/menu/gesti';
 import { CellaRaccolta, chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
+import { type PiattoAperto, RicettaDelPiatto } from '../pagine/Ricette';
 import { Foglio } from './Foglio';
 import { Icona, IconaPasto } from './Icona';
 import { sigleDi } from './Sigla';
+
+const mezze = (n: number) => Math.max(0.5, Math.round(n * 2) / 2);
 
 /** Qui c'è più spazio verticale che nel Calendario (niente barra dei comandi, solo da guardare): un piatto in
  * più prima di riassumere il resto con «+N altri». */
@@ -107,6 +111,7 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
   useProlungaFissi(fine);
 
   const [giornoAperto, setGiornoAperto] = useState<string | null>(null);
+  const [ricettaAperta, setRicettaAperta] = useState<(PiattoAperto & { quando: string }) | null>(null);
   const [ora, setOra] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setOra(new Date()), 30_000);
@@ -143,6 +148,23 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
   const raccoltaConfigurata = calendarioRaccolta.regole.length > 0;
   const apriGiorno = (g: string) => setGiornoAperto(g);
   const perGiornoAperto = giornoAperto ? categorie.map((c) => ({ c, portate: piatti(giornoAperto, c.valore) })).filter((x) => x.portate.length > 0) : [];
+
+  /** Il piatto principale di un pasto, se ha una ricetta (anche quando è l'avanzo di un altro giorno). */
+  const apriRicetta = (p: PortataMenu, pastoNome: string) => {
+    const d = descrivi(indice, dati, p);
+    const origine = p.avanzo_di ? dati.portate.find((x) => x.id === p.avanzo_di) : undefined;
+    const ricetta = d.ricetta ?? (origine?.ricetta_id ? indice.perId.get(origine.ricetta_id) : undefined);
+    if (!ricetta) return;
+    const chi = dati.persone.filter((x) => !d.eccezioni.some((e) => e.membro_id === x.id)).map((x) => x.id);
+    setRicettaAperta({ ricetta, porzioni: mezze(d.porzioni + d.dopo), chi, senza: p.avanzo_di ? origine?.senza : p.senza, quando: `${pastoNome} di ${dataLunga(p.data)}` });
+  };
+  /** Il piatto a parte di qualcuno della famiglia, dentro un pasto. */
+  const apriRicettaAlternativa = (e: Eccezione, data: string, pastoNome: string) => {
+    const persona = dati.persone.find((x) => x.id === e.membro_id);
+    const ricetta = e.ricetta_id ? indice.perId.get(e.ricetta_id) : undefined;
+    if (!persona || !ricetta) return;
+    setRicettaAperta({ ricetta, porzioni: mezze(e.porzioni ?? persona.porzione), chi: [persona.id], quando: `${pastoNome} di ${dataLunga(data)} · per ${persona.nome}` });
+  };
 
   return createPortal(
     <div className="schermo-settimana" role="dialog" aria-modal="true" aria-label="Modalità schermo: la settimana">
@@ -218,29 +240,47 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
                     {portate.map((p) => {
                       const d = descrivi(indice, dati, p);
                       const nota = [p.avanzo_di && 'avanzo', d.dopo > 0 && `+${d.dopo.toLocaleString('it-IT')} per i giorni dopo`, p.in_attesa && 'in invio'].filter(Boolean).join(' · ');
+                      const origine = p.avanzo_di ? dati.portate.find((x) => x.id === p.avanzo_di) : undefined;
+                      const haRicetta = !!(d.ricetta ?? origine?.ricetta_id);
+                      const contenuto = (
+                        <>
+                          <span className="nome-piatto">
+                            <SegniPiatto d={d} portata={p} confermato={confermato(p.id)} />
+                            {d.titolo}
+                          </span>
+                          <span className="nota-piatto">
+                            {formattaPorzioni(d.porzioni)}
+                            {d.eccezioni.length > 0 && ` · ${chiLoMangia(dati, d.eccezioni)}`}
+                            {nota && ` · ${nota}`}
+                          </span>
+                          {dati.persone.length > 1 && <SigleDi sigle={sigle} chi={chiMangia(dati, d.eccezioni)} />}
+                        </>
+                      );
                       return (
                         <li key={p.id}>
-                          <div className="piatto-riquadro">
-                            <span className="nome-piatto">
-                              <SegniPiatto d={d} portata={p} confermato={confermato(p.id)} />
-                              {d.titolo}
-                            </span>
-                            <span className="nota-piatto">
-                              {formattaPorzioni(d.porzioni)}
-                              {d.eccezioni.length > 0 && ` · ${chiLoMangia(dati, d.eccezioni)}`}
-                              {nota && ` · ${nota}`}
-                            </span>
-                            {dati.persone.length > 1 && <SigleDi sigle={sigle} chi={chiMangia(dati, d.eccezioni)} />}
-                          </div>
+                          {haRicetta ? (
+                            <button className="piatto-riquadro" aria-label={`Ricetta: ${d.titolo}`} onClick={() => apriRicetta(p, c.nome)}>
+                              {contenuto}
+                            </button>
+                          ) : (
+                            <div className="piatto-riquadro">{contenuto}</div>
+                          )}
                           {d.eccezioni
                             .filter((e) => e.tipo === 'alternativa')
                             .map((e) => {
                               const persona = dati.persone.find((x) => x.id === e.membro_id);
                               if (!persona) return null;
-                              const titolo = (e.ricetta_id ? indice.perId.get(e.ricetta_id)?.titolo : null) ?? e.testo ?? 'altro';
+                              const ricettaAlternativa = e.ricetta_id ? indice.perId.get(e.ricetta_id) : undefined;
+                              const titolo = ricettaAlternativa?.titolo ?? e.testo ?? 'altro';
                               return (
                                 <div key={e.id} className="piatto-riquadro a-parte">
-                                  <span className="nome-piatto">{titolo}</span>
+                                  {ricettaAlternativa ? (
+                                    <button className="link" aria-label={`Ricetta per ${persona.nome}: ${titolo}`} onClick={() => apriRicettaAlternativa(e, p.data, c.nome)}>
+                                      {titolo}
+                                    </button>
+                                  ) : (
+                                    <span className="nome-piatto">{titolo}</span>
+                                  )}
                                   {dati.persone.length > 1 && <SigleDi sigle={sigle} chi={[persona.id]} />}
                                 </div>
                               );
@@ -255,6 +295,8 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
           )}
         </Foglio>
       )}
+
+      {ricettaAperta && <RicettaDelPiatto indice={indice} dati={dati} aperta={ricettaAperta} quando={ricettaAperta.quando} chiudi={() => setRicettaAperta(null)} />}
     </div>,
     document.body,
   );
