@@ -65,7 +65,7 @@ I comandi sono registrati in `interno.tipo_comando` (tipo → funzione); tutti r
 | `modifica_ingrediente` | `id`, `versione_attesa`, `campi` |
 | `salva_ricetta` | `id`, `nuova?`, `versione_attesa?`, `campi`, `ingredienti` e `passi` come `{aggiungi, modifica: [{id, versione_attesa, campi}], rimuovi}` |
 | `elimina_ricetta` | `id` |
-| `aggiungi_lotto` | `id`, `ingrediente_id`, `quantita`, `unita`, `luogo`, date (vedi sotto), `nome`, `note`, `posto?` (parte del frigo: r1…, c1…, s1…, f1…; ignorato in dispensa) |
+| `aggiungi_lotto` | `id`, `ingrediente_id`, `quantita`, `unita`, `luogo`, date (vedi sotto), `nome`, `note`, `posto?` (parte del frigo: r1…, c1…, s1…, f1…; ignorato in dispensa), `codice_a_barre?` (se scansionato: quale scheda di Open Food Facts gli corrisponde, per la pagina Statistiche) |
 | `scarica_lotto` | `lotto_id`, `quantita`, `causale` (consumo/spreco/scaduto) |
 | `correggi_lotto` | `lotto_id`, `quantita_vista`, `quantita_nuova` (conflitto `quantita_cambiata` se nel frattempo è cambiata) |
 | `sposta_lotto` | `lotto_id`, `luogo`, `quantita?` + `nuovo_id?` (spostamento parziale), `stima?` |

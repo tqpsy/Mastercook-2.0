@@ -28,6 +28,8 @@ export interface Lotto {
   livello?: Livello | null;
   /** Quanto contiene una confezione (500 g di pasta × 2): la quantità resta il totale. */
   confezione?: number | null;
+  /** Il codice scansionato per questo lotto, se lo si conosce: per trovare la sua scheda di Open Food Facts. */
+  codice_a_barre?: string | null;
   versione: number;
   in_attesa?: boolean;
 }
@@ -48,6 +50,7 @@ const aLotto = (r: RigaInVista): Lotto => ({
   posto: (r.posto as string | null) ?? null,
   livello: eLivello(r.livello) ? r.livello : null,
   confezione: r.confezione == null ? null : Number(r.confezione),
+  codice_a_barre: (r.codice_a_barre as string | null) ?? null,
   versione: Number(r.versione ?? 1),
   in_attesa: r.in_attesa,
 });

@@ -187,6 +187,7 @@ const EFFETTI: Record<string, Effetto> = {
     unita: d.livello ? 'pz' : d.unita,
     livello: d.livello ?? null,
     confezione: d.livello ? null : (d.confezione ?? null),
+    codice_a_barre: d.codice_a_barre ?? null,
     luogo: d.luogo,
     data_acquisto: d.data_acquisto ?? null,
     data_limite: d.data_limite ?? null,

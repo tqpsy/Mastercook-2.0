@@ -44,12 +44,14 @@ export function Impostazioni({
   apriFamiglia,
   dimentica,
   vaiFamiglia,
+  vaiStatistiche,
 }: {
   email: string;
   esci: () => void;
   apriFamiglia: (famiglia: string) => void;
   dimentica: () => Promise<void>;
   vaiFamiglia: () => void;
+  vaiStatistiche: () => void;
 }) {
   const { ruolo, utenteId, dove } = useFamiglia();
   const vista = useVista();
@@ -111,6 +113,26 @@ export function Impostazioni({
           </p>
         </div>
         {amministratore && famiglia && <EliminaFamiglia nome={String(famiglia.nome)} apriFamiglia={apriFamiglia} />}
+      </details>
+
+      <details className="sezione">
+        <summary>
+          <h2>Statistiche</h2>
+        </summary>
+        <div className="scheda">
+          <button className="voce" onClick={vaiStatistiche}>
+            <span className="emoji" aria-hidden>
+              <Icona nome="statistiche" />
+            </span>
+            <span className="cresce">
+              <strong>Statistiche</strong>
+              <span className="tenue" style={{ display: 'block' }}>
+                Qualità in dispensa, spreco, spesa, fedeltà al menu
+              </span>
+            </span>
+            <Icona nome="avanti" />
+          </button>
+        </div>
       </details>
 
       <VoceMioFrigo />
