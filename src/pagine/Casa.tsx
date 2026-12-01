@@ -8,7 +8,7 @@ import { postoDelLotto } from '../dominio/frigo';
 import { useFrigo } from './MioFrigo';
 import { ricettePerUrgenti } from '../dominio/consumi';
 import type { Indice } from '../dominio/ricette';
-import { daUsarePresto, type Luogo, oggi, piuGiorni, scadutoVero, spreco } from '../dominio/scadenze';
+import { confrontaUrgenza, daUsarePresto, type Luogo, oggi, piuGiorni, scadutoVero, spreco } from '../dominio/scadenze';
 import { formatta, type UnitaBase } from '../dominio/unita';
 import { chiaveGruppo, raggruppa } from '../dominio/confezioni';
 import { eBasso } from '../dominio/livello';
@@ -57,7 +57,23 @@ export function Casa() {
   const sprecati = useSprecati(giorno);
   // La riga aperta: se il suo lotto finisce («Usata una confezione») la scheda resta sulle confezioni rimaste.
   const [chiaveAperta, setChiaveAperta] = useState<string | null>(null);
-  const righePerLuogo = useMemo(() => new Map(LUOGHI.map((l) => [l, quanteRighe(lotti.filter((x) => x.luogo === l))])), [lotti]);
+  // Il filtro per reparto vale solo per le tre colonne: solo le icone dei reparti davvero presenti in casa.
+  const [repartoFiltro, setRepartoFiltro] = useState<string | null>(null);
+  const repartiPresenti = useMemo(() => {
+    if (!indice) return [];
+    const presenti = new Set(lotti.map((l) => indice.ingrediente(l.ingrediente_id)?.reparto).filter((r): r is string => !!r));
+    return indice.catalogo.reparti.filter((r) => presenti.has(r.id));
+  }, [lotti, indice]);
+  const righePerLuogo = useMemo(
+    () =>
+      new Map(
+        LUOGHI.map((l) => [
+          l,
+          quanteRighe(lotti.filter((x) => x.luogo === l && (!repartoFiltro || indice?.ingrediente(x.ingrediente_id)?.reparto === repartoFiltro))),
+        ]),
+      ),
+    [lotti, repartoFiltro, indice],
+  );
 
   if (!vista.pronta || !indice) return <p className="tenue">Sto caricando la casa…</p>;
   const suLotto = !!aperto && aperto !== 'nuovo' && aperto !== 'scegli-foto' && aperto !== 'foto' && aperto !== 'verifica';
@@ -82,6 +98,47 @@ export function Casa() {
       </div>
 
       <DaCompletare indice={indice} />
+
+      {finendo.length > 0 && (
+        <section className="scheda" aria-label="Stanno per finire">
+          <h3 style={{ marginTop: 0 }}>
+            Stanno per finire <span className="etichetta">{finendo.length}</span>
+          </h3>
+          <p className="tenue" style={{ margin: '0 0 8px' }}>
+            Si usano a occhio e ne resta poco: forse basta per un’altra volta. Se serve per una ricetta, controlla; in Spesa li trovi da aggiungere alla lista.
+          </p>
+          <ElencoLotti indice={indice} lotti={finendo} giorno={giorno} apri={setAperto} conLuogo />
+        </section>
+      )}
+
+      {repartiPresenti.length > 0 && (
+        // Solo icone, nessun testo: una esclude le altre. Vale solo per le tre colonne qui sotto.
+        <div className="scelte filtro-reparti" role="tablist" aria-label="Filtra per reparto">
+          {repartiPresenti.map((r) => (
+            <button
+              key={r.id}
+              role="tab"
+              aria-pressed={repartoFiltro === r.id}
+              aria-selected={repartoFiltro === r.id}
+              aria-label={r.nome}
+              title={r.nome}
+              onClick={() => setRepartoFiltro(repartoFiltro === r.id ? null : r.id)}
+            >
+              <span aria-hidden>{r.emoji}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Telefono: una scheda per luogo. Da 900 px: frigo, freezer e dispensa affiancati, e le schede spariscono. */}
+      <div className="scelte schede-luogo" role="tablist" aria-label="Dove">
+        {LUOGHI.map((l) => (
+          <button key={l} role="tab" aria-pressed={luogo === l} aria-selected={luogo === l} onClick={() => setLuogo(l)}>
+            {NOME_LUOGO[l]} ({righePerLuogo.get(l) ?? 0})
+          </button>
+        ))}
+      </div>
+      <ColonneLuoghi indice={indice} lotti={lotti} giorno={giorno} luogo={luogo} apri={setAperto} repartoFiltro={repartoFiltro} />
 
       {presto.length > 0 && (
         // Una tendina chiusa di base: si vede subito quanti prodotti stanno per scadere, l'elenco si apre al tocco.
@@ -112,28 +169,6 @@ export function Casa() {
           </details>
         </section>
       )}
-
-      {finendo.length > 0 && (
-        <section className="scheda" aria-label="Stanno per finire">
-          <h3 style={{ marginTop: 0 }}>
-            Stanno per finire <span className="etichetta">{finendo.length}</span>
-          </h3>
-          <p className="tenue" style={{ margin: '0 0 8px' }}>
-            Si usano a occhio e ne resta poco: forse basta per un’altra volta. Se serve per una ricetta, controlla; in Spesa li trovi da aggiungere alla lista.
-          </p>
-          <ElencoLotti indice={indice} lotti={finendo} giorno={giorno} apri={setAperto} conLuogo />
-        </section>
-      )}
-
-      {/* Telefono: una scheda per luogo. Da 900 px: frigo, freezer e dispensa affiancati, e le schede spariscono. */}
-      <div className="scelte schede-luogo" role="tablist" aria-label="Dove">
-        {LUOGHI.map((l) => (
-          <button key={l} role="tab" aria-pressed={luogo === l} aria-selected={luogo === l} onClick={() => setLuogo(l)}>
-            {NOME_LUOGO[l]} ({righePerLuogo.get(l) ?? 0})
-          </button>
-        ))}
-      </div>
-      <ColonneLuoghi indice={indice} lotti={lotti} giorno={giorno} luogo={luogo} apri={setAperto} />
 
       {sprecati.length > 0 && (
         <section className="scheda" aria-label="Buttato negli ultimi 30 giorni">
@@ -174,24 +209,25 @@ const ColonneLuoghi = memo(function ColonneLuoghi({
   giorno,
   luogo,
   apri,
+  repartoFiltro,
 }: {
   indice: Indice;
   lotti: Lotto[];
   giorno: string;
   luogo: Luogo;
   apri: (id: string) => void;
+  repartoFiltro: string | null;
 }) {
+  // Prima i più urgenti (scaduti, poi in scadenza…), non per nome: qui conta cosa consumare per primo.
   const perLuogo = useMemo(
-    () =>
-      new Map(
-        LUOGHI.map((l) => [l, lotti.filter((x) => x.luogo === l).sort((a, b) => indice.nome(a.ingrediente_id).localeCompare(indice.nome(b.ingrediente_id), 'it'))]),
-      ),
-    [lotti, indice],
+    () => new Map(LUOGHI.map((l) => [l, lotti.filter((x) => x.luogo === l).sort((a, b) => confrontaUrgenza(a, b, giorno))])),
+    [lotti, giorno],
   );
   return (
     <div className="colonne-luoghi">
       {LUOGHI.map((l) => {
-        const qui = perLuogo.get(l)!;
+        const tutte = perLuogo.get(l)!;
+        const qui = repartoFiltro ? tutte.filter((x) => indice.ingrediente(x.ingrediente_id)?.reparto === repartoFiltro) : tutte;
         return (
           <section key={l} className={`scheda luogo${l === luogo ? ' attivo' : ''}`} aria-label={NOME_LUOGO[l]}>
             <h3 className="titolo-luogo">
@@ -199,6 +235,10 @@ const ColonneLuoghi = memo(function ColonneLuoghi({
             </h3>
             {qui.length ? (
               <ElencoLotti indice={indice} lotti={qui} giorno={giorno} apri={apri} />
+            ) : tutte.length ? (
+              <p className="tenue" style={{ margin: 0 }}>
+                Niente di questo reparto in {NOME_LUOGO[l].toLowerCase()}.
+              </p>
             ) : (
               <p className="tenue" style={{ margin: 0 }}>
                 Niente in {NOME_LUOGO[l].toLowerCase()}. Aggiungi ciò che hai con «+ Aggiungi»: la quantità la scrivi tu, l’app non la indovina.

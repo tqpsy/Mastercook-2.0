@@ -87,6 +87,13 @@ export function ingredienteDiSistema(i: IngredienteCatalogo): Ingrediente {
   return { ...i, allergeni_noti: true, di_sistema: true };
 }
 
+/** Le correzioni di reparto della famiglia (un ingrediente di sistema non si modifica, solo questo campo si corregge). */
+export function repartiCorrettiDa(impostazioni: unknown): Map<string, string> {
+  const r = (impostazioni as Record<string, unknown> | null | undefined)?.reparti_corretti;
+  if (!r || typeof r !== 'object') return new Map();
+  return new Map(Object.entries(r as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === 'string'));
+}
+
 export function ingredienteDellaFamiglia(r: RigaDb): Ingrediente {
   return {
     id: r.id,
@@ -202,8 +209,13 @@ export class Indice {
     ingredientiFamiglia: Ingrediente[] = [],
     ricetteFamiglia: Ricetta[] = [],
     modificate: ReadonlySet<string> = new Set(),
+    repartiCorretti: ReadonlyMap<string, string> = new Map(),
   ) {
-    this.ingredienti = new Map([...catalogo.ingredienti.map(ingredienteDiSistema), ...ingredientiFamiglia].map((i) => [i.id, i]));
+    const sistema = catalogo.ingredienti.map((i) => {
+      const reparto = repartiCorretti.get(i.id);
+      return reparto ? { ...ingredienteDiSistema(i), reparto } : ingredienteDiSistema(i);
+    });
+    this.ingredienti = new Map([...sistema, ...ingredientiFamiglia].map((i) => [i.id, i]));
     const tutte = [...ricetteFamiglia, ...catalogo.ricette.map(ricettaDiSistema)];
     this.perId = new Map(tutte.map((r) => [r.id, r]));
     this.sostituite = new Map(
