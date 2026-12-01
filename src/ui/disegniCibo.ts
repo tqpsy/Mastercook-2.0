@@ -285,6 +285,17 @@ const ravioli = () => {
   return r(16, 16, -10) + r(32, 18, 12) + r(23, 33, 4);
 };
 
+const riso = () => {
+  const grano = (x: number, y: number, r: number) =>
+    `<ellipse cx="${x}" cy="${y}" rx="1.8" ry="0.85" transform="rotate(${r} ${x} ${y})" fill="${BIANCO}" stroke="#D8C9A0" stroke-width="0.7"/>`;
+  const chicchi: [number, number, number][] = [
+    [16, 30, 20], [21, 26, -20], [27, 27, 30], [32, 30, -10], [20, 32, 10], [26, 32, -30],
+    [13, 33, 0], [35, 33, 20], [24, 24, 0], [30, 25.5, 15], [18, 26.5, 40], [29, 29.5, 60],
+    [22, 30, -40], [16, 25, -30], [33, 26, 25],
+  ];
+  return `<path d="M8 35c-3-11 4-23 16-23s19 12 16 23c-2 3-30 3-32 0z" fill="#F5EFDD"/>` + chicchi.map(([x, y, r]) => grano(x, y, r)).join('');
+};
+
 // ─── Pesce ───
 const salmone = () =>
   `<path d="M6 30c2-9 10-15 20-16 9-1 16 4 16 10 0 7-8 11-19 11C14 35 6 34 6 30z" fill="#F08A5D"/>` +
@@ -501,6 +512,7 @@ export const DISEGNI_CIBO: readonly DisegnoCibo[] = [
   d('orecchiette', 'Orecchiette', 'Pasta', orecchiette),
   d('tagliatelle', 'Tagliatelle', 'Pasta', tagliatelle),
   d('ravioli', 'Ravioli', 'Pasta', ravioli),
+  d('riso', 'Riso', 'Pasta', riso),
 
   d('salmone', 'Salmone', 'Pesce', salmone),
   d('tonno', 'Tonno in scatola', 'Pesce', tonno),
