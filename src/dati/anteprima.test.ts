@@ -30,6 +30,18 @@ describe('anteprima della coda', () => {
     expect(righe.membro[0].porzione).toBe(1);
   });
 
+  it('la categoria corretta di un ingrediente di sistema si vede subito', () => {
+    const famiglia = { id: F, famiglia_id: F, seq: 1, impostazioni: {} };
+    const v = vistaConAnteprima({ famiglia: [famiglia] }, [voce('imposta_reparto_ingrediente', { ingrediente_id: 'ing:mela', reparto: 'frutta' })]);
+    expect(v.famiglia?.[0]).toMatchObject({ impostazioni: { reparti_corretti: { 'ing:mela': 'frutta' } }, in_attesa: true });
+  });
+
+  it('togliere la correzione di reparto la fa sparire dalle impostazioni', () => {
+    const famiglia = { id: F, famiglia_id: F, seq: 1, impostazioni: { reparti_corretti: { 'ing:mela': 'frutta' } } };
+    const v = vistaConAnteprima({ famiglia: [famiglia] }, [voce('imposta_reparto_ingrediente', { ingrediente_id: 'ing:mela', reparto: null })]);
+    expect((v.famiglia?.[0].impostazioni as Record<string, unknown>).reparti_corretti).toEqual({});
+  });
+
   it('un comando da sistemare non ha effetto in anteprima', () => {
     const v = vistaConAnteprima({ membro: [membro] }, [voce('modifica_membro', { id: 'm1', campi: { nome: 'X' } }, 'da_sistemare')]);
     expect(v.membro?.[0].nome).toBe('Luca');

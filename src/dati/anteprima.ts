@@ -152,6 +152,18 @@ const EFFETTI: Record<string, Effetto> = {
     versione: 1,
   })),
   modifica_ingrediente: modifica('ingrediente'),
+  // Un ingrediente di sistema non si modifica: la correzione sta nelle impostazioni della famiglia, ma si vede subito.
+  imposta_reparto_ingrediente: (righe, d, famiglia) => {
+    righe.famiglia = (righe.famiglia ?? []).map((r) => {
+      if (r.id !== famiglia) return r;
+      const impostazioni = { ...((r.impostazioni as Record<string, unknown> | undefined) ?? {}) };
+      const correnti = { ...((impostazioni.reparti_corretti as Record<string, unknown> | undefined) ?? {}) };
+      if (d.reparto == null) delete correnti[String(d.ingrediente_id)];
+      else correnti[String(d.ingrediente_id)] = d.reparto;
+      impostazioni.reparti_corretti = correnti;
+      return { ...r, impostazioni, in_attesa: true };
+    });
+  },
 
   salva_ricetta: (righe, d, famiglia) => {
     if (d.nuova) aggiungi('ricetta', (x) => ({ ...(x.campi as object), archiviata: false, versione: 1 }))(righe, d, famiglia);
