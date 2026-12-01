@@ -36,6 +36,17 @@ function useSprecati(giorno: string) {
 /** Quante righe si vedono (le confezioni uguali stanno in una riga). */
 const quanteRighe = (lotti: Lotto[]) => raggruppa(lotti).length;
 
+// Il reparto «Frutta e verdura» del catalogo copre entrambe: nei filtri della Casa si vedono separate,
+// distinguendole con la sottocategoria (quella «Frutta» va nel chip Frutta, il resto in Verdura).
+function corrispondeReparto(ing: { reparto: string; sottocategoria?: string | null } | undefined, filtro: string | null): boolean {
+  if (!filtro) return true;
+  if (!ing) return false;
+  if (filtro === 'frutta' || filtro === 'verdura') {
+    return ing.reparto === 'frutta_verdura' && (ing.sottocategoria === 'Frutta') === (filtro === 'frutta');
+  }
+  return ing.reparto === filtro;
+}
+
 export function Casa() {
   const vista = useVista();
   const indice = useIndice(vista);
@@ -61,16 +72,28 @@ export function Casa() {
   const [repartoFiltro, setRepartoFiltro] = useState<string | null>(null);
   const repartiPresenti = useMemo(() => {
     if (!indice) return [];
-    const presenti = new Set(lotti.map((l) => indice.ingrediente(l.ingrediente_id)?.reparto).filter((r): r is string => !!r));
-    return indice.catalogo.reparti.filter((r) => presenti.has(r.id));
+    const presentiAltri = new Set<string>();
+    let haFrutta = false;
+    let haVerdura = false;
+    for (const l of lotti) {
+      const ing = indice.ingrediente(l.ingrediente_id);
+      if (!ing?.reparto) continue;
+      if (ing.reparto === 'frutta_verdura') {
+        if (ing.sottocategoria === 'Frutta') haFrutta = true;
+        else haVerdura = true;
+      } else {
+        presentiAltri.add(ing.reparto);
+      }
+    }
+    const frutta = haFrutta ? [{ id: 'frutta', nome: 'Frutta', emoji: '🍎' }] : [];
+    const verdura = haVerdura ? [{ id: 'verdura', nome: 'Verdura', emoji: '🥬' }] : [];
+    const altri = indice.catalogo.reparti.filter((r) => presentiAltri.has(r.id));
+    return [...frutta, ...verdura, ...altri];
   }, [lotti, indice]);
   const righePerLuogo = useMemo(
     () =>
       new Map(
-        LUOGHI.map((l) => [
-          l,
-          quanteRighe(lotti.filter((x) => x.luogo === l && (!repartoFiltro || indice?.ingrediente(x.ingrediente_id)?.reparto === repartoFiltro))),
-        ]),
+        LUOGHI.map((l) => [l, quanteRighe(lotti.filter((x) => x.luogo === l && corrispondeReparto(indice?.ingrediente(x.ingrediente_id), repartoFiltro)))]),
       ),
     [lotti, repartoFiltro, indice],
   );
@@ -227,7 +250,7 @@ const ColonneLuoghi = memo(function ColonneLuoghi({
     <div className="colonne-luoghi">
       {LUOGHI.map((l) => {
         const tutte = perLuogo.get(l)!;
-        const qui = repartoFiltro ? tutte.filter((x) => indice.ingrediente(x.ingrediente_id)?.reparto === repartoFiltro) : tutte;
+        const qui = repartoFiltro ? tutte.filter((x) => corrispondeReparto(indice.ingrediente(x.ingrediente_id), repartoFiltro)) : tutte;
         return (
           <section key={l} className={`scheda luogo${l === luogo ? ' attivo' : ''}`} aria-label={NOME_LUOGO[l]}>
             <h3 className="titolo-luogo">
