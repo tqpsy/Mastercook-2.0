@@ -2047,7 +2047,8 @@ p > .link {
   text-align: right;
   font-weight: 600;
 }
-.cucina-timer {
+.cucina-timer,
+.cucina-timer-card {
   min-height: 64px;
   border: 2px solid #2a8c97;
   border-radius: 16px;
@@ -2057,16 +2058,50 @@ p > .link {
   font-family: var(--carattere-titoli);
   font-size: 1.3rem;
   font-weight: 600;
+}
+.cucina-timer {
   cursor: pointer;
 }
-.cucina-timer.in-corso {
+.cucina-timer-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cucina-timer-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+.cucina-timer-testo {
+  flex: 1;
+}
+.cucina-timer-card.in-corso {
   background: #1d3b3f;
   font-variant-numeric: tabular-nums;
 }
-.cucina-timer.finito {
+.cucina-timer-card.in-pausa {
+  background: #2d2f33;
+  border-color: #6b6b6b;
+  color: #aeaaa3;
+  font-variant-numeric: tabular-nums;
+}
+.cucina-timer-card.finito {
   background: #d9772f;
   border-color: #d9772f;
   color: #1a1b1d;
+}
+.cucina-timer-azione {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
 }
 .cucina-comandi {
   margin-top: auto;
@@ -2105,7 +2140,8 @@ p > .link {
     padding-right: max(48px, calc((100vw - 960px) / 2));
   }
   .cucina-serve,
-  .cucina-timer {
+  .cucina-timer,
+  .cucina-timer-lista {
     max-width: 640px;
   }
 }

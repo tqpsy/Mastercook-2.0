@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { type DaServire, ingredientiNelTesto, minutiNelTesto } from '../dominio/cucina';
 import { aggiungiPasso, togliPasso } from './indietro';
 import { Icona } from './Icona';
+import { avviaSveglia, sbloccaAudio } from './sveglia';
 
 type StatoSchermo = 'acceso' | 'non_disponibile' | 'in_attesa';
 
@@ -36,25 +37,60 @@ function useSchermoAcceso(): StatoSchermo {
   return stato;
 }
 
-/** Il timer resta acceso anche passando ai passaggi dopo (la pasta cuoce mentre si prepara il sugo). */
-function TimerInCorso({ fine, ferma }: { fine: number; ferma: () => void }) {
+/** Un timer avviato in un passaggio: resta acceso anche passando ai passaggi dopo o tornando indietro. */
+interface TimerAttivo {
+  id: number;
+  /** Il passaggio che l'ha avviato: un passaggio ha al massimo un timer, per evitare doppioni. */
+  passo: number;
+  minuti: number;
+  /** Quando scade, in esecuzione; null se in pausa. */
+  fine: number | null;
+  /** Quanto resta, in pausa; null se in esecuzione. */
+  restanteMs: number | null;
+}
+
+/**
+ * Un timer in corso, in pausa o scaduto, sempre visibile finché non si conferma di fermarlo. Toccare
+ * la pausa non chiede conferma (si riprende subito con play); solo la X chiede, così un tocco per
+ * sbaglio non perde il tempo rimasto. Il timer resta bloccato: per toglierlo ci vuole sempre la conferma.
+ */
+function TimerCard({ t, pausa, riprendi, chiediStop, chiudiScaduto }: { t: TimerAttivo; pausa: () => void; riprendi: () => void; chiediStop: () => void; chiudiScaduto: () => void }) {
+  const inPausa = t.fine === null;
   const [adesso, setAdesso] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setAdesso(Date.now()), 250);
-    return () => clearInterval(t);
-  }, []);
-  const resto = Math.max(0, Math.ceil((fine - adesso) / 1000));
+    if (inPausa) return;
+    const id = setInterval(() => setAdesso(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [inPausa]);
+  const resto = inPausa ? Math.ceil((t.restanteMs ?? 0) / 1000) : Math.max(0, Math.ceil((t.fine! - adesso) / 1000));
+  const scaduto = resto === 0 && !inPausa;
   useEffect(() => {
-    if (resto === 0) navigator.vibrate?.([300, 150, 300, 150, 300]);
-  }, [resto]);
+    if (!scaduto) return;
+    navigator.vibrate?.([300, 150, 300, 150, 300]);
+    return avviaSveglia();
+  }, [scaduto]);
   const mm = String(Math.floor(resto / 60)).padStart(2, '0');
   const ss = String(resto % 60).padStart(2, '0');
   return (
-    <button className={`cucina-timer ${resto === 0 ? 'finito' : 'in-corso'}`} onClick={ferma} aria-label={resto === 0 ? 'Tempo scaduto: tocca per chiudere il timer' : `Timer: mancano ${mm}:${ss}. Tocca per fermarlo`}>
-      <span role="timer" aria-live={resto === 0 ? 'assertive' : 'off'}>
-        {resto === 0 ? '⏰ Tempo!' : `⏱ ${mm}:${ss}`}
+    <div className={`cucina-timer-card ${scaduto ? 'finito' : inPausa ? 'in-pausa' : 'in-corso'}`}>
+      <span className="cucina-timer-testo" role="timer" aria-live={scaduto ? 'assertive' : 'off'}>
+        {scaduto ? '⏰ Tempo!' : `⏱ ${mm}:${ss}`}
       </span>
-    </button>
+      {scaduto ? (
+        <button className="cucina-timer-azione" onClick={chiudiScaduto} aria-label="Chiudi il timer scaduto">
+          ✕
+        </button>
+      ) : (
+        <>
+          <button className="cucina-timer-azione" onClick={inPausa ? riprendi : pausa} aria-label={inPausa ? 'Riprendi il timer' : 'Metti in pausa il timer'}>
+            {inPausa ? '▶' : '⏸'}
+          </button>
+          <button className="cucina-timer-azione" onClick={chiediStop} aria-label="Ferma il timer (chiede conferma)">
+            ✕
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -78,7 +114,7 @@ export function ModalitaCucina({
   fine?: () => void;
 }) {
   const [n, setN] = useState(0);
-  const [timer, setTimer] = useState<number | null>(null);
+  const [timers, setTimers] = useState<TimerAttivo[]>([]);
   const schermo = useSchermoAcceso();
   const ultimo = n === passi.length - 1;
   const avanti = useCallback(() => (ultimo ? (fine ?? chiudi)() : setN((x) => x + 1)), [ultimo, chiudi, fine]);
@@ -105,6 +141,28 @@ export function ModalitaCucina({
   const testo = passi[n] ?? '';
   const servono = ingredientiNelTesto(testo, ingredienti);
   const minuti = minutiNelTesto(testo);
+  const haGiaTimer = timers.some((t) => t.passo === n);
+
+  const avviaTimer = useCallback(() => {
+    if (!minuti) return;
+    sbloccaAudio();
+    setTimers((ts) => [...ts, { id: Date.now() + Math.random(), passo: n, minuti, fine: Date.now() + minuti * 60_000, restanteMs: null }]);
+  }, [minuti, n]);
+  const pausaTimer = useCallback(
+    (id: number) => setTimers((ts) => ts.map((t) => (t.id === id && t.fine !== null ? { ...t, restanteMs: Math.max(0, t.fine - Date.now()), fine: null } : t))),
+    [],
+  );
+  const riprendiTimer = useCallback(
+    (id: number) => setTimers((ts) => ts.map((t) => (t.id === id && t.restanteMs !== null ? { ...t, fine: Date.now() + t.restanteMs, restanteMs: null } : t))),
+    [],
+  );
+  const rimuoviTimer = useCallback((id: number) => setTimers((ts) => ts.filter((t) => t.id !== id)), []);
+  const chiediStopTimer = useCallback(
+    (t: TimerAttivo) => {
+      if (window.confirm(`Fermare il timer da ${t.minuti} ${t.minuti === 1 ? 'minuto' : 'minuti'}? Il tempo rimasto andrà perso.`)) rimuoviTimer(t.id);
+    },
+    [rimuoviTimer],
+  );
 
   return createPortal(
     <div className="modalita-cucina" role="dialog" aria-modal="true" aria-label={`Modalità cucina: ${titolo}`}>
@@ -146,14 +204,24 @@ export function ModalitaCucina({
           </ul>
         </div>
       )}
-      {timer !== null ? (
-        <TimerInCorso fine={timer} ferma={() => setTimer(null)} />
-      ) : (
-        minuti && (
-          <button className="cucina-timer" onClick={() => setTimer(Date.now() + minuti * 60_000)}>
-            ⏱ Timer {minuti} {minuti === 1 ? 'minuto' : 'minuti'}
-          </button>
-        )
+      {timers.length > 0 && (
+        <div className="cucina-timer-lista">
+          {timers.map((t) => (
+            <TimerCard
+              key={t.id}
+              t={t}
+              pausa={() => pausaTimer(t.id)}
+              riprendi={() => riprendiTimer(t.id)}
+              chiediStop={() => chiediStopTimer(t)}
+              chiudiScaduto={() => rimuoviTimer(t.id)}
+            />
+          ))}
+        </div>
+      )}
+      {minuti && !haGiaTimer && (
+        <button className="cucina-timer" onClick={avviaTimer}>
+          ⏱ Timer {minuti} {minuti === 1 ? 'minuto' : 'minuti'}
+        </button>
       )}
       <div className="cucina-comandi">
         <button className="cucina-indietro" onClick={indietro} disabled={n === 0}>
