@@ -56,11 +56,6 @@ test('calendario della raccolta da un PDF: Gemini propone regole ed eccezioni, s
   await apriSezione(page, 'Raccolta differenziata');
   const sezione = page.getByRole('region', { name: 'Raccolta differenziata' });
   const pdf = { name: 'calendario raccolta.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 prova') };
-  const domande: string[] = [];
-  page.on('dialog', (d) => {
-    domande.push(d.message());
-    void d.accept();
-  });
 
   const ingressoPdf = sezione.locator('input[type=file][accept="application/pdf"]');
 
@@ -74,13 +69,18 @@ test('calendario della raccolta da un PDF: Gemini propone regole ed eccezioni, s
   await expect(page.getByLabel('Chiave Gemini', { exact: true })).toContainText('finisce con …1234');
 
   await ingressoPdf.setInputFiles(pdf);
+  // Prima si prova a leggerlo da solo (pdf.js, al primo uso scarica il motore: può volerci un po’); questo PDF
+  // finto non ha colori veri da campionare, quindi si passa a Gemini e si propone cosa ha letto, da confermare.
+  const proposta = page.getByRole('dialog', { name: 'Ho letto questo calendario' });
+  await expect(proposta).toBeVisible({ timeout: 30_000 });
+  await expect(proposta.getByText('Organico · Ogni lunedì e giovedì')).toBeVisible();
+  await expect(proposta.getByText('Plastica e metalli · Ogni mercoledì e sabato')).toBeVisible();
+  await expect(proposta.getByText('26/12/2026: salta plastica e metalli')).toBeVisible();
+  await proposta.getByRole('button', { name: 'Sostituisci e aggiungi' }).click();
   await expect(sezione.getByRole('status')).toHaveText('Calendario aggiornato.');
-  expect(domande.at(-1)).toContain('organico ogni lunedì e giovedì');
-  expect(domande.at(-1)).toContain('plastica e metalli ogni mercoledì e sabato');
-  expect(domande.at(-1)).toContain('Più 1 eccezione');
 
   // Le regole e l'eccezione si sono salvate da sole, senza comporle a mano.
   await expect(sezione.getByText('Organico · Ogni lunedì e giovedì')).toBeVisible();
   await expect(sezione.getByText('Plastica e metalli · Ogni mercoledì e sabato')).toBeVisible();
-  await expect(sezione.getByText('25/12/2026: salta tutto')).toBeVisible();
+  await expect(sezione.getByText('26/12/2026: salta plastica e metalli')).toBeVisible();
 });
