@@ -252,7 +252,7 @@ function AvvisoScadenze({ nomi, attivo, attiva, chiudi }: { nomi: string[]; atti
         </button>
       </div>
       <button type="button" className="bottone piccolo" aria-pressed={attivo} onClick={attiva}>
-        {attivo ? '✓ Mostro solo queste' : 'Mostra le ricette che le usano →'}
+        {attivo ? '✓ Mostro solo questi' : 'Mostra i piatti che li usano →'}
       </button>
     </div>
   );
