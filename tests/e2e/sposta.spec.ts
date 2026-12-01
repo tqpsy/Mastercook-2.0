@@ -2,7 +2,7 @@
  * «Sposta» sul flusso reale: dal frigo alla dispensa, tutto o una parte.
  */
 import { expect, test } from '@playwright/test';
-import { apri, creaFamiglia, nuovoUtente, sql } from './aiuti';
+import { apri, creaFamiglia, nuovoUtente, scriviData, sql } from './aiuti';
 
 const fra = (giorni: number) => new Date(Date.now() + giorni * 86_400_000).toISOString().slice(0, 10);
 
@@ -19,7 +19,7 @@ test('sposta: dal freezer alla dispensa, con la data della confezione', async ({
   await nuovo.getByLabel('Quantità').fill('21');
   await nuovo.getByRole('button', { name: 'Freezer' }).click();
   await nuovo.getByRole('button', { name: 'Preferibilmente entro' }).click();
-  await nuovo.getByLabel('Data', { exact: true }).fill(fra(669));
+  await scriviData(nuovo, fra(669));
   await nuovo.getByRole('button', { name: 'Aggiungi', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
 
@@ -60,7 +60,7 @@ test('sposta solo sul telefono: dal freezer alla dispensa', async ({ browser }, 
   await nuovo.getByLabel('Quantità').fill('21');
   await nuovo.getByRole('button', { name: 'Freezer' }).click();
   await nuovo.getByRole('button', { name: 'Preferibilmente entro' }).click();
-  await nuovo.getByLabel('Data', { exact: true }).fill(fra(669));
+  await scriviData(nuovo, fra(669));
   await nuovo.getByRole('button', { name: 'Aggiungi', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
 

@@ -104,6 +104,14 @@ export async function vaiAFamiglia(page: Page) {
   await page.getByRole('button', { name: /^Famiglia/ }).click();
 }
 
+/** Scrive una data (aaaa-mm-gg) nelle 3 caselle a 2 cifre di CampoData (giorno, mese, anno), dentro `scope`. */
+export async function scriviData(scope: Locator | Page, data: string) {
+  const [, aa, mm, gg] = /^\d{2}(\d{2})-(\d{2})-(\d{2})$/.exec(data) ?? [];
+  await scope.getByLabel('Giorno', { exact: true }).fill(gg);
+  await scope.getByLabel('Mese', { exact: true }).fill(mm);
+  await scope.getByLabel('Anno', { exact: true }).fill(aa);
+}
+
 export async function aggiungiPersona(page: Page, nome: string) {
   await vaiAFamiglia(page);
   await page.getByRole('button', { name: '+ Persona' }).click();

@@ -15,6 +15,7 @@ import { type Livello, puoAOcchio } from '../../dominio/livello';
 import { useProdotti } from '../../ui/CodiceProdotto';
 import { Scanner } from '../../ui/Scanner';
 import { FotoData } from '../../ui/FotoData';
+import { CampoData } from '../../ui/CampoData';
 import { chiediAOpenFoodFacts } from '../../ui/openFoodFacts';
 import { schedaVuota } from '../../dominio/schedaProdotto';
 import { Foglio } from '../../ui/Foglio';
@@ -422,7 +423,7 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
                   </button>
                 )}
               </div>
-              {tipo !== 'sconosciuta' && <input type="date" aria-label="Data" value={data} onChange={(e) => setData(e.target.value)} />}
+              {tipo !== 'sconosciuta' && <CampoData value={data} cambia={setData} />}
               {tipo !== 'sconosciuta' && (
                 <FotoData
                   letta={(d) => {

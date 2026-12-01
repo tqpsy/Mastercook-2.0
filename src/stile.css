@@ -2698,6 +2698,15 @@ details > summary:has(.primo-presto) {
   width: auto;
   flex: 0 1 190px;
 }
+.campo-data {
+  gap: 6px;
+}
+.campo-data .dato {
+  width: 44px;
+  flex: none;
+  text-align: center;
+  padding: 0 4px;
+}
 .bottone.grande {
   min-height: 56px;
   font-size: 1.05rem;

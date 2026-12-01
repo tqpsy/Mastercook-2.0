@@ -14,6 +14,7 @@ import { type Livello, puoAOcchio } from '../../dominio/livello';
 import { type ProdottoScansionato, useProdotti } from '../../ui/CodiceProdotto';
 import { Scanner } from '../../ui/Scanner';
 import { FotoData } from '../../ui/FotoData';
+import { CampoData } from '../../ui/CampoData';
 import { chiediAOpenFoodFacts } from '../../ui/openFoodFacts';
 import { Foglio } from '../../ui/Foglio';
 import { quantitaDa } from '../../dati/lotti';
@@ -203,7 +204,7 @@ function CompletaRiga({ riga, chiudi }: { riga: RigaDaCompletare; chiudi: () => 
               Preferibilmente entro
             </button>
           </div>
-          {tipoData && <input type="date" aria-label="Data" value={data} onChange={(e) => setData(e.target.value)} />}
+          {tipoData && <CampoData value={data} cambia={setData} />}
           <FotoData
             letta={(d) => {
               setData(d.data);
