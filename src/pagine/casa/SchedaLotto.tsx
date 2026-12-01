@@ -6,6 +6,7 @@ import { postoDelLotto, postiDi } from '../../dominio/frigo';
 import { DisegnoFrigoMio } from '../../ui/FrigoMio';
 import { useFrigo } from '../MioFrigo';
 import type { Indice } from '../../dominio/ricette';
+import { emojiRepartoIngrediente } from '../../dominio/iconeCibo';
 import { giorniTra, type Luogo, stima, type TipoData } from '../../dominio/scadenze';
 import { formatta, leggiNumero, type Scritta, scrittaVuota, UNITA_BASE } from '../../dominio/unita';
 import { daPrendere, elencoConfezioni, gruppoDi, quanteConfezioni, riassuntoConfezioni } from '../../dominio/confezioni';
@@ -188,7 +189,8 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
       // già una sua icona. Uno della famiglia non ne ha una scelta a mano: la sua icona è quella del reparto.
       if (ing.di_sistema) await esegui('imposta_reparto_ingrediente', { ingrediente_id: ing.id, reparto: repartoScelto });
       else {
-        const emoji = indice.catalogo.reparti.find((r) => r.id === repartoScelto)?.emoji ?? ing.emoji;
+        const emojiReparto = indice.catalogo.reparti.find((r) => r.id === repartoScelto)?.emoji ?? ing.emoji;
+        const emoji = emojiRepartoIngrediente(ing.nome, repartoScelto, emojiReparto);
         await esegui('modifica_ingrediente', { id: ing.id, versione_attesa: ing.versione ?? 1, campi: { reparto: repartoScelto, emoji } });
       }
     }
