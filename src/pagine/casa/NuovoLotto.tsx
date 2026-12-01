@@ -7,7 +7,7 @@ import { useFamiglia } from '../../dati/contesto';
 import { DisegnoFrigoMio } from '../../ui/FrigoMio';
 import { useFrigo } from '../MioFrigo';
 import type { Indice, Ingrediente } from '../../dominio/ricette';
-import { descriviDurata, eFresco, type Luogo, oggi, piuGiorni, stima } from '../../dominio/scadenze';
+import { descriviDurata, eFresco, type Luogo, oggi, stima } from '../../dominio/scadenze';
 import { type Scritta, scrittaVuota, UNITA_BASE } from '../../dominio/unita';
 import { confezioneDa } from '../../dominio/confezioni';
 import { CampoQuantita } from '../../ui/CampoQuantita';
@@ -18,6 +18,7 @@ import { type ProdottoScansionato, ScansionaProdotto } from '../../ui/CodiceProd
 import { FotoData } from '../../ui/FotoData';
 import { FoglioSchedaProdotto } from '../../ui/SchedaProdotto';
 import { Foglio } from '../../ui/Foglio';
+import { CampoData } from '../../ui/CampoData';
 import { quantitaDa } from '../../dati/lotti';
 import { dataBreve, schedaDelCodice, useConsiglioPosto } from './comuni';
 
@@ -213,7 +214,7 @@ export function NuovoLotto({ indice, luogo: luogoIniziale, chiudi }: { indice: I
                 Senza data
               </button>
             </div>
-            {(sceltaData === 'scadenza' || sceltaData === 'tmc') && <input type="date" aria-label="Data" value={data} min={piuGiorni(giorno, -365)} onChange={(e) => setData(e.target.value)} />}
+            {(sceltaData === 'scadenza' || sceltaData === 'tmc') && <CampoData value={data} cambia={setData} />}
             {(sceltaData === 'scadenza' || sceltaData === 'tmc') && (
               <FotoData
                 letta={(d) => {

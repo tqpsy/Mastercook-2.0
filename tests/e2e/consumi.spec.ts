@@ -5,7 +5,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi, piuGiorni } from '../../src/dominio/scadenze';
-import { apri, creaFamiglia, nuovoUtente, sql, vaiAllaSettimanaDi } from './aiuti';
+import { apri, creaFamiglia, nuovoUtente, scriviData, sql, vaiAllaSettimanaDi } from './aiuti';
 
 const famigliaDi = '(select famiglia_id from utente_famiglia where utente_id = $1)';
 const salvato = (page: Page) => expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
@@ -118,7 +118,7 @@ test('ciò che scade: in Casa le ricette che lo usano, «stasera» in un tocco, 
   await nuovo.getByRole('button', { name: /Guanciale$/ }).first().click();
   await nuovo.getByLabel('Quantità').fill('150');
   await nuovo.getByRole('button', { name: 'Da consumarsi entro' }).click();
-  await nuovo.getByLabel('Data', { exact: true }).fill(oggi());
+  await scriviData(nuovo, oggi());
   await nuovo.getByRole('button', { name: 'Aggiungi', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Casa', exact: true })).toHaveAccessibleDescription('1 prodotto scaduto o da usare oggi');
 

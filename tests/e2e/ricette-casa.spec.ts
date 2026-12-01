@@ -2,7 +2,7 @@
  * Ricette e casa sul flusso reale: catalogo dal database, comandi veri, telefono e tablet.
  */
 import { expect, test } from '@playwright/test';
-import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, sql } from './aiuti';
+import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, scriviData, sql } from './aiuti';
 
 const domani = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 
@@ -187,7 +187,7 @@ test('casa: aggiunge, mostra cosa usare presto, scala la quantità usata e stima
   await expect(nuovo).toContainText('Ognuna da');
   await expect(nuovo).toContainText('In tutto circa 500 g');
   await nuovo.getByRole('button', { name: 'Da consumarsi entro' }).click();
-  await nuovo.getByLabel('Data', { exact: true }).fill(domani());
+  await scriviData(nuovo, domani());
   await nuovo.getByRole('button', { name: 'Aggiungi', exact: true }).click();
 
   const presto = page.getByRole('region', { name: 'Da usare presto' });
