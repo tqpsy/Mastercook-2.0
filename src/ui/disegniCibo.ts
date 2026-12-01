@@ -286,15 +286,14 @@ const ravioli = () => {
 };
 
 const riso = () => {
-  const grano = (x: number, y: number, r: number, c: string) =>
-    `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1" transform="rotate(${r} ${x} ${y})" fill="${c}" stroke="none"/>`;
-  return (
-    `<path d="M9 35c-4-11 3-23 15-23s19 12 15 23c-3 4-10 6-15 6s-12-2-15-6z" fill="${CREMA}"/>` +
-    `<path d="M9 35c6 3 24 3 30 0" fill="none"/>` +
-    grano(15, 28, 15, BIANCO) + grano(21, 22, -15, BIANCO) + grano(28, 23, 20, BIANCO) + grano(33, 29, -10, BIANCO) +
-    grano(18, 32, 25, BIANCO) + grano(24, 31, -20, BIANCO) + grano(30, 33, 10, BIANCO) +
-    grano(20, 26, -5, '#ECDFBB') + grano(27, 27, 15, '#ECDFBB') + grano(24, 21, 0, '#ECDFBB')
-  );
+  const grano = (x: number, y: number, r: number) =>
+    `<ellipse cx="${x}" cy="${y}" rx="1.8" ry="0.85" transform="rotate(${r} ${x} ${y})" fill="${BIANCO}" stroke="#D8C9A0" stroke-width="0.7"/>`;
+  const chicchi: [number, number, number][] = [
+    [16, 30, 20], [21, 26, -20], [27, 27, 30], [32, 30, -10], [20, 32, 10], [26, 32, -30],
+    [13, 33, 0], [35, 33, 20], [24, 24, 0], [30, 25.5, 15], [18, 26.5, 40], [29, 29.5, 60],
+    [22, 30, -40], [16, 25, -30], [33, 26, 25],
+  ];
+  return `<path d="M8 35c-3-11 4-23 16-23s19 12 16 23c-2 3-30 3-32 0z" fill="#F5EFDD"/>` + chicchi.map(([x, y, r]) => grano(x, y, r)).join('');
 };
 
 // ─── Pesce ───
