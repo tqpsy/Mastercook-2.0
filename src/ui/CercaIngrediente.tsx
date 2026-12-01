@@ -104,7 +104,9 @@ function NuovoIngrediente({ nome: iniziale, indice, fatto, annulla }: { nome: st
   async function salva() {
     if (!dimensione || allergeniNoti === null || !nome.trim()) return;
     const id = crypto.randomUUID();
-    const dati = { id, nome: nome.trim(), dimensione, reparto, allergeni: allergeniNoti ? allergeni : [], allergeni_noti: allergeniNoti, classi: scelte, emoji: '🛒' };
+    // Non c'è un modo per scegliere a mano l'icona di un ingrediente della famiglia: è quella del reparto.
+    const emoji = indice.catalogo.reparti.find((r) => r.id === reparto)?.emoji ?? '🛒';
+    const dati = { id, nome: nome.trim(), dimensione, reparto, allergeni: allergeniNoti ? allergeni : [], allergeni_noti: allergeniNoti, classi: scelte, emoji };
     await esegui('crea_ingrediente', dati);
     fatto({ ...dati, sinonimi: [], luogo: 'dispensa', giorni: null, genitore: null, base: false, di_sistema: false, versione: 1, in_attesa: true });
   }

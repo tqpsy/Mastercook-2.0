@@ -183,9 +183,13 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
       return chiudi();
     } else if (azione === 'reparto') {
       if (!ing) return setErrore('Ingrediente non trovato.');
-      // Un ingrediente di sistema non si modifica: la correzione sta nelle impostazioni della famiglia.
+      // Un ingrediente di sistema non si modifica (la correzione sta nelle impostazioni della famiglia) e ha
+      // già una sua icona. Uno della famiglia non ne ha una scelta a mano: la sua icona è quella del reparto.
       if (ing.di_sistema) await esegui('imposta_reparto_ingrediente', { ingrediente_id: ing.id, reparto: repartoScelto });
-      else await esegui('modifica_ingrediente', { id: ing.id, versione_attesa: ing.versione ?? 1, campi: { reparto: repartoScelto } });
+      else {
+        const emoji = indice.catalogo.reparti.find((r) => r.id === repartoScelto)?.emoji ?? ing.emoji;
+        await esegui('modifica_ingrediente', { id: ing.id, versione_attesa: ing.versione ?? 1, campi: { reparto: repartoScelto, emoji } });
+      }
     }
     setAzione(null);
   }
