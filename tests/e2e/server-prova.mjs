@@ -173,6 +173,9 @@ createServer(async (req, res) => {
           },
         });
       // Il calendario della raccolta letto da un PDF o una foto: una risposta fissa nel formato di Gemini.
+      // Le eccezioni non le scrive Gemini: le calcola l'app confrontando «giorni» con «regole» (src/dominio/raccolta.ts).
+      // Il 26/12/2026 (Santo Stefano, un sabato) Gemini ha trascritto nessun tipo: la plastica prevista quel
+      // giorno dalla regola diventa un'eccezione «salta».
       if (tipo === 'raccolta')
         return rispondi(res, 200, {
           modello: 'prova',
@@ -181,7 +184,7 @@ createServer(async (req, res) => {
               { tipo: 'organico', giorni: [1, 4], frequenza: 'ogni_settimana' },
               { tipo: 'plastica', giorni: [3, 6], frequenza: 'ogni_settimana' },
             ],
-            eccezioni: [{ data: '2026-12-25', azione: 'salta' }],
+            giorni: [{ data: '2026-12-26', tipi: [] }],
           },
         });
       const alimenti = [
