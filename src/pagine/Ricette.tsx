@@ -17,7 +17,8 @@ import { EditorRicetta, type Bozza, spostaPiatti } from './EditorRicetta';
 import { useLotti, useScorteAOcchio } from '../dati/lotti';
 import { avvisoScorta } from '../dominio/livello';
 import { type Senza, valutaFamigliaSenza } from '../dominio/senza';
-import { type DatiMenu, useDatiMenu } from '../dati/menu';
+import { dataLunga } from '../dominio/menu';
+import { type DatiMenu, nomeCategoria, useDatiMenu } from '../dati/menu';
 import { toltiDellaPortata } from './Senza';
 import { BottoniModo, BottoniSegno, CercaRicetta, type FiltroIngredienti, MODI, type Segno, SEGNI } from '../ui/FiltriRicetta';
 import { haPrincipale, usaIngrediente } from '../dominio/principale';
@@ -355,6 +356,7 @@ export function Ricette() {
           valutazione={conVincoli ? valutaPerFamiglia(indice, ricetta, membri, vincoli, verifiche) : null}
           chiudi={() => setAperta(null)}
           modifica={(b) => setBozza(b)}
+          dati={menu}
         />
       )}
       {bozza && (
@@ -441,6 +443,7 @@ export function SchedaRicetta({
   porzioniIniziali,
   sopra,
   tolti,
+  dati,
 }: {
   indice: Indice;
   ricetta: Ricetta;
@@ -454,6 +457,8 @@ export function SchedaRicetta({
   sopra?: ReactNode;
   /** Ingredienti tolti dal piatto di oggi (✂️): l'etichetta («non per Sara») e quanta parte se ne usa. */
   tolti?: Map<string, { etichetta: string; quota: number; nomi: string[] }>;
+  /** Solo dalla pagina Ricette: i dati del menu, per poter aggiungere il piatto a un pasto del calendario. */
+  dati?: DatiMenu;
 }) {
   const { esegui } = useFamiglia();
   const vista = useVista();
@@ -614,6 +619,8 @@ export function SchedaRicetta({
         />
       )}
 
+      {dati && r.categoria !== 'base' && <AggiungiAlMenu dati={dati} ricettaId={r.id} />}
+
       <div className="riga spazio" style={{ margin: '12px 0' }}>
         <h3 style={{ margin: 0 }}>Ingredienti</h3>
         <div className="riga" role="group" aria-label="Porzioni">
@@ -727,6 +734,66 @@ export function SchedaRicetta({
         </>
       )}
     </Foglio>
+  );
+}
+
+/** Metti questa ricetta in un pasto del menu: giorno e pasto, poi va al calendario. */
+function AggiungiAlMenu({ dati, ricettaId }: { dati: DatiMenu; ricettaId: string }) {
+  const { esegui } = useFamiglia();
+  const [aperto, setAperto] = useState(false);
+  const [data, setData] = useState(oggi());
+  const attive = useMemo(() => dati.categorie.filter((c) => c.attiva), [dati.categorie]);
+  const [categoria, setCategoria] = useState(() => attive[0]?.valore ?? dati.categorie[0]?.valore ?? '');
+  const [fatto, setFatto] = useState<{ data: string; categoria: string } | null>(null);
+
+  if (!aperto && !fatto)
+    return (
+      <button className="bottone primario pieno" style={{ margin: '12px 0' }} onClick={() => setAperto(true)}>
+        📅 Aggiungi al menu
+      </button>
+    );
+
+  if (fatto)
+    return (
+      <div style={{ margin: '12px 0' }}>
+        <p className="adatto-spunta" style={{ margin: '0 0 6px' }}>
+          <span aria-hidden>✓</span> Aggiunto a {nomeCategoria(dati, fatto.categoria).toLowerCase()} di {dataLunga(fatto.data)}
+        </p>
+        <button className="bottone piccolo" onClick={() => setFatto(null)}>
+          Aggiungi anche a un altro pasto
+        </button>
+      </div>
+    );
+
+  return (
+    <form
+      className="campo"
+      style={{ margin: '12px 0' }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!categoria) return;
+        const ordine = dati.portate.filter((p) => p.data === data && p.categoria === categoria).length;
+        await esegui('aggiungi_portata', { id: crypto.randomUUID(), data, categoria, ricetta_id: ricettaId, ordine });
+        setAperto(false);
+        setFatto({ data, categoria });
+      }}
+    >
+      <span>Aggiungi al menu</span>
+      <div className="riga" style={{ flexWrap: 'wrap' }}>
+        <input type="date" aria-label="Giorno" value={data} onChange={(e) => setData(e.target.value)} style={{ width: 'auto' }} />
+        <select aria-label="Pasto" value={categoria} onChange={(e) => setCategoria(e.target.value)} style={{ width: 'auto' }}>
+          {attive.map((c) => (
+            <option key={c.valore} value={c.valore}>
+              {c.nome}
+            </option>
+          ))}
+        </select>
+        <button className="bottone primario piccolo">Aggiungi</button>
+        <button type="button" className="bottone piccolo" onClick={() => setAperto(false)}>
+          Annulla
+        </button>
+      </div>
+    </form>
   );
 }
 
