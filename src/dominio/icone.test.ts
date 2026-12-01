@@ -10,7 +10,7 @@ const icona = (id: string, scelta?: string) => iconaRicetta(indice, indice.perId
 
 describe('icona di una ricetta', () => {
   it('viene dall’ingrediente principale, non dalla categoria', () => {
-    expect(icona('sys:riso_basmati_spezie')).toBe('🍚');
+    expect(icona('sys:riso_basmati_spezie')).toBe('mc:riso');
     expect(icona('sys:carbonara')).toBe('mc:spaghetti');
     expect(icona('sys:bresaola_rucola')).toBe('mc:bresaola');
   });
