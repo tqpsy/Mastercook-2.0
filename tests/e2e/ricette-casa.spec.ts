@@ -328,7 +328,8 @@ test('crudi e testo libero: il guanciale cotto e «niente funghi» vanno bene su
 
   await page.getByLabel('Cerca', { exact: true }).fill('basmati');
   const voce = page.getByRole('button', { name: 'Apri Riso basmati speziato (pulao)' });
-  await expect(voce).toContainText('🍚');
+  // Icona automatica: ora è il disegno del riso, non più l'emoji generica 🍚.
+  await expect(voce.locator('svg.icona-cibo')).toBeVisible();
   await voce.click();
   await page.getByRole('button', { name: 'Cambia icona: Riso basmati speziato (pulao)' }).click();
   await page.getByRole('dialog', { name: 'Cambia icona' }).getByRole('button', { name: 'Usa 🍛' }).click();
