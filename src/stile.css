@@ -2343,12 +2343,6 @@ details > summary:has(.primo-presto) {
   gap: 8px;
   font-size: 0.92rem;
 }
-.colonna-piatto {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
 .nuovo-piatto .campo {
   margin-bottom: 0;
 }
@@ -2497,9 +2491,9 @@ details > summary:has(.primo-presto) {
 .spunta-chip:has(input:checked) {
   border-color: var(--primario);
 }
-/* Tablet e telefono girato: foglio più largo; a sinistra filtri, nome, idea e chi mangia, a destra le ricette trovate.
-   Le due colonne sono due elementi fissi (non righe contate): la colonna di sinistra resta un flusso verticale
-   qualunque sia il numero di avvisi opzionali mostrati, invece di dover combaciare con righe di griglia fisse. */
+/* Tablet e telefono girato: foglio più largo, con una colonna fissa dei filtri (niente foglio «Filtri» da
+   aprire) e a destra le schede «Cerca» / «Avanzi in casa». Sotto i 900 px (anche con lo schermo diviso)
+   resta lo schema del telefono: `NuovoPiatto` sceglie quale dei due rendere, non solo il CSS. */
 @media (min-width: 900px),
   (orientation: landscape) and (min-width: 560px) and (max-height: 600px) {
   .foglio:has(.nuovo-piatto) {
@@ -2507,22 +2501,25 @@ details > summary:has(.primo-presto) {
   }
   .nuovo-piatto {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 230px minmax(0, 1fr);
     column-gap: 16px;
     align-items: start;
   }
-  .colonna-piatto {
+  .colonna-filtri {
     grid-column: 1;
   }
-  .nuovo-piatto > .risultati-piatto {
+  .colonna-risultati {
     grid-column: 2;
+  }
+  .chi-e-ospiti {
+    grid-column: 1 / -1;
   }
   .nuovo-piatto .scelte.compatte {
     margin: 0;
     padding: 0 0 2px;
   }
   .nuovo-piatto .risultati {
-    max-height: calc(88dvh - 110px);
+    max-height: calc(88dvh - 150px);
   }
 }
 /* Solo sul tablet c'è spazio per vedere tutti i filtri; il telefono girato li fa scorrere di lato. */
@@ -2531,6 +2528,84 @@ details > summary:has(.primo-presto) {
     flex-wrap: wrap;
     overflow: visible;
   }
+}
+
+/* Colonna fissa dei filtri (tablet): categoria/ingrediente/solo sempre a vista, Antonino in fondo. */
+.colonna-filtri {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--bordo);
+  padding-right: 16px;
+}
+.bottone-antonino {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--primario);
+  background: var(--primario-tenue);
+  color: var(--primario);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+/* Colonna dei risultati (tablet): le schede Cerca/Avanzi in cima, poi la ricerca o gli avanzi. */
+.colonna-risultati {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+.schede-cerca-avanzi {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--superficie-2);
+  border-radius: 999px;
+  padding: 4px;
+  align-self: flex-start;
+}
+.schede-cerca-avanzi button {
+  border: none;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--testo-tenue);
+}
+.schede-cerca-avanzi button[aria-selected='true'] {
+  background: var(--primario);
+  color: var(--primario-testo);
+}
+/* Riga compatta di un risultato (tablet): icona, nome, e a destra 📖 (leggi) e + (aggiungi) a parte. */
+.riga-ricetta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 0.92rem;
+}
+.riga-ricetta .bottone.tondo {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 0.95rem;
+}
+.bottone.tondo.aggiungi-piatto {
+  border: none;
+  background: var(--primario);
+  color: var(--primario-testo);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* Porzioni: − numero + (mezze porzioni ammesse scrivendo). Tondi grandi da pollice; «grande» al centro del foglio. */
