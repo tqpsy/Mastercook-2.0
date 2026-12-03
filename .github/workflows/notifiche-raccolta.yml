@@ -1,0 +1,23 @@
+name: Notifiche raccolta
+
+# Ogni 10 minuti: richiama la funzione «notifiche-raccolta», che manda le notifiche push a chi le ha
+# attivate in Impostazioni, all'orario scelto (fuso Europe/Rome). Chi notificare e di cosa lo calcola il
+# database (non c'è niente da proteggere qui: due chiamate vicine non mandano due notifiche).
+# Nessun segreto nuovo: le stesse SUPABASE_URL/SUPABASE_CHIAVE di pubblica.yml (Settings → Variables →
+# Actions); senza, si usa il progetto di Luca.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  richiama:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Richiama la funzione
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "${{ vars.SUPABASE_URL || 'https://mxotaznwiuysvwswbrrs.supabase.co' }}/functions/v1/notifiche-raccolta" \
+            -H "apikey: ${{ vars.SUPABASE_CHIAVE || 'sb_publishable_h6O3wJJvEUMACnNjc1r2Ww_EuS4vKG0' }}" \
+            -H "content-type: application/json"

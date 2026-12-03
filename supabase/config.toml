@@ -8,3 +8,8 @@ major_version = 17
 # così funziona sia con le chiavi JWT sia con le nuove chiavi pubbliche di Supabase.
 [functions.foto-frigo]
 verify_jwt = false
+
+# Richiamata da un workflow di GitHub Actions a orario (nessun utente collegato): chi notificare lo sceglie
+# già il database (interno.notifica_raccolta_inviata evita i doppi invii), non c'è altro da proteggere.
+[functions.notifiche-raccolta]
+verify_jwt = false

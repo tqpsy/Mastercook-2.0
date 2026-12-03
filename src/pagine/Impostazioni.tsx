@@ -17,6 +17,7 @@ import {
   type Zona,
 } from '../dominio/raccolta';
 import { settimaneDelMese } from '../dominio/menu';
+import { MAX_ORARI_NOTIFICA_RACCOLTA, notificheRaccoltaDa } from '../dominio/notificheRaccolta';
 import { oggi } from '../dominio/scadenze';
 import { formattaGiorno } from '../dominio/unita';
 import { spiegaMotivo } from '../dati/messaggi';
@@ -32,6 +33,7 @@ import { VoceSalvataggio } from '../ui/StatoSync';
 import { Icona, IconaRaccolta } from '../ui/Icona';
 import { leggiCollegamento, salvaSulDrive, scriviCollegamento } from '../dati/copiaDrive';
 import { collegaDrive, scollegaDrive, tokenValido } from '../piattaforma/drive';
+import { abilitaNotifichePush, disabilitaNotifichePush, statoNotifichePush } from '../piattaforma/notifichePush';
 import { useStatoCopia } from '../ui/CopiaAutomatica';
 import { SpiegazioneDrive, spiegaErroreDrive } from '../ui/Drive';
 import { Ripristino } from '../ui/Ripristino';
@@ -637,6 +639,8 @@ function RaccoltaDifferenziata() {
         <button className="bottone piccolo" onClick={() => setNuovaEccezione(true)}>
           + Aggiungi un’eccezione
         </button>
+
+        <NotificheRaccolta />
       </div>
       {nuovaRegola && <NuovaRegola zone={calendario.zone} chiudi={() => setNuovaRegola(false)} salva={(r) => salva({ regole: [...calendario.regole, r] })} />}
       {nuovaEccezione && <NuovaEccezione chiudi={() => setNuovaEccezione(false)} salva={(e) => salva({ eccezioni: [...calendario.eccezioni, e] })} />}
@@ -686,6 +690,113 @@ function RaccoltaDifferenziata() {
         </Foglio>
       )}
     </details>
+  );
+}
+
+/**
+ * Notifiche push della raccolta differenziata: quante e a che ora riceverle (famiglia.impostazioni.notifiche,
+ * src/dominio/notificheRaccolta.ts) e l'iscrizione di questo dispositivo. Una famiglia «solo su questo
+ * telefono» non ha un server che le mandi: qui non appare.
+ */
+function NotificheRaccolta() {
+  const { esegui, famiglia, dove } = useFamiglia();
+  const vista = useVista();
+  const rigaFamiglia = righeAttive(vista, 'famiglia')[0];
+  const notifiche = notificheRaccoltaDa(rigaFamiglia?.impostazioni);
+  const [stato, setStato] = useState<{ permesso: NotificationPermission; iscritto: boolean } | null>(null);
+  const [nuovoOrario, setNuovoOrario] = useState('20:00');
+  const [attivando, setAttivando] = useState(false);
+  const [messaggio, setMessaggio] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (dove !== 'server') return;
+    void statoNotifichePush().then(setStato);
+  }, [dove]);
+
+  if (dove !== 'server') return null;
+
+  async function attiva() {
+    setAttivando(true);
+    setMessaggio(null);
+    try {
+      const esito = await abilitaNotifichePush(famiglia);
+      if (esito === 'non_supportata') setMessaggio('Questo browser non supporta le notifiche push.');
+      if (esito === 'negata') setMessaggio('Permesso negato: va riacceso dalle impostazioni del browser o del telefono.');
+      setStato(await statoNotifichePush());
+    } catch {
+      setMessaggio('Non sono riuscito ad attivarle: riprova.');
+    } finally {
+      setAttivando(false);
+    }
+  }
+
+  async function disattiva() {
+    setAttivando(true);
+    try {
+      await disabilitaNotifichePush();
+      setStato(await statoNotifichePush());
+    } finally {
+      setAttivando(false);
+    }
+  }
+
+  function salvaOrari(orari: string[]) {
+    void esegui('imposta_notifiche_raccolta', { orari });
+  }
+
+  return (
+    <div style={{ marginTop: 16 }}>
+      <h3 style={{ marginBottom: 6 }}>Notifiche push</h3>
+      <p className="tenue" style={{ marginTop: 0 }}>
+        La sera prima, agli orari qui sotto: cosa portare fuori per il giorno dopo.
+      </p>
+      {stato?.iscritto ? (
+        <button className="bottone piccolo" disabled={attivando} onClick={() => void disattiva()}>
+          Disattiva su questo dispositivo
+        </button>
+      ) : (
+        <button className="bottone piccolo" disabled={attivando} onClick={() => void attiva()}>
+          Attiva su questo dispositivo
+        </button>
+      )}
+      {messaggio && (
+        <p className="tenue" role="status" style={{ marginTop: 8 }}>
+          {messaggio}
+        </p>
+      )}
+
+      <h4 style={{ marginTop: 14, marginBottom: 6 }}>Quante e a che ora</h4>
+      {notifiche.orari.length === 0 ? (
+        <p className="tenue" style={{ marginTop: 0 }}>
+          Nessuna ancora.
+        </p>
+      ) : (
+        <ul className="elenco" style={{ marginBottom: 10 }}>
+          {notifiche.orari.map((o) => (
+            <li key={o} className="riga">
+              <span className="cresce">{o}</span>
+              <button className="bottone pericolo piccolo" aria-label={`Togli l’orario ${o}`} onClick={() => salvaOrari(notifiche.orari.filter((x) => x !== o))}>
+                Togli
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {notifiche.orari.length < MAX_ORARI_NOTIFICA_RACCOLTA && (
+        <div className="riga" style={{ gap: 8 }}>
+          <input className="dato" type="time" value={nuovoOrario} onChange={(e) => setNuovoOrario(e.target.value)} aria-label="Nuovo orario" />
+          <button
+            className="bottone piccolo"
+            onClick={() => {
+              if (notifiche.orari.includes(nuovoOrario)) return;
+              salvaOrari([...notifiche.orari, nuovoOrario].sort());
+            }}
+          >
+            + Aggiungi orario
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

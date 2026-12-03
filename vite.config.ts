@@ -60,6 +60,9 @@ export default defineConfig({
       workbox: {
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // Notifiche push della raccolta differenziata (public/notifiche-sw.js): il service worker generato
+        // non ha un suo modo di ascoltare push e click, quindi lo importa.
+        importScripts: ['notifiche-sw.js'],
         // Il database delle famiglie tenute sul telefono (PGlite, circa 17 MB): non si scarica in anticipo per tutti,
         // ma la prima volta che serve resta in cache, così poi funziona anche senza rete.
         // I caratteri (Outfit e Figtree) stanno nell'app: niente richieste a Google, e funzionano anche senza rete.
