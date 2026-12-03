@@ -328,7 +328,7 @@ test('crudi e testo libero: il guanciale cotto e «niente funghi» vanno bene su
 
   await page.getByLabel('Cerca', { exact: true }).fill('basmati');
   const voce = page.getByRole('button', { name: 'Apri Riso basmati speziato (pulao)' });
-  // Icona automatica: ora è il disegno del riso, non più l'emoji generica 🍚.
+  // Il riso basmati ha il suo disegno (mc:riso), non più l'emoji generica 🍚.
   await expect(voce.locator('svg.icona-cibo')).toBeVisible();
   await voce.click();
   await page.getByRole('button', { name: 'Cambia icona: Riso basmati speziato (pulao)' }).click();
@@ -476,7 +476,7 @@ test('ricette ⭐ preferite e 💫 da ospiti, cerca per ingrediente e suggerite,
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: /^Aggiungi a cena di / }).first().click();
   const foglio = page.getByRole('dialog');
-  await foglio.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  await foglio.getByRole('button', { name: /^Filtri/ }).click();
   const filtri = page.getByRole('dialog', { name: 'Filtri' });
   await filtri.getByRole('group', { name: 'Solo' }).getByRole('button', { name: '⭐ Preferite' }).click();
   await filtri.getByRole('button', { name: 'Chiudi' }).click();
