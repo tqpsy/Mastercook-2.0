@@ -6,13 +6,13 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useLotti } from '../../dati/lotti';
-import { codiceDiLotto, distribuzioneQualita, type GruppoNova, type VoceQualita, type VotoNutriScore } from '../../dominio/statistiche';
+import { codiceDiLotto, distribuzioneQualita, SIGNIFICATO_NUTRISCORE, type GruppoNova, type VoceQualita, type VotoNutriScore } from '../../dominio/statistiche';
 import type { Indice } from '../../dominio/ricette';
 import { IconaCibo } from '../../ui/IconaCibo';
 import { iconaIngrediente } from '../../dominio/iconeCibo';
 import { useProdotti } from '../../ui/CodiceProdotto';
 import { chiediAOpenFoodFacts } from '../../ui/openFoodFacts';
-import type { SchedaProdotto } from '../../dominio/schedaProdotto';
+import { SIGNIFICATO_NOVA, type SchedaProdotto } from '../../dominio/schedaProdotto';
 import { BarraValore } from './comuni';
 
 function useCodiciPerIngrediente(): Map<string, string[]> {
@@ -47,13 +47,16 @@ function useSchede(codici: string[]): Map<string, SchedaProdotto | null> {
   return schede;
 }
 
-const NOME_NOVA: Record<GruppoNova, string> = {
-  1: 'NOVA 1 · non o poco trasformati',
-  2: 'NOVA 2 · ingredienti culinari trasformati',
-  3: 'NOVA 3 · alimenti trasformati',
-  4: 'NOVA 4 · ultra-trasformati',
-};
 const ORDINE_NUTRISCORE: VotoNutriScore[] = ['A', 'B', 'C', 'D', 'E'];
+
+/** Il bollino colorato ufficiale (gli stessi colori di NOVA e Nutri-Score sulle confezioni). */
+function Bollino({ lettera, classe, significato }: { lettera: string; classe: string; significato: string }) {
+  return (
+    <b className={`badge-indicatore ${classe}`} aria-label={significato}>
+      {lettera}
+    </b>
+  );
+}
 
 export function Qualita({ indice }: { indice: Indice }) {
   const lotti = useLotti();
@@ -84,13 +87,29 @@ export function Qualita({ indice }: { indice: Indice }) {
       ) : (
         <>
           <h3 className="tenue piccolo" style={{ margin: '12px 0 4px' }}>
-            Grado di lavorazione (NOVA)
+            Quanto sono lavorati (NOVA)
           </h3>
-          {([1, 2, 3, 4] as GruppoNova[]).map((n) => <BarraValore key={n} etichetta={NOME_NOVA[n]} valore={d.nova[n]} totale={d.valutati} />)}
+          {([1, 2, 3, 4] as GruppoNova[]).map((n) => (
+            <BarraValore
+              key={n}
+              icona={<Bollino lettera={String(n)} classe={`nova-${n}`} significato={`NOVA ${n}: ${SIGNIFICATO_NOVA[n]}`} />}
+              etichetta={SIGNIFICATO_NOVA[n]}
+              valore={d.nova[n]}
+              totale={d.valutati}
+            />
+          ))}
           <h3 className="tenue piccolo" style={{ margin: '16px 0 4px' }}>
-            Nutri-Score
+            Equilibrio nutrizionale (Nutri-Score)
           </h3>
-          {ORDINE_NUTRISCORE.map((v) => <BarraValore key={v} etichetta={`Nutri-Score ${v}`} valore={d.nutriScore[v]} totale={d.valutati} />)}
+          {ORDINE_NUTRISCORE.map((v) => (
+            <BarraValore
+              key={v}
+              icona={<Bollino lettera={v} classe={`ns-${v.toLowerCase()}`} significato={`Nutri-Score ${v}: ${SIGNIFICATO_NUTRISCORE[v]}`} />}
+              etichetta={SIGNIFICATO_NUTRISCORE[v]}
+              valore={d.nutriScore[v]}
+              totale={d.valutati}
+            />
+          ))}
           {d.peggiori.length > 0 && (
             <>
               <h3 className="tenue piccolo" style={{ margin: '16px 0 4px' }}>
@@ -102,7 +121,10 @@ export function Qualita({ indice }: { indice: Indice }) {
                     <span>
                       <IconaCibo valore={iconaIngrediente(indice.ingrediente(v.ingrediente_id))} /> {v.nome}
                     </span>
-                    <span className="tenue">{[v.nova ? `NOVA ${v.nova}` : null, v.nutriScore ? `Nutri-Score ${v.nutriScore}` : null].filter(Boolean).join(' · ')}</span>
+                    <span className="riga" style={{ gap: 4 }}>
+                      {v.nova && <Bollino lettera={String(v.nova)} classe={`nova-${v.nova}`} significato={`NOVA ${v.nova}: ${SIGNIFICATO_NOVA[v.nova]}`} />}
+                      {v.nutriScore && <Bollino lettera={v.nutriScore} classe={`ns-${v.nutriScore.toLowerCase()}`} significato={`Nutri-Score ${v.nutriScore}: ${SIGNIFICATO_NUTRISCORE[v.nutriScore]}`} />}
+                    </span>
                   </li>
                 ))}
               </ul>
