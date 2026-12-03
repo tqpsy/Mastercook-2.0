@@ -5,10 +5,12 @@
  * mai stimato. La copertura cresce con l'uso: ogni nuovo lotto scansionato porta il suo codice.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { useFamiglia } from '../../dati/contesto';
 import { useLotti } from '../../dati/lotti';
 import {
   codiceDiLotto,
   distribuzioneQualita,
+  livelloQualita,
   type LivelloQualita,
   raggruppaPerLivello,
   SIGNIFICATO_NUTRISCORE,
@@ -21,7 +23,8 @@ import { IconaCibo } from '../../ui/IconaCibo';
 import { iconaIngrediente } from '../../dominio/iconeCibo';
 import { useProdotti } from '../../ui/CodiceProdotto';
 import { chiediAOpenFoodFacts } from '../../ui/openFoodFacts';
-import { SIGNIFICATO_NOVA, type SchedaProdotto } from '../../dominio/schedaProdotto';
+import { SIGNIFICATO_NOVA, schedaVuota, type SchedaProdotto } from '../../dominio/schedaProdotto';
+import { Scanner } from '../../ui/Scanner';
 import { BarraValore } from './comuni';
 
 function useCodiciPerIngrediente(): Map<string, string[]> {
@@ -70,13 +73,16 @@ function Bollino({ lettera, classe, significato }: { lettera: string; classe: st
 }
 
 export function Qualita({ indice }: { indice: Indice }) {
+  const { esegui } = useFamiglia();
   const lotti = useLotti();
   const dispensa = useMemo(() => lotti.filter((l) => l.luogo === 'dispensa'), [lotti]);
   const codiciPerIngrediente = useCodiciPerIngrediente();
+  const prodotti = useProdotti();
   const risolti = useMemo(() => dispensa.map((l) => ({ lotto: l, codice: codiceDiLotto(l, codiciPerIngrediente) })), [dispensa, codiciPerIngrediente]);
   const codiciDaChiedere = useMemo(() => [...new Set(risolti.flatMap((r) => (r.codice ? [r.codice] : [])))], [risolti]);
   const schede = useSchede(codiciDaChiedere);
   const [livello, setLivello] = useState<LivelloQualita>('peggiore');
+  const [scansiona, setScansiona] = useState<{ lotto_id: string; ingrediente_id: string; nome: string } | null>(null);
 
   if (!dispensa.length) return null;
 
@@ -93,17 +99,33 @@ export function Qualita({ indice }: { indice: Indice }) {
   const in_attesa = codiciDaChiedere.some((c) => !schede.has(c));
   const d = distribuzioneQualita(voci);
   const gruppi = raggruppaPerLivello(voci);
+  const daScansionare = voci.filter((v) => livelloQualita(v) === null);
+
+  /** Collega il codice a barre scansionato a questo ingrediente: dalla prossima volta si valuta anche lui. */
+  async function collegaCodice(obiettivo: { ingrediente_id: string; nome: string }, codice: string) {
+    setScansiona(null);
+    const p = prodotti.get(codice);
+    const scheda = (await chiediAOpenFoodFacts(codice))?.scheda;
+    await esegui('salva_prodotto', {
+      id: crypto.randomUUID(),
+      codice,
+      ingrediente_id: obiettivo.ingrediente_id,
+      nome: obiettivo.nome ?? p?.nome ?? null,
+      quantita: p?.quantita ?? null,
+      unita: p?.unita ?? null,
+      ...(scheda && !schedaVuota(scheda) ? { scheda } : {}),
+    });
+  }
 
   return (
     <section className="scheda" aria-label="Qualità nutrizionale in dispensa">
+      {scansiona && <Scanner titolo="Scansiona il codice a barre" chiudi={() => setScansiona(null)} trovato={(codice) => void collegaCodice(scansiona, codice)} />}
       <h2 style={{ marginTop: 0 }}>Qualità nutrizionale in dispensa</h2>
       <p className="tenue piccolo">
         Da Open Food Facts (NOVA e Nutri-Score), solo per i prodotti scansionati di cui si conosce con certezza la marca: {d.valutati} su {d.totali} in
         dispensa{in_attesa ? ', ancora in lettura…' : ''}.
       </p>
-      {d.valutati === 0 ? (
-        <p className="tenue">Nessun prodotto valutabile per ora: scansiona il codice a barre quando aggiungi un prodotto in dispensa.</p>
-      ) : (
+      {d.valutati > 0 && (
         <>
           <h3 className="tenue piccolo" style={{ margin: '12px 0 4px' }}>
             Quanto sono lavorati (NOVA)
@@ -158,6 +180,33 @@ export function Qualita({ indice }: { indice: Indice }) {
               ))}
             </ul>
           )}
+        </>
+      )}
+      {daScansionare.length > 0 && (
+        <>
+          <h3 className="tenue piccolo" style={{ margin: '16px 0 4px' }}>
+            Da scansionare
+          </h3>
+          <p className="tenue piccolo" style={{ margin: '0 0 8px' }}>
+            Senza un codice a barre conosciuto: scansionalo per sapere anche di questi.
+          </p>
+          <ul className="elenco">
+            {daScansionare.map((v) => (
+              <li key={v.lotto_id} className="riga spazio">
+                <span>
+                  <IconaCibo valore={iconaIngrediente(indice.ingrediente(v.ingrediente_id))} /> {v.nome}
+                </span>
+                <button
+                  type="button"
+                  className="bottone tondo piccolo"
+                  aria-label={`Scansiona il codice a barre di ${v.nome}`}
+                  onClick={() => setScansiona({ lotto_id: v.lotto_id, ingrediente_id: v.ingrediente_id, nome: v.nome })}
+                >
+                  <span aria-hidden>📷</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </>
       )}
     </section>
