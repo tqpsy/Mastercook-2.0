@@ -4,14 +4,16 @@ import type { Indice } from '../../dominio/ricette';
 import { formattaEuro } from '../../dominio/unita';
 import { useDatiSpesa } from '../Spesa';
 import { Barre, useResoconto } from '../Speso';
+import { useInizioStatistiche } from './comuni';
 
 const MESI = 12;
 
 export function AndamentoSpesa({ indice }: { indice: Indice }) {
   const vista = useVista();
+  const dal = useInizioStatistiche();
   const { acquisti, righe } = useDatiSpesa(vista);
   const resoconto = useResoconto(vista, indice, acquisti, righe, MESI);
-  const { mesi } = resoconto;
+  const mesi = dal ? resoconto.mesi.filter((m) => m.mese >= dal.slice(0, 7)) : resoconto.mesi;
 
   if (!mesi.some((m) => m.spese)) return null;
   const totale = mesi.reduce((s, m) => s + m.euro, 0);

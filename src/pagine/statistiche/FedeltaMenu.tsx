@@ -4,19 +4,21 @@ import { useVista } from '../../dati/contesto';
 import { NOME_ESITO, type EsitoPasto } from '../../dominio/consumi';
 import { oggi, piuGiorni } from '../../dominio/scadenze';
 import { fedeltaMenu } from '../../dominio/statistiche';
-import { BarraValore } from './comuni';
+import { BarraValore, useInizioStatistiche } from './comuni';
 
 const GIORNI = 90;
 const ORDINE: EsitoPasto[] = ['come_previsto', 'quantita_diverse', 'altro_piatto', 'saltato'];
 
 export function FedeltaMenu() {
   const { conferma_pasto } = useVista().righe;
+  const inizioStatistiche = useInizioStatistiche();
   const conferme = useMemo(() => {
-    const dal = piuGiorni(oggi(), -GIORNI);
+    let dal = piuGiorni(oggi(), -GIORNI);
+    if (inizioStatistiche && inizioStatistiche.slice(0, 10) > dal) dal = inizioStatistiche.slice(0, 10);
     return (conferma_pasto ?? [])
       .filter((c) => !c.eliminato_il && c.attiva && String(c.creato_il ?? '').slice(0, 10) >= dal)
       .map((c) => ({ esito: c.esito as EsitoPasto }));
-  }, [conferma_pasto]);
+  }, [conferma_pasto, inizioStatistiche]);
   const conteggi = fedeltaMenu(conferme);
   const totale = conferme.length;
 

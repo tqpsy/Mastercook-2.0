@@ -4,21 +4,25 @@ import { useVista } from '../../dati/contesto';
 import { oggi } from '../../dominio/scadenze';
 import { nomeMese, ultimiMesi } from '../../dominio/speso';
 import { bilancioAvanzi, sprecoPerMese } from '../../dominio/statistiche';
-import { BarraValore } from './comuni';
+import { BarraValore, useInizioStatistiche } from './comuni';
 
 const MESI = 6;
 
-function useMovimenti() {
+function useMovimenti(dal: string | null) {
   const { movimento } = useVista().righe;
   return useMemo(
-    () => (movimento ?? []).map((m) => ({ lotto_id: String(m.lotto_id), variazione: Number(m.variazione), causale: String(m.causale), creato_il: String(m.creato_il ?? '') })),
-    [movimento],
+    () =>
+      (movimento ?? [])
+        .map((m) => ({ lotto_id: String(m.lotto_id), variazione: Number(m.variazione), causale: String(m.causale), creato_il: String(m.creato_il ?? '') }))
+        .filter((m) => !dal || m.creato_il >= dal),
+    [movimento, dal],
   );
 }
 
 export function SprecoAvanzi() {
   const vista = useVista();
-  const movimenti = useMovimenti();
+  const dal = useInizioStatistiche();
+  const movimenti = useMovimenti(dal);
   const mesi = useMemo(() => ultimiMesi(oggi(), MESI), []);
   const perMese = useMemo(() => sprecoPerMese(movimenti, mesi), [movimenti, mesi]);
   const lottiAvanzo = useMemo(() => new Set((vista.righe.lotto ?? []).filter((l) => l.ingrediente_id === 'ing:avanzo').map((l) => String(l.id))), [vista.righe.lotto]);

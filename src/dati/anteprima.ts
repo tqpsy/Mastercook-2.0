@@ -127,6 +127,16 @@ const EFFETTI: Record<string, Effetto> = {
       return { ...r, impostazioni, in_attesa: true };
     });
   },
+  // Il punto da cui contano le statistiche si vede subito (Impostazioni › Statistiche).
+  imposta_inizio_statistiche: (righe, d, famiglia) => {
+    righe.famiglia = (righe.famiglia ?? []).map((r) => {
+      if (r.id !== famiglia) return r;
+      const impostazioni = { ...((r.impostazioni as Record<string, unknown> | undefined) ?? {}) };
+      if (typeof d.quando === 'string') impostazioni.statistiche_da = d.quando;
+      else delete impostazioni.statistiche_da;
+      return { ...r, impostazioni, in_attesa: true };
+    });
+  },
   antonino_regole: (righe, d, famiglia) => {
     righe.famiglia = (righe.famiglia ?? []).map((r) => {
       if (r.id !== famiglia) return r;
