@@ -82,7 +82,13 @@ export function Qualita({ indice }: { indice: Indice }) {
 
   const voci: VoceQualita[] = risolti.map(({ lotto, codice }) => {
     const scheda = codice ? schede.get(codice) : null;
-    return { ingrediente_id: lotto.ingrediente_id, nome: lotto.nome ?? indice.nome(lotto.ingrediente_id), nova: scheda?.nova ?? null, nutriScore: scheda?.nutriScore ?? null };
+    return {
+      lotto_id: String(lotto.id),
+      ingrediente_id: lotto.ingrediente_id,
+      nome: lotto.nome ?? indice.nome(lotto.ingrediente_id),
+      nova: scheda?.nova ?? null,
+      nutriScore: scheda?.nutriScore ?? null,
+    };
   });
   const in_attesa = codiciDaChiedere.some((c) => !schede.has(c));
   const d = distribuzioneQualita(voci);
@@ -140,7 +146,7 @@ export function Qualita({ indice }: { indice: Indice }) {
           ) : (
             <ul className="elenco" style={{ marginTop: 12 }}>
               {gruppi[livello].map((v) => (
-                <li key={v.ingrediente_id} className="riga spazio">
+                <li key={v.lotto_id} className="riga spazio">
                   <span>
                     <IconaCibo valore={iconaIngrediente(indice.ingrediente(v.ingrediente_id))} /> {v.nome}
                   </span>

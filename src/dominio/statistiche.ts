@@ -21,6 +21,8 @@ export const SIGNIFICATO_NUTRISCORE: Record<VotoNutriScore, string> = {
 };
 
 export interface VoceQualita {
+  /** Il lotto a cui si riferisce: due lotti dello stesso ingrediente (marche diverse) restano distinti. */
+  lotto_id: string;
   ingrediente_id: string;
   nome: string;
   nova: GruppoNova | null;

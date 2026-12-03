@@ -19,7 +19,13 @@ describe('codiceDiLotto', () => {
 });
 
 describe('distribuzioneQualita', () => {
-  const voce = (nome: string, nova: VoceQualita['nova'], nutriScore: VoceQualita['nutriScore']): VoceQualita => ({ ingrediente_id: `ing:${nome}`, nome, nova, nutriScore });
+  const voce = (nome: string, nova: VoceQualita['nova'], nutriScore: VoceQualita['nutriScore']): VoceQualita => ({
+    lotto_id: `lotto:${nome}`,
+    ingrediente_id: `ing:${nome}`,
+    nome,
+    nova,
+    nutriScore,
+  });
 
   it('conta solo i valutati, e separa chi non ha alcun dato', () => {
     const d = distribuzioneQualita([voce('pasta', 1, 'A'), voce('patatine', 4, 'D'), voce('sale', null, null)]);
@@ -56,11 +62,24 @@ describe('livelloQualita', () => {
 
 describe('raggruppaPerLivello', () => {
   it('raggruppa i valutabili per livello, lasciando fuori i non valutabili', () => {
-    const voce = (nome: string, nova: VoceQualita['nova'], nutriScore: VoceQualita['nutriScore']): VoceQualita => ({ ingrediente_id: `ing:${nome}`, nome, nova, nutriScore });
+    const voce = (nome: string, nova: VoceQualita['nova'], nutriScore: VoceQualita['nutriScore']): VoceQualita => ({
+      lotto_id: `lotto:${nome}`,
+      ingrediente_id: `ing:${nome}`,
+      nome,
+      nova,
+      nutriScore,
+    });
     const gruppi = raggruppaPerLivello([voce('pasta', 1, 'A'), voce('pane', 3, 'C'), voce('merendine', 4, 'E'), voce('sale', null, null)]);
     expect(gruppi.ottimo.map((v) => v.nome)).toEqual(['pasta']);
     expect(gruppi.buono.map((v) => v.nome)).toEqual(['pane']);
     expect(gruppi.peggiore.map((v) => v.nome)).toEqual(['merendine']);
+  });
+
+  it('due lotti dello stesso ingrediente (marche diverse) restano due voci distinte', () => {
+    const pasta1: VoceQualita = { lotto_id: 'lotto:1', ingrediente_id: 'ing:pasta', nome: 'Pasta', nova: 1, nutriScore: 'A' };
+    const pasta2: VoceQualita = { lotto_id: 'lotto:2', ingrediente_id: 'ing:pasta', nome: 'Pasta', nova: 1, nutriScore: 'A' };
+    const gruppi = raggruppaPerLivello([pasta1, pasta2]);
+    expect(gruppi.ottimo.map((v) => v.lotto_id)).toEqual(['lotto:1', 'lotto:2']);
   });
 });
 
