@@ -19,7 +19,7 @@ test('solo su questo telefono: i dati restano qui e il server non ne sa nulla', 
 
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
-  await page.getByRole('dialog').getByRole('button', { name: /Spaghetti alla carbonara/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ }).click();
   await expect(page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
 

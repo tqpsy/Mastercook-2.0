@@ -18,7 +18,7 @@ async function carbonaraStaseraPerCena(page: Page) {
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
-  await page.getByRole('dialog').getByRole('button', { name: new RegExp(CARBONARA) }).click();
+  await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^(Aggiungi )?${CARBONARA}`) }).click();
   await salvato(page);
 }
 

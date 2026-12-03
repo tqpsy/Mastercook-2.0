@@ -12,7 +12,7 @@ async function aggiungiCena(page: Page, cerca: string, titolo: string) {
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill(cerca);
-  await page.getByRole('dialog').getByRole('button', { name: new RegExp(titolo) }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^(Aggiungi )?${titolo}`) }).first().click();
   await expect(page.getByRole('button', { name: `Apri ${titolo}` })).toBeVisible();
 }
 
