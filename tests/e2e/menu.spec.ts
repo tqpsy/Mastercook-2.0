@@ -22,7 +22,7 @@ test('menu: un piatto per cena, Sara mangia altro, nessun movimento in casa', as
   const nuovo = page.getByRole('dialog');
   await nuovo.getByLabel('Cosa si mangia').fill('carbonara');
   await expect(nuovo.getByText('Non adatta a tutti')).toBeVisible();
-  await nuovo.getByRole('button', { name: /Spaghetti alla carbonara/ }).click();
+  await nuovo.getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ }).click();
   // Le uova sono l'ingrediente principale: non si tolgono, lo si dice e si può aggiungere lo stesso.
   await expect(nuovo.getByText(/ingrediente principale/)).toBeVisible();
   await nuovo.getByRole('button', { name: 'Aggiungi lo stesso ⛔' }).click();
@@ -44,7 +44,7 @@ test('menu: un piatto per cena, Sara mangia altro, nessun movimento in casa', as
   await expect(chiAltro.getByRole('checkbox', { name: /Sara/ })).toBeChecked();
   await expect(chiAltro.getByRole('checkbox', { name: /Luca/ })).not.toBeChecked();
   await altro.getByLabel('Cosa si mangia').fill('aglio');
-  await altro.getByRole('button', { name: /Spaghetti aglio, olio e peperoncino/ }).click();
+  await altro.getByRole('button', { name: /^(Aggiungi )?Spaghetti aglio, olio e peperoncino/ }).click();
   await expect(page.getByRole('button', { name: 'Apri Spaghetti aglio, olio e peperoncino' })).toContainText('per Sara');
   await expect(page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toContainText('per Luca');
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
@@ -202,7 +202,7 @@ test('torta che dura più giorni: avanzo domani, la conferma la mette in casa', 
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('torta di mele');
-  await page.getByRole('dialog').getByRole('button', { name: /Torta di mele/ }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Torta di mele/ }).first().click();
   await page.getByRole('button', { name: 'Apri Torta di mele' }).first().click();
   const scheda = page.getByRole('dialog', { name: 'Torta di mele' });
   const domani = piuGiorni(oggi(), 1);
@@ -281,7 +281,7 @@ test('ospiti a cena: porzioni che crescono, allergia controllata, niente nomi', 
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
-  await page.getByRole('dialog').getByRole('button', { name: /Spaghetti alla carbonara/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ }).click();
 
   await page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' }).click();
   await page.getByRole('dialog').getByRole('button', { name: '👥 Ci sono ospiti?' }).click();
@@ -340,37 +340,58 @@ test('scelta del piatto: filtri per categoria e ingrediente, un’idea alla volt
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   const foglio = page.getByRole('dialog', { name: `Cena di ${dataLunga(oggi())}` });
-  // Categoria e ingrediente principale sono nel foglio «Filtri», sopra questo.
-  const filtri = page.getByRole('dialog', { name: 'Filtri' });
+  const tablet = info.project.name === 'tablet';
+  // Sul tablet i filtri stanno già nella colonna a sinistra del foglio; sul telefono si apre un foglio «Filtri» sopra questo.
+  const filtri = tablet ? foglio : page.getByRole('dialog', { name: 'Filtri' });
+  const apriFiltri = async () => {
+    if (!tablet) await foglio.getByRole('button', { name: /^Filtri/ }).click();
+  };
+  const chiudiFiltri = async () => {
+    if (!tablet) await filtri.getByRole('button', { name: 'Chiudi' }).click();
+  };
+  // Sul tablet l'idea di Antonino sta in un foglio a parte, dietro il suo pulsante dedicato:
+  // va aperta e richiusa a ogni controllo, perché da aperta coprirebbe la colonna dei filtri.
+  const ideaDialog = page.getByRole('dialog', { name: 'Idea di Antonino' });
+  const idea = tablet ? ideaDialog.getByRole('region', { name: 'Antonino consiglia' }) : foglio.getByRole('region', { name: 'Antonino consiglia' });
+  const apriIdea = async () => {
+    if (tablet) await foglio.getByRole('button', { name: '✨ Idea di Antonino →' }).click();
+  };
+  const chiudiIdea = async () => {
+    if (tablet) await ideaDialog.getByRole('button', { name: 'Chiudi' }).click();
+  };
 
-  // Chi mangia è sotto l'idea e la ricerca.
-  const idea = foglio.getByRole('region', { name: 'Antonino consiglia' });
   const chi = foglio.getByRole('group', { name: 'Chi mangia questo piatto' });
-  expect((await chi.boundingBox())!.y).toBeGreaterThan((await idea.boundingBox())!.y);
+  if (!tablet) {
+    // Chi mangia è sotto l'idea e la ricerca (sul tablet sono in fogli diversi: non comparabili).
+    expect((await chi.boundingBox())!.y).toBeGreaterThan((await idea.boundingBox())!.y);
+  }
 
   // Primo di pesce: l'idea e la ricerca seguono gli stessi filtri.
-  await foglio.getByRole('button', { name: /^Filtri/ }).click();
+  await apriFiltri();
   await filtri.getByRole('group', { name: 'Categoria' }).getByRole('button', { name: /Primo/ }).click();
   await filtri.getByRole('group', { name: 'Ingrediente principale' }).getByRole('button', { name: /Pesce/ }).click();
-  await filtri.getByRole('button', { name: 'Chiudi' }).click();
+  await chiudiFiltri();
   const risultati = foglio.getByRole('list', { name: 'Risultati' });
-  await expect(risultati.getByRole('button', { name: /Spaghetti alle vongole/ })).toBeVisible();
+  await expect(risultati.getByRole('button', { name: /^(Aggiungi )?Spaghetti alle vongole/ })).toBeVisible();
   await expect(risultati.getByRole('button', { name: /carbonara/ })).toHaveCount(0);
 
   // Un'idea alla volta: «Un'altra» ne mostra una diversa, fino all'ultima.
+  await apriIdea();
   const prima = await idea.getByRole('button', { name: /^Metti nel menu/ }).getAttribute('aria-label');
   await idea.getByRole('button', { name: '🔄 Un’altra' }).click();
   await expect(idea.getByRole('button', { name: /^Metti nel menu/ })).not.toHaveAttribute('aria-label', prima!);
   await expect(idea.getByText(/^2 di \d+$/)).toBeVisible();
+  await chiudiIdea();
   // Una sola casella: scrivendo un ingrediente lo propone come filtro preciso.
-  await foglio.getByRole('button', { name: /^Filtri/ }).click();
+  await apriFiltri();
   await filtri.getByRole('group', { name: 'Ingrediente principale' }).getByRole('button', { name: /Pesce/ }).click();
-  await filtri.getByRole('button', { name: 'Chiudi' }).click();
+  await chiudiFiltri();
   await foglio.getByLabel('Cosa si mangia').fill('zucchin');
   await foglio.getByRole('group', { name: 'Ingredienti trovati' }).getByRole('button', { name: /Zucchine/ }).click();
   await expect(foglio.getByRole('button', { name: /Togli Zucchine/ })).toBeVisible();
-  await expect(risultati.getByRole('button', { name: /Pasta con le zucchine/ })).toBeVisible();
+  await expect(risultati.getByRole('button', { name: /^(Aggiungi )?Pasta con le zucchine/ })).toBeVisible();
   await expect(risultati.getByRole('button', { name: /Spaghetti alle vongole/ })).toHaveCount(0);
+  await apriIdea();
   await expect(idea.getByText(/^1 di \d+$/)).toBeVisible();
   const scelta = (await idea.getByRole('button', { name: /^Metti nel menu/ }).getAttribute('aria-label'))!.replace('Metti nel menu ', '');
   await idea.getByRole('button', { name: /^Metti nel menu/ }).click();
@@ -383,11 +404,18 @@ test('Antonino: «mai più» toglie un’idea, in Impostazioni si riprende e si 
   await creaFamiglia(page, 'Casa Antonino');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
-  const idea = page.getByRole('dialog').getByRole('region', { name: 'Antonino consiglia' });
+  const tablet = info.project.name === 'tablet';
+  const foglio = page.getByRole('dialog', { name: `Cena di ${dataLunga(oggi())}` });
+  // Sul tablet l'idea di Antonino sta in un foglio a parte, dietro il suo pulsante dedicato.
+  if (tablet) await foglio.getByRole('button', { name: '✨ Idea di Antonino →' }).click();
+  const idea = tablet
+    ? page.getByRole('dialog', { name: 'Idea di Antonino' }).getByRole('region', { name: 'Antonino consiglia' })
+    : foglio.getByRole('region', { name: 'Antonino consiglia' });
   const titolo = (await idea.getByRole('button', { name: /^Metti nel menu/ }).getAttribute('aria-label'))!.replace('Metti nel menu ', '');
   await idea.getByRole('button', { name: `Non proporre più ${titolo}` }).click();
   await expect(idea.getByRole('button', { name: /^Metti nel menu/ })).not.toHaveAttribute('aria-label', `Metti nel menu ${titolo}`);
-  await page.getByRole('dialog').getByRole('button', { name: 'Chiudi' }).click();
+  if (tablet) await page.getByRole('dialog', { name: 'Idea di Antonino' }).getByRole('button', { name: 'Chiudi' }).click();
+  await foglio.getByRole('button', { name: 'Chiudi' }).click();
 
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await page.getByRole('button', { name: /Il menu della settimana, il piano/ }).click();
@@ -415,7 +443,7 @@ test('menu: il ricettario nella scheda del piatto apre la ricetta da leggere', a
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a pranzo di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('aglio');
-  await page.getByRole('dialog').getByRole('button', { name: /Spaghetti aglio, olio e peperoncino/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti aglio, olio e peperoncino/ }).click();
 
   await page.getByRole('button', { name: 'Apri Spaghetti aglio, olio e peperoncino' }).click();
   const scheda = page.getByRole('dialog', { name: 'Spaghetti aglio, olio e peperoncino' });

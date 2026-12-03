@@ -31,7 +31,7 @@ test('pasti: «mangiato» con le porzioni avanzate, correzione a differenza, ava
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
-  await page.getByRole('dialog').getByRole('button', { name: /Spaghetti alla carbonara/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ }).click();
   await salvato(page);
 
   const spaghetti = async () =>
@@ -163,7 +163,10 @@ test('l’avanzo di ieri, in casa, si mette nel menu di domani da «Aggiungi»',
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await vaiAllaSettimanaDi(page, domani);
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(domani)}` }).click();
-  const avanzi = page.getByRole('dialog').getByRole('group', { name: 'Avanzi in casa' });
+  const foglioAvanzi = page.getByRole('dialog', { name: `Cena di ${dataLunga(domani)}` });
+  // Sul tablet «Avanzi in casa» è una scheda da aprire, non un avviso già aperto.
+  if (info.project.name === 'tablet') await foglioAvanzi.getByRole('tab', { name: /Avanzi in casa/ }).click();
+  const avanzi = foglioAvanzi.getByRole('group', { name: 'Avanzi in casa' });
   await expect(avanzi).toContainText('2 porzioni in frigo');
   await avanzi.getByRole('button', { name: /Mangia l’avanzo: Lasagne/ }).click();
   await salvato(page);

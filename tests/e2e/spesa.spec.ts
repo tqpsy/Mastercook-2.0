@@ -16,7 +16,7 @@ test('spesa: la lista nasce dal menu, il carrello non tocca la casa, la conferma
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
-  await page.getByRole('dialog').getByRole('button', { name: /Spaghetti alla carbonara/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ }).click();
 
   await page.getByRole('button', { name: 'Spesa', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Apri Guanciale' })).toBeVisible();
@@ -124,8 +124,8 @@ test('spesa per giorni scelti: con il menu su più giorni si compra solo per i p
   await creaFamiglia(page, 'Casa Giorni');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   for (const [giorno, cerca, piatto] of [
-    [oggi(), 'carbonara', /Spaghetti alla carbonara/],
-    [piuGiorni(oggi(), 4), 'aglio', /Spaghetti aglio, olio/],
+    [oggi(), 'carbonara', /^(Aggiungi )?Spaghetti alla carbonara/],
+    [piuGiorni(oggi(), 4), 'aglio', /^(Aggiungi )?Spaghetti aglio, olio/],
   ] as const) {
     await vaiAllaSettimanaDi(page, giorno);
     await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(giorno)}` }).click();

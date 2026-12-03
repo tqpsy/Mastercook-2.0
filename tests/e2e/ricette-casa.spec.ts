@@ -476,12 +476,20 @@ test('ricette ⭐ preferite e 💫 da ospiti, cerca per ingrediente e suggerite,
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: /^Aggiungi a cena di / }).first().click();
   const foglio = page.getByRole('dialog');
-  await foglio.getByRole('button', { name: /^Filtri/ }).click();
-  const filtri = page.getByRole('dialog', { name: 'Filtri' });
+  const tablet = info.project.name === 'tablet';
+  // Sul tablet i filtri stanno già nella colonna a sinistra; sul telefono si apre un foglio «Filtri» sopra questo.
+  const filtri = tablet ? foglio : page.getByRole('dialog', { name: 'Filtri' });
+  if (!tablet) await foglio.getByRole('button', { name: /^Filtri/ }).click();
   await filtri.getByRole('group', { name: 'Solo' }).getByRole('button', { name: '⭐ Preferite' }).click();
-  await filtri.getByRole('button', { name: 'Chiudi' }).click();
+  if (!tablet) await filtri.getByRole('button', { name: 'Chiudi' }).click();
   const risultati = foglio.getByRole('list', { name: 'Risultati' });
-  await expect(risultati.getByRole('button')).toHaveCount(1);
-  await expect(risultati.getByRole('button', { name: /Spaghetti alla carbonara/ })).toBeVisible();
-  await expect(foglio.getByRole('region', { name: 'Antonino consiglia' }).getByRole('button', { name: 'Metti nel menu Spaghetti alla carbonara' })).toBeVisible();
+  // Sul tablet ogni riga ha due pulsanti (📖 e +) invece di uno solo.
+  await expect(risultati.getByRole('button')).toHaveCount(tablet ? 2 : 1);
+  await expect(risultati.getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ })).toBeVisible();
+  // Sul tablet l'idea di Antonino sta in un foglio a parte, dietro il suo pulsante dedicato.
+  if (tablet) await foglio.getByRole('button', { name: '✨ Idea di Antonino →' }).click();
+  const idea = tablet
+    ? page.getByRole('dialog', { name: 'Idea di Antonino' }).getByRole('region', { name: 'Antonino consiglia' })
+    : foglio.getByRole('region', { name: 'Antonino consiglia' });
+  await expect(idea.getByRole('button', { name: 'Metti nel menu Spaghetti alla carbonara' })).toBeVisible();
 });
