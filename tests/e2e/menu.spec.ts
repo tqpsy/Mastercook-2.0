@@ -349,7 +349,7 @@ test('scelta del piatto: filtri per categoria e ingrediente, un’idea alla volt
   expect((await chi.boundingBox())!.y).toBeGreaterThan((await idea.boundingBox())!.y);
 
   // Primo di pesce: l'idea e la ricerca seguono gli stessi filtri.
-  await foglio.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  await foglio.getByRole('button', { name: /^Filtri/ }).click();
   await filtri.getByRole('group', { name: 'Categoria' }).getByRole('button', { name: /Primo/ }).click();
   await filtri.getByRole('group', { name: 'Ingrediente principale' }).getByRole('button', { name: /Pesce/ }).click();
   await filtri.getByRole('button', { name: 'Chiudi' }).click();
@@ -363,7 +363,7 @@ test('scelta del piatto: filtri per categoria e ingrediente, un’idea alla volt
   await expect(idea.getByRole('button', { name: /^Metti nel menu/ })).not.toHaveAttribute('aria-label', prima!);
   await expect(idea.getByText(/^2 di \d+$/)).toBeVisible();
   // Una sola casella: scrivendo un ingrediente lo propone come filtro preciso.
-  await foglio.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  await foglio.getByRole('button', { name: /^Filtri/ }).click();
   await filtri.getByRole('group', { name: 'Ingrediente principale' }).getByRole('button', { name: /Pesce/ }).click();
   await filtri.getByRole('button', { name: 'Chiudi' }).click();
   await foglio.getByLabel('Cosa si mangia').fill('zucchin');

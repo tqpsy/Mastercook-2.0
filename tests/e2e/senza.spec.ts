@@ -90,7 +90,7 @@ test('Antonino propone un piatto ⛔ solo se si può togliere l’ingrediente, e
   // Ricette con le zucchine, solo primi: tra le idee anche quella da fare senza parmigiano.
   await nuovo.getByLabel('Cosa si mangia').fill('zucchin');
   await nuovo.getByRole('group', { name: 'Ingredienti trovati' }).getByRole('button', { name: /Zucchin/ }).first().click();
-  await nuovo.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  await nuovo.getByRole('button', { name: /^Filtri/ }).click();
   const filtri = page.getByRole('dialog', { name: 'Filtri' });
   await filtri.getByRole('group', { name: 'Categoria' }).getByRole('button', { name: /Primo/ }).click();
   await filtri.getByRole('button', { name: 'Chiudi' }).click();
