@@ -18,6 +18,7 @@ import { Oggi } from './pagine/Oggi';
 import { Ricette } from './pagine/Ricette';
 import { Scadenze } from './pagine/Scadenze';
 import { Spesa } from './pagine/Spesa';
+import { Statistiche } from './pagine/Statistiche';
 import { famiglieLocali } from './piattaforma/locale/motore';
 import { esci, type FamigliaMia, mieFamiglie, mioConsenso, sessioneSulDispositivo, supabase } from './piattaforma/supabase';
 import { oggi, piuGiorni, statoData } from './dominio/scadenze';
@@ -228,7 +229,7 @@ function ConAccesso() {
   }
 }
 
-type Scheda = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze' | 'famiglia' | 'impostazioni';
+type Scheda = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze' | 'famiglia' | 'statistiche' | 'impostazioni';
 type SchedaPrincipale = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze';
 
 /**
@@ -240,7 +241,7 @@ type SchedaPrincipale = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scaden
 function useSchedePreparate(attuale: Scheda): Set<SchedaPrincipale> {
   const vista = useVista();
   const [preparate, setPreparate] = useState<Set<SchedaPrincipale>>(() => new Set(['menu']));
-  if (attuale !== 'famiglia' && attuale !== 'impostazioni' && !preparate.has(attuale)) setPreparate(new Set([...preparate, attuale]));
+  if (attuale !== 'famiglia' && attuale !== 'impostazioni' && attuale !== 'statistiche' && !preparate.has(attuale)) setPreparate(new Set([...preparate, attuale]));
   const pronta = vista.pronta;
   useEffect(() => {
     if (!pronta) return;
@@ -342,7 +343,7 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
         {contenuto}
       </Activity>
     );
-  const titoloScheda = scheda === 'impostazioni' ? 'Impostazioni' : scheda === 'famiglia' ? 'Famiglia' : schede.find((x) => x.id === scheda)?.nome;
+  const titoloScheda = scheda === 'impostazioni' ? 'Impostazioni' : scheda === 'famiglia' ? 'Famiglia' : scheda === 'statistiche' ? 'Statistiche' : schede.find((x) => x.id === scheda)?.nome;
 
   /** Dopo l'eliminazione dell'account: via la copia locale e la famiglia ricordata. */
   async function dimenticaDispositivo() {
@@ -392,8 +393,25 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
             <Famiglia />
           </>
         )}
+        {scheda === 'statistiche' && (
+          <>
+            {/* Statistiche sta dentro Impostazioni: anche senza tasto Indietro (iPhone) si torna su. */}
+            <button className="link torna" onClick={() => vai('impostazioni')}>
+              <Icona nome="indietro" grandezza={20} />
+              Indietro
+            </button>
+            <Statistiche />
+          </>
+        )}
         {scheda === 'impostazioni' && (
-          <Impostazioni email={email} esci={esciDaQui} apriFamiglia={apriFamiglia} dimentica={dimenticaDispositivo} vaiFamiglia={() => vai('famiglia')} />
+          <Impostazioni
+            email={email}
+            esci={esciDaQui}
+            apriFamiglia={apriFamiglia}
+            dimentica={dimenticaDispositivo}
+            vaiFamiglia={() => vai('famiglia')}
+            vaiStatistiche={() => vai('statistiche')}
+          />
         )}
       </main>
       {schermo && <ModalitaSchermo esci={() => attivaSchermo(false)} />}
@@ -426,7 +444,7 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
           className="scheda-impostazioni"
           aria-label="Impostazioni"
           aria-describedby="stato-salvataggio"
-          aria-current={scheda === 'impostazioni' || scheda === 'famiglia' ? 'page' : undefined}
+          aria-current={scheda === 'impostazioni' || scheda === 'famiglia' || scheda === 'statistiche' ? 'page' : undefined}
           onClick={() => vai('impostazioni')}
         >
           <span className="icona" aria-hidden>

@@ -10,6 +10,7 @@ import { emojiRepartoIngrediente } from '../../dominio/iconeCibo';
 import { giorniTra, type Luogo, stima, type TipoData } from '../../dominio/scadenze';
 import { formatta, leggiNumero, type Scritta, scrittaVuota, UNITA_BASE } from '../../dominio/unita';
 import { daPrendere, elencoConfezioni, gruppoDi, quanteConfezioni, riassuntoConfezioni } from '../../dominio/confezioni';
+import { ALLERGENI_UE } from '../../dominio/vincoli';
 import { CampoQuantita } from '../../ui/CampoQuantita';
 import { LivelloScorta } from '../../ui/LivelloScorta';
 import { type Livello, puoAOcchio } from '../../dominio/livello';
@@ -25,7 +26,7 @@ import { EtichettaData, useConsiglioPosto } from './comuni';
 
 const DATA_MOVIMENTO = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
 
-type Azione = 'usa' | 'spreco' | 'correggi' | 'sposta' | 'data' | 'occhio' | 'misura' | 'confezione' | 'reparto' | null;
+type Azione = 'usa' | 'spreco' | 'correggi' | 'sposta' | 'data' | 'occhio' | 'misura' | 'confezione' | 'reparto' | 'allergeni' | null;
 
 const TITOLI: Record<Exclude<Azione, null>, string> = {
   usa: 'Quanto ne hai usato?',
@@ -37,6 +38,7 @@ const TITOLI: Record<Exclude<Azione, null>, string> = {
   misura: 'Quanto pesa adesso?',
   confezione: 'Quanto contiene una confezione chiusa?',
   reparto: 'Correggi la categoria',
+  allergeni: 'Correggi gli allergeni',
 };
 
 const NOME_CAUSALE: Record<string, string> = {
@@ -71,6 +73,8 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
   const [tipo, setTipo] = useState<TipoData>(l.tipo_data);
   const [data, setData] = useState(l.data_limite ?? '');
   const [repartoScelto, setRepartoScelto] = useState('altro');
+  const [allergeniNoti, setAllergeniNoti] = useState<boolean | null>(null);
+  const [allergeniScelti, setAllergeniScelti] = useState<string[]>([]);
   const [errore, setErrore] = useState<string | null>(null);
   const frigo = useFrigo();
   const prodotti = useProdotti();
@@ -99,6 +103,10 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
     setErrore(null);
     setEraScaduto(false);
     if (a === 'reparto') setRepartoScelto(ing?.reparto ?? 'altro');
+    if (a === 'allergeni') {
+      setAllergeniNoti(ing?.allergeni_noti ?? null);
+      setAllergeniScelti(ing?.allergeni ?? []);
+    }
     cambiaScritta({
       numero: a === 'confezione' && (l.confezione || g.taglia) ? String(l.confezione ?? g.taglia).replace('.', ',') : '',
       quante: '1',
@@ -193,6 +201,14 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
         const emoji = emojiRepartoIngrediente(ing.nome, repartoScelto, emojiReparto);
         await esegui('modifica_ingrediente', { id: ing.id, versione_attesa: ing.versione ?? 1, campi: { reparto: repartoScelto, emoji } });
       }
+    } else if (azione === 'allergeni') {
+      if (!ing) return setErrore('Ingrediente non trovato.');
+      if (allergeniNoti === null) return setErrore('Dillo: li conosci o no?');
+      await esegui('modifica_ingrediente', {
+        id: ing.id,
+        versione_attesa: ing.versione ?? 1,
+        campi: { allergeni: allergeniNoti ? allergeniScelti : [], allergeni_noti: allergeniNoti },
+      });
     }
     setAzione(null);
   }
@@ -354,6 +370,11 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
               <button className="bottone" onClick={() => apri('reparto')}>
                 Correggi la categoria
               </button>
+              {ing && !ing.di_sistema && (
+                <button className="bottone" onClick={() => apri('allergeni')}>
+                  Correggi gli allergeni
+                </button>
+              )}
             </div>
           </details>
         </>
@@ -453,6 +474,41 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
                   ))}
                 </select>
               </label>
+            </>
+          )}
+          {azione === 'allergeni' && (
+            <>
+              <p className="tenue" style={{ marginTop: 0 }}>È un ingrediente tuo: gli allergeni valgono per le ricette che lo usano.</p>
+              <div className="scelte">
+                <button type="button" aria-pressed={allergeniNoti === false} onClick={() => setAllergeniNoti(false)}>
+                  Non lo so
+                </button>
+                <button type="button" aria-pressed={allergeniNoti === true} onClick={() => setAllergeniNoti(true)}>
+                  Li conosco
+                </button>
+              </div>
+              {allergeniNoti === false && <p className="tenue">Le ricette che lo usano saranno segnate «da verificare» per chi ha allergie.</p>}
+              {allergeniNoti && (
+                <>
+                  <p className="tenue">Tocca quelli che contiene (nessuno se non ne contiene).</p>
+                  <div className="scelte">
+                    {ALLERGENI_UE.map((a) => {
+                      const codice = a.oggetto.slice(4);
+                      const dentro = allergeniScelti.includes(codice);
+                      return (
+                        <button
+                          type="button"
+                          key={codice}
+                          aria-pressed={dentro}
+                          onClick={() => setAllergeniScelti((xs) => (dentro ? xs.filter((x) => x !== codice) : [...xs, codice]))}
+                        >
+                          {a.nome}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </>
           )}
           {errore && (
