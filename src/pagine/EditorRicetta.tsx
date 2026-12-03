@@ -406,9 +406,17 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
               value={p.testo}
               onChange={(e) => setPassi(passi.map((x) => (x.chiave === p.chiave ? { ...x, testo: e.target.value } : x)))}
             />
-            <button type="button" className="bottone piccolo pericolo" onClick={() => setPassi(passi.filter((x) => x.chiave !== p.chiave))} aria-label={`Togli il passaggio ${i + 1}`}>
-              ✕
-            </button>
+            <span className="riga" style={{ paddingTop: 4 }}>
+              <button type="button" className="bottone piccolo" onClick={() => setPassi(sposta(passi, i, -1))} aria-label={`Sposta su il passaggio ${i + 1}`} disabled={i === 0}>
+                ↑
+              </button>
+              <button type="button" className="bottone piccolo" onClick={() => setPassi(sposta(passi, i, 1))} aria-label={`Sposta giù il passaggio ${i + 1}`} disabled={i === passi.length - 1}>
+                ↓
+              </button>
+              <button type="button" className="bottone piccolo pericolo" onClick={() => setPassi(passi.filter((x) => x.chiave !== p.chiave))} aria-label={`Togli il passaggio ${i + 1}`}>
+                ✕
+              </button>
+            </span>
           </div>
         ))}
         <button type="button" className="bottone pieno" onClick={() => setPassi([...passi, { chiave: crypto.randomUUID(), testo: '' }])}>
