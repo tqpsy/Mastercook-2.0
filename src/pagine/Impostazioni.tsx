@@ -18,7 +18,9 @@ import {
 } from '../dominio/raccolta';
 import { settimaneDelMese } from '../dominio/menu';
 import { oggi } from '../dominio/scadenze';
+import { formattaGiorno } from '../dominio/unita';
 import { spiegaMotivo } from '../dati/messaggi';
+import { useInizioStatistiche } from './statistiche/comuni';
 import { VERSIONE_APP } from '../dati/tipi';
 import { type ErroreRaccolta, impostaChiave, leggiRaccoltaConGemini, type StatoChiave, statoChiave } from '../piattaforma/fotoFrigo';
 import { leggiRaccoltaDaPdfLocale } from '../ui/raccoltaPdf';
@@ -44,12 +46,14 @@ export function Impostazioni({
   apriFamiglia,
   dimentica,
   vaiFamiglia,
+  vaiStatistiche,
 }: {
   email: string;
   esci: () => void;
   apriFamiglia: (famiglia: string) => void;
   dimentica: () => Promise<void>;
   vaiFamiglia: () => void;
+  vaiStatistiche: () => void;
 }) {
   const { ruolo, utenteId, dove } = useFamiglia();
   const vista = useVista();
@@ -111,6 +115,27 @@ export function Impostazioni({
           </p>
         </div>
         {amministratore && famiglia && <EliminaFamiglia nome={String(famiglia.nome)} apriFamiglia={apriFamiglia} />}
+      </details>
+
+      <details className="sezione">
+        <summary>
+          <h2>Statistiche</h2>
+        </summary>
+        <div className="scheda">
+          <button className="voce" onClick={vaiStatistiche}>
+            <span className="emoji" aria-hidden>
+              <Icona nome="statistiche" />
+            </span>
+            <span className="cresce">
+              <strong>Statistiche</strong>
+              <span className="tenue" style={{ display: 'block' }}>
+                Qualità in dispensa, spreco, spesa, fedeltà al menu
+              </span>
+            </span>
+            <Icona nome="avanti" />
+          </button>
+        </div>
+        <InizioStatistiche />
       </details>
 
       <VoceMioFrigo />
@@ -661,6 +686,52 @@ function RaccoltaDifferenziata() {
         </Foglio>
       )}
     </details>
+  );
+}
+
+function InizioStatistiche() {
+  const { esegui } = useFamiglia();
+  const inizio = useInizioStatistiche();
+  return (
+    <div className="scheda">
+      <p className="tenue piccolo" style={{ marginTop: 0 }}>
+        Spreco, spesa e fedeltà al menu possono ignorare il periodo in cui si sta ancora sistemando l’app: la qualità in dispensa non cambia, è sempre una foto di adesso.
+      </p>
+      {inizio ? (
+        <>
+          <p style={{ marginBottom: 8 }}>
+            Contano da <strong>{formattaGiorno(inizio)}</strong>.
+          </p>
+          <div className="riga" style={{ gap: 8 }}>
+            <button
+              type="button"
+              className="bottone"
+              onClick={() => window.confirm('Spostare a oggi il punto da cui contano le statistiche? Quello che è successo prima non conterà più.') && void esegui('imposta_inizio_statistiche', { quando: new Date().toISOString() })}
+            >
+              Sposta a oggi
+            </button>
+            <button
+              type="button"
+              className="bottone"
+              onClick={() => window.confirm('Tornare a contare le statistiche da sempre, cioè da quando è nata la famiglia?') && void esegui('imposta_inizio_statistiche', { quando: null })}
+            >
+              Conta di nuovo tutto
+            </button>
+          </div>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="bottone pieno"
+          onClick={() =>
+            window.confirm('Da adesso le statistiche su spreco, spesa e fedeltà al menu ignoreranno tutto quello che è successo prima di oggi. Potrai sempre tornare indietro.') &&
+            void esegui('imposta_inizio_statistiche', { quando: new Date().toISOString() })
+          }
+        >
+          Comincia a contare da qui in poi
+        </button>
+      )}
+    </div>
   );
 }
 

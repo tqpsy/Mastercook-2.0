@@ -84,6 +84,7 @@ export function NuovoLotto({ indice, luogo: luogoIniziale, chiudi }: { indice: I
       unita: q.unita,
       ...(occhio ? { livello } : {}),
       ...(confezione ? { confezione } : {}),
+      ...(codice && !occhio ? { codice_a_barre: codice.codice } : {}),
       luogo,
       data_acquisto: giorno,
       origine: 'manuale',

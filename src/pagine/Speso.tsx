@@ -8,8 +8,8 @@ import { formattaEuro } from '../dominio/unita';
 import { Foglio } from '../ui/Foglio';
 
 
-/** Il resoconto dai dati della vista (scontrini compresi). */
-function useResoconto(vista: Vista, indice: Indice, acquisti: AcquistoConScontrino[], righe: RigaAcquisto[]) {
+/** Il resoconto dai dati della vista (scontrini compresi): gli ultimi `mesi` mesi (6 di default, come qui). */
+export function useResoconto(vista: Vista, indice: Indice, acquisti: AcquistoConScontrino[], righe: RigaAcquisto[], mesi = 6) {
   const { scontrino, scontrino_riga } = vista.righe;
   return useMemo(() => {
     const r = { scontrino, scontrino_riga };
@@ -21,8 +21,8 @@ function useResoconto(vista: Vista, indice: Indice, acquisti: AcquistoConScontri
       prezzo: numeroONull(s.prezzo),
       acquisto_riga_id: (s.acquisto_riga_id as string | null) ?? null,
     })) as RigaScontrino[];
-    return resocontoSpesa({ acquisti, righe, scontrini, righeScontrino, repartoDi: (id) => indice.ingrediente(id)?.reparto, oggi: oggi() });
-  }, [scontrino, scontrino_riga, indice, acquisti, righe]);
+    return resocontoSpesa({ acquisti, righe, scontrini, righeScontrino, repartoDi: (id) => indice.ingrediente(id)?.reparto, oggi: oggi(), quantiMesi: mesi });
+  }, [scontrino, scontrino_riga, indice, acquisti, righe, mesi]);
 }
 
 /** Confronto col mese prima, solo se quel mese ha spese registrate (prima dell'app non c'era niente). */
@@ -33,7 +33,7 @@ function differenza(adesso: number, prima: { euro: number; spese: number }) {
   return `${formattaEuro(Math.abs(d))} ${d > 0 ? 'in più' : 'in meno'} del mese scorso`;
 }
 
-function Barre({ mesi, scelto, scegli }: { mesi: { mese: string; euro: number }[]; scelto?: string; scegli?: (m: string) => void }) {
+export function Barre({ mesi, scelto, scegli }: { mesi: { mese: string; euro: number }[]; scelto?: string; scegli?: (m: string) => void }) {
   const massimo = Math.max(...mesi.map((m) => m.euro), 1);
   return (
     <div className="speso-barre" role={scegli ? 'group' : undefined} aria-label="Spesa degli ultimi mesi">
