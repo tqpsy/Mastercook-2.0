@@ -11,6 +11,15 @@ import type { EsitoPasto } from './consumi';
 export type GruppoNova = 1 | 2 | 3 | 4;
 export type VotoNutriScore = 'A' | 'B' | 'C' | 'D' | 'E';
 
+/** Il voto Nutri-Score spiegato in breve: equilibrio nutrizionale, non grado di lavorazione (quello è NOVA). */
+export const SIGNIFICATO_NUTRISCORE: Record<VotoNutriScore, string> = {
+  A: 'Il migliore equilibrio nutrizionale',
+  B: 'Buon equilibrio nutrizionale',
+  C: 'Equilibrio nutrizionale medio',
+  D: 'Equilibrio nutrizionale scarso',
+  E: 'Il peggiore equilibrio nutrizionale',
+};
+
 export interface VoceQualita {
   ingrediente_id: string;
   nome: string;
