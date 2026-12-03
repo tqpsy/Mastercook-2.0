@@ -476,7 +476,7 @@ test('ricette ⭐ preferite e 💫 da ospiti, cerca per ingrediente e suggerite,
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await page.getByRole('button', { name: /^Aggiungi a cena di / }).first().click();
   const foglio = page.getByRole('dialog');
-  await foglio.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  await foglio.getByRole('button', { name: /^Filtri/ }).click();
   const filtri = page.getByRole('dialog', { name: 'Filtri' });
   await filtri.getByRole('group', { name: 'Solo' }).getByRole('button', { name: '⭐ Preferite' }).click();
   await filtri.getByRole('button', { name: 'Chiudi' }).click();
