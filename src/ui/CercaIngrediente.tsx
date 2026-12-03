@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useFamiglia } from '../dati/contesto';
 import type { Classe } from '../catalogo/tipi';
 import { classiDi } from '../dominio/interpreta';
+import { emojiRepartoIngrediente } from '../dominio/iconeCibo';
 import type { Indice, Ingrediente } from '../dominio/ricette';
 import { ALLERGENI_UE } from '../dominio/vincoli';
 import type { Dimensione } from '../dominio/unita';
@@ -105,7 +106,8 @@ function NuovoIngrediente({ nome: iniziale, indice, fatto, annulla }: { nome: st
     if (!dimensione || allergeniNoti === null || !nome.trim()) return;
     const id = crypto.randomUUID();
     // Non c'è un modo per scegliere a mano l'icona di un ingrediente della famiglia: è quella del reparto.
-    const emoji = indice.catalogo.reparti.find((r) => r.id === reparto)?.emoji ?? '🛒';
+    const emojiReparto = indice.catalogo.reparti.find((r) => r.id === reparto)?.emoji ?? '🛒';
+    const emoji = emojiRepartoIngrediente(nome.trim(), reparto, emojiReparto);
     const dati = { id, nome: nome.trim(), dimensione, reparto, allergeni: allergeniNoti ? allergeni : [], allergeni_noti: allergeniNoti, classi: scelte, emoji };
     await esegui('crea_ingrediente', dati);
     fatto({ ...dati, sinonimi: [], luogo: 'dispensa', giorni: null, genitore: null, base: false, di_sistema: false, versione: 1, in_attesa: true });

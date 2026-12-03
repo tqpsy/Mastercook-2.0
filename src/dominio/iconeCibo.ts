@@ -126,3 +126,13 @@ export function iconaIngrediente(ing: { id: string; emoji?: string | null } | un
   const id = PER_INGREDIENTE[ing.id];
   return id ? disegno(id) : (ing.emoji ?? undefined);
 }
+
+/**
+ * Un ingrediente della famiglia non ha un'icona scelta a mano: prende quella del reparto. Ma «Pasta, riso e
+ * farine» ha un'unica emoji (🍝) che da sola non distingue il riso dalla pasta: serve guardare il nome.
+ */
+const RISO_DAL_NOME = /\b(riso|risotto|basmati|carnaroli|arborio|vialone|parboiled|venere|jasmine|originario)\b/i;
+
+export function emojiRepartoIngrediente(nome: string, reparto: string, emojiReparto: string): string {
+  return reparto === 'pasta_riso' && RISO_DAL_NOME.test(nome) ? '🍚' : emojiReparto;
+}

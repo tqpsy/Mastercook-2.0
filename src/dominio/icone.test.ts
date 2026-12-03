@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import catalogo from '../catalogo/catalogo.json';
 import type { Catalogo } from '../catalogo/tipi';
 import { iconaRicetta, Indice } from './ricette';
-import { disegnoDalTitolo, iconaIngrediente, ID_DISEGNI_USATI, ID_INGREDIENTI_DISEGNATI } from './iconeCibo';
+import { disegnoDalTitolo, emojiRepartoIngrediente, iconaIngrediente, ID_DISEGNI_USATI, ID_INGREDIENTI_DISEGNATI } from './iconeCibo';
 import { DISEGNI_CIBO, DISEGNO_PER_ID } from '../ui/disegniCibo';
 
 const indice = new Indice(catalogo as Catalogo);
@@ -49,5 +49,18 @@ describe('icona di una ricetta', () => {
   it('i nomi dei disegni vanno bene per il database (lettere minuscole e trattini bassi)', () => {
     for (const d of DISEGNI_CIBO) expect(d.id).toMatch(/^[a-z_]{1,40}$/);
     expect(new Set(DISEGNI_CIBO.map((d) => d.id)).size).toBe(DISEGNI_CIBO.length);
+  });
+});
+
+describe('icona di un ingrediente della famiglia (presa dal reparto, non scelta a mano)', () => {
+  it('nel reparto pasta_riso il riso prende 🍚, la pasta l’emoji del reparto', () => {
+    expect(emojiRepartoIngrediente('Riso Carnaroli Iper', 'pasta_riso', '🍝')).toBe('🍚');
+    expect(emojiRepartoIngrediente('Risotto Carnaroli Le stagioni d’Italia', 'pasta_riso', '🍝')).toBe('🍚');
+    expect(emojiRepartoIngrediente('Riso per sushi', 'pasta_riso', '🍝')).toBe('🍚');
+    expect(emojiRepartoIngrediente('Trivelline n 47 Sgambaro', 'pasta_riso', '🍝')).toBe('🍝');
+    expect(emojiRepartoIngrediente('Farfalle', 'pasta_riso', '🍝')).toBe('🍝');
+  });
+  it('fuori da pasta_riso l’emoji del reparto non cambia mai', () => {
+    expect(emojiRepartoIngrediente('Risotto pronto', 'surgelati', '🧊')).toBe('🧊');
   });
 });

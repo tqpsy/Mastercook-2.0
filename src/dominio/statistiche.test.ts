@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bilancioAvanzi, codiceDiLotto, distribuzioneQualita, fedeltaMenu, sprecoPerMese, type VoceQualita } from './statistiche';
+import { bilancioAvanzi, codiceDiLotto, distribuzioneQualita, fedeltaMenu, livelloQualita, raggruppaPerLivello, sprecoPerMese, type VoceQualita } from './statistiche';
 
 describe('codiceDiLotto', () => {
   it('usa il codice del lotto se lo conosce', () => {
@@ -19,7 +19,13 @@ describe('codiceDiLotto', () => {
 });
 
 describe('distribuzioneQualita', () => {
-  const voce = (nome: string, nova: VoceQualita['nova'], nutriScore: VoceQualita['nutriScore']): VoceQualita => ({ ingrediente_id: `ing:${nome}`, nome, nova, nutriScore });
+  const voce = (nome: string, nova: VoceQualita['nova'], nutriScore: VoceQualita['nutriScore']): VoceQualita => ({
+    lotto_id: `lotto:${nome}`,
+    ingrediente_id: `ing:${nome}`,
+    nome,
+    nova,
+    nutriScore,
+  });
 
   it('conta solo i valutati, e separa chi non ha alcun dato', () => {
     const d = distribuzioneQualita([voce('pasta', 1, 'A'), voce('patatine', 4, 'D'), voce('sale', null, null)]);
@@ -28,14 +34,52 @@ describe('distribuzioneQualita', () => {
     expect(d.nova).toEqual({ 1: 1, 2: 0, 3: 0, 4: 1 });
     expect(d.nutriScore).toEqual({ A: 1, B: 0, C: 0, D: 1, E: 0 });
   });
+});
 
-  it('i peggiori sono NOVA 4 o Nutri-Score D/E, i NOVA 4 prima', () => {
-    const d = distribuzioneQualita([voce('yogurt', 1, 'B'), voce('merendine', 4, 'E'), voce('salsa', 3, 'D'), voce('bibita', 2, 'D')]);
-    expect(d.peggiori.map((v) => v.nome)).toEqual(['merendine', 'salsa', 'bibita']);
+describe('livelloQualita', () => {
+  const voce = (nova: VoceQualita['nova'], nutriScore: VoceQualita['nutriScore']) => ({ nova, nutriScore });
+
+  it('NOVA 1-2 e Nutri-Score A-B sono ottimo', () => {
+    expect(livelloQualita(voce(1, 'A'))).toBe('ottimo');
+    expect(livelloQualita(voce(2, 'B'))).toBe('ottimo');
+  });
+  it('NOVA 3 e Nutri-Score C sono buono', () => {
+    expect(livelloQualita(voce(3, null))).toBe('buono');
+    expect(livelloQualita(voce(null, 'C'))).toBe('buono');
+  });
+  it('NOVA 4 o Nutri-Score D/E sono peggiore', () => {
+    expect(livelloQualita(voce(4, 'A'))).toBe('peggiore');
+    expect(livelloQualita(voce(1, 'E'))).toBe('peggiore');
+  });
+  it('vince il voto peggiore tra NOVA e Nutri-Score', () => {
+    expect(livelloQualita(voce(1, 'D'))).toBe('peggiore');
+    expect(livelloQualita(voce(3, 'A'))).toBe('buono');
+  });
+  it('senza nessun dato, non valutabile', () => {
+    expect(livelloQualita(voce(null, null))).toBeNull();
+  });
+});
+
+describe('raggruppaPerLivello', () => {
+  it('raggruppa i valutabili per livello, lasciando fuori i non valutabili', () => {
+    const voce = (nome: string, nova: VoceQualita['nova'], nutriScore: VoceQualita['nutriScore']): VoceQualita => ({
+      lotto_id: `lotto:${nome}`,
+      ingrediente_id: `ing:${nome}`,
+      nome,
+      nova,
+      nutriScore,
+    });
+    const gruppi = raggruppaPerLivello([voce('pasta', 1, 'A'), voce('pane', 3, 'C'), voce('merendine', 4, 'E'), voce('sale', null, null)]);
+    expect(gruppi.ottimo.map((v) => v.nome)).toEqual(['pasta']);
+    expect(gruppi.buono.map((v) => v.nome)).toEqual(['pane']);
+    expect(gruppi.peggiore.map((v) => v.nome)).toEqual(['merendine']);
   });
 
-  it('senza prodotti valutabili, nessun peggiore', () => {
-    expect(distribuzioneQualita([voce('sale', null, null)]).peggiori).toEqual([]);
+  it('due lotti dello stesso ingrediente (marche diverse) restano due voci distinte', () => {
+    const pasta1: VoceQualita = { lotto_id: 'lotto:1', ingrediente_id: 'ing:pasta', nome: 'Pasta', nova: 1, nutriScore: 'A' };
+    const pasta2: VoceQualita = { lotto_id: 'lotto:2', ingrediente_id: 'ing:pasta', nome: 'Pasta', nova: 1, nutriScore: 'A' };
+    const gruppi = raggruppaPerLivello([pasta1, pasta2]);
+    expect(gruppi.ottimo.map((v) => v.lotto_id)).toEqual(['lotto:1', 'lotto:2']);
   });
 });
 
