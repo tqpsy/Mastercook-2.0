@@ -423,87 +423,89 @@ export function NuovoPiatto({
   return (
     <Foglio titolo={`${nomeCategoria(dati, categoria)} di ${dataLunga(data)}`} chiudi={chiudi} alto>
       <div className="nuovo-piatto">
-        <AvanziInCasa
-          indice={indice}
-          dati={tutti}
-          data={data}
-          categoria={categoria}
-          icone={icone}
-          scegli={(avanzo_di) => aggiungiAvanzo(avanzo_di)}
-          scegliTesto={(t) => aggiungi({ testo: t })}
-        />
-        {inScadenza.length > 0 && !avvisoChiuso && (
-          <AvvisoScadenze
-            nomi={nomiUrgenti}
-            attivo={filtro.scadenza}
-            attiva={() => setFiltro({ ...filtro, scadenza: !filtro.scadenza })}
-            chiudi={() => setAvvisoChiuso(true)}
+        <div className="colonna-piatto">
+          <AvanziInCasa
+            indice={indice}
+            dati={tutti}
+            data={data}
+            categoria={categoria}
+            icone={icone}
+            scegli={(avanzo_di) => aggiungiAvanzo(avanzo_di)}
+            scegliTesto={(t) => aggiungi({ testo: t })}
           />
-        )}
-        <div className="riga" style={{ alignItems: 'flex-end', gap: 8 }}>
-          <div className="cresce">
-            <CercaRicetta
-              indice={indice}
-              etichetta="Cosa si mangia"
-              segnaposto="Ricetta o ingrediente: carbonara, zucchine…"
-              testo={testo}
-              cambiaTesto={setTesto}
-              filtro={filtro}
-              cambia={(f) => setFiltro({ ...filtro, ...f })}
-              tipiRapidi={false}
+          {inScadenza.length > 0 && !avvisoChiuso && (
+            <AvvisoScadenze
+              nomi={nomiUrgenti}
+              attivo={filtro.scadenza}
+              attiva={() => setFiltro({ ...filtro, scadenza: !filtro.scadenza })}
+              chiudi={() => setAvvisoChiuso(true)}
             />
+          )}
+          <div className="riga" style={{ alignItems: 'flex-end', gap: 8 }}>
+            <div className="cresce">
+              <CercaRicetta
+                indice={indice}
+                etichetta="Cosa si mangia"
+                segnaposto="Ricetta o ingrediente: carbonara, zucchine…"
+                testo={testo}
+                cambiaTesto={setTesto}
+                filtro={filtro}
+                cambia={(f) => setFiltro({ ...filtro, ...f })}
+                tipiRapidi={false}
+              />
+            </div>
+            <button
+              type="button"
+              className="bottone filtri"
+              aria-pressed={filtriAttivi(filtro) > 0}
+              onClick={() => setFiltriAperti(true)}
+            >
+              ⚙️ Filtri{filtriAttivi(filtro) > 0 ? ` (${filtriAttivi(filtro)})` : ''}
+            </button>
           </div>
-          <button
-            type="button"
-            className="bottone filtri"
-            aria-pressed={filtriAttivi(filtro) > 0}
-            onClick={() => setFiltriAperti(true)}
-          >
-            ⚙️ Filtri{filtriAttivi(filtro) > 0 ? ` (${filtriAttivi(filtro)})` : ''}
-          </button>
-        </div>
-        <ChipFiltriAttivi filtro={filtro} cambia={setFiltro} />
-        {chi.size === 0 ? (
-          <p className="tenue">Spunta almeno una persona qui sotto.</p>
-        ) : (
-          <>
+          <ChipFiltriAttivi filtro={filtro} cambia={setFiltro} />
+          {chi.size === 0 ? (
+            <p className="tenue">Spunta almeno una persona qui sotto.</p>
+          ) : (
             <IdeePerPasto indice={indice} dati={perLoro} data={data} categoria={categoria} filtro={filtro} conOspiti={!!ospitiDel(tutti.ospiti, data, categoria)} icone={icone} scegli={(ricetta_id, x) => {
                 const r = indice.perId.get(ricetta_id);
                 if (x && r) setDaTogliere({ ricetta: r, rimedio: x, origine: 'automatica' });
                 else aggiungi({ ricetta_id, origine: 'automatica' });
               }} />
-            <RisultatiPiatto
-              indice={indice}
-              dati={perLoro}
-              testo={testo}
-              filtro={filtro}
-              icone={icone}
-              urgenti={idUrgenti}
-              vuoto="Scegli una categoria o un ingrediente, o scrivi un nome: qui compaiono le ricette."
-              scegli={(s) => aggiungi(s)}
-              rimedi={{
-                senza: (ricetta, x) => setDaTogliere({ ricetta, rimedio: x, origine: 'manuale' }),
-                mangiaAltro: (ricetta_id, loro) => aggiungi({ ricetta_id }, loro),
-              }}
-            />
-          </>
-        )}
-        <div className="chi-e-ospiti">
-          {tutti.persone.length > 1 && (
-            <SpunteChiMangia
-              compatte
-              persone={tutti.persone}
-              mangia={(id) => chi.has(id)}
-              cambia={(id, si) => {
-                const n = new Set(chi);
-                if (si) n.add(id);
-                else n.delete(id);
-                setChi(n);
-              }}
-            />
           )}
-          <BottoneOspiti ospiti={ospitiDel(tutti.ospiti, data, categoria)} apri={apriOspiti} />
+          <div className="chi-e-ospiti">
+            {tutti.persone.length > 1 && (
+              <SpunteChiMangia
+                compatte
+                persone={tutti.persone}
+                mangia={(id) => chi.has(id)}
+                cambia={(id, si) => {
+                  const n = new Set(chi);
+                  if (si) n.add(id);
+                  else n.delete(id);
+                  setChi(n);
+                }}
+              />
+            )}
+            <BottoneOspiti ospiti={ospitiDel(tutti.ospiti, data, categoria)} apri={apriOspiti} />
+          </div>
         </div>
+        {chi.size > 0 && (
+          <RisultatiPiatto
+            indice={indice}
+            dati={perLoro}
+            testo={testo}
+            filtro={filtro}
+            icone={icone}
+            urgenti={idUrgenti}
+            vuoto="Scegli una categoria o un ingrediente, o scrivi un nome: qui compaiono le ricette."
+            scegli={(s) => aggiungi(s)}
+            rimedi={{
+              senza: (ricetta, x) => setDaTogliere({ ricetta, rimedio: x, origine: 'manuale' }),
+              mangiaAltro: (ricetta_id, loro) => aggiungi({ ricetta_id }, loro),
+            }}
+          />
+        )}
       </div>
       {filtriAperti && (
         <FoglioFiltri pasto={categoria} filtro={filtro} cambia={setFiltro} numeroUrgenti={idUrgenti.length} chiudi={() => setFiltriAperti(false)} />
