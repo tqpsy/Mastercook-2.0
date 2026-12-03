@@ -6,7 +6,16 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useLotti } from '../../dati/lotti';
-import { codiceDiLotto, distribuzioneQualita, SIGNIFICATO_NUTRISCORE, type GruppoNova, type VoceQualita, type VotoNutriScore } from '../../dominio/statistiche';
+import {
+  codiceDiLotto,
+  distribuzioneQualita,
+  type LivelloQualita,
+  raggruppaPerLivello,
+  SIGNIFICATO_NUTRISCORE,
+  type GruppoNova,
+  type VoceQualita,
+  type VotoNutriScore,
+} from '../../dominio/statistiche';
 import type { Indice } from '../../dominio/ricette';
 import { IconaCibo } from '../../ui/IconaCibo';
 import { iconaIngrediente } from '../../dominio/iconeCibo';
@@ -48,6 +57,8 @@ function useSchede(codici: string[]): Map<string, SchedaProdotto | null> {
 }
 
 const ORDINE_NUTRISCORE: VotoNutriScore[] = ['A', 'B', 'C', 'D', 'E'];
+const ORDINE_LIVELLO: LivelloQualita[] = ['peggiore', 'buono', 'ottimo'];
+const NOME_LIVELLO: Record<LivelloQualita, string> = { peggiore: 'Peggiori', buono: 'Buoni', ottimo: 'Ottimi' };
 
 /** Il bollino colorato ufficiale (gli stessi colori di NOVA e Nutri-Score sulle confezioni). */
 function Bollino({ lettera, classe, significato }: { lettera: string; classe: string; significato: string }) {
@@ -65,6 +76,7 @@ export function Qualita({ indice }: { indice: Indice }) {
   const risolti = useMemo(() => dispensa.map((l) => ({ lotto: l, codice: codiceDiLotto(l, codiciPerIngrediente) })), [dispensa, codiciPerIngrediente]);
   const codiciDaChiedere = useMemo(() => [...new Set(risolti.flatMap((r) => (r.codice ? [r.codice] : [])))], [risolti]);
   const schede = useSchede(codiciDaChiedere);
+  const [livello, setLivello] = useState<LivelloQualita>('peggiore');
 
   if (!dispensa.length) return null;
 
@@ -74,6 +86,7 @@ export function Qualita({ indice }: { indice: Indice }) {
   });
   const in_attesa = codiciDaChiedere.some((c) => !schede.has(c));
   const d = distribuzioneQualita(voci);
+  const gruppi = raggruppaPerLivello(voci);
 
   return (
     <section className="scheda" aria-label="Qualità nutrizionale in dispensa">
@@ -110,25 +123,34 @@ export function Qualita({ indice }: { indice: Indice }) {
               totale={d.valutati}
             />
           ))}
-          {d.peggiori.length > 0 && (
-            <>
-              <h3 className="tenue piccolo" style={{ margin: '16px 0 4px' }}>
-                Da guardare per primi
-              </h3>
-              <ul className="elenco">
-                {d.peggiori.slice(0, 8).map((v) => (
-                  <li key={v.ingrediente_id} className="riga spazio">
-                    <span>
-                      <IconaCibo valore={iconaIngrediente(indice.ingrediente(v.ingrediente_id))} /> {v.nome}
-                    </span>
-                    <span className="riga" style={{ gap: 4 }}>
-                      {v.nova && <Bollino lettera={String(v.nova)} classe={`nova-${v.nova}`} significato={`NOVA ${v.nova}: ${SIGNIFICATO_NOVA[v.nova]}`} />}
-                      {v.nutriScore && <Bollino lettera={v.nutriScore} classe={`ns-${v.nutriScore.toLowerCase()}`} significato={`Nutri-Score ${v.nutriScore}: ${SIGNIFICATO_NUTRISCORE[v.nutriScore]}`} />}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
+          <h3 className="tenue piccolo" style={{ margin: '16px 0 4px' }}>
+            Valutazione complessiva
+          </h3>
+          <div className="scelte segmenti" role="radiogroup" aria-label="Valutazione complessiva">
+            {ORDINE_LIVELLO.map((l) => (
+              <button key={l} type="button" role="radio" aria-checked={livello === l} aria-pressed={livello === l} onClick={() => setLivello(l)}>
+                {NOME_LIVELLO[l]} ({gruppi[l].length})
+              </button>
+            ))}
+          </div>
+          {gruppi[livello].length === 0 ? (
+            <p className="tenue" style={{ marginTop: 12 }}>
+              {livello === 'peggiore' ? 'Nessun prodotto peggiore in dispensa: bene così.' : `Nessun prodotto «${NOME_LIVELLO[livello].toLowerCase()}» in dispensa, per ora.`}
+            </p>
+          ) : (
+            <ul className="elenco" style={{ marginTop: 12 }}>
+              {gruppi[livello].map((v) => (
+                <li key={v.ingrediente_id} className="riga spazio">
+                  <span>
+                    <IconaCibo valore={iconaIngrediente(indice.ingrediente(v.ingrediente_id))} /> {v.nome}
+                  </span>
+                  <span className="riga" style={{ gap: 4 }}>
+                    {v.nova && <Bollino lettera={String(v.nova)} classe={`nova-${v.nova}`} significato={`NOVA ${v.nova}: ${SIGNIFICATO_NOVA[v.nova]}`} />}
+                    {v.nutriScore && <Bollino lettera={v.nutriScore} classe={`ns-${v.nutriScore.toLowerCase()}`} significato={`Nutri-Score ${v.nutriScore}: ${SIGNIFICATO_NUTRISCORE[v.nutriScore]}`} />}
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
         </>
       )}

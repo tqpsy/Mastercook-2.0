@@ -33,8 +33,37 @@ export interface DistribuzioneQualita {
   valutati: number;
   nova: Record<GruppoNova, number>;
   nutriScore: Record<VotoNutriScore, number>;
-  /** NOVA 4 o Nutri-Score D/E, i meno indicati tra quelli valutati: NOVA 4 prima, poi il voto peggiore. */
-  peggiori: VoceQualita[];
+}
+
+/**
+ * Il livello complessivo di un prodotto, per il selettore della pagina Statistiche: unisce NOVA e Nutri-Score
+ * prendendo il peggiore dei due quando sono entrambi noti. NOVA 3 («alimenti trasformati»: pane, formaggio,
+ * pomodori in scatola…) e Nutri-Score C non bastano per finire tra i «peggiori»: quello resta per NOVA 4
+ * (ultra-lavorati) o Nutri-Score D/E, le uniche fasce davvero da limitare.
+ */
+export type LivelloQualita = 'ottimo' | 'buono' | 'peggiore';
+
+const ORDINE_LIVELLO: LivelloQualita[] = ['ottimo', 'buono', 'peggiore'];
+const LIVELLO_DI_NOVA: Record<GruppoNova, LivelloQualita> = { 1: 'ottimo', 2: 'ottimo', 3: 'buono', 4: 'peggiore' };
+const LIVELLO_DI_NUTRISCORE: Record<VotoNutriScore, LivelloQualita> = { A: 'ottimo', B: 'ottimo', C: 'buono', D: 'peggiore', E: 'peggiore' };
+
+/** Il livello complessivo di un prodotto (vedi LivelloQualita); null se non valutabile (né NOVA né Nutri-Score). */
+export function livelloQualita(v: { nova: GruppoNova | null; nutriScore: VotoNutriScore | null }): LivelloQualita | null {
+  const livelli = [v.nova !== null ? LIVELLO_DI_NOVA[v.nova] : null, v.nutriScore !== null ? LIVELLO_DI_NUTRISCORE[v.nutriScore] : null].filter(
+    (l): l is LivelloQualita => l !== null,
+  );
+  if (!livelli.length) return null;
+  return livelli.reduce((peggiore, l) => (ORDINE_LIVELLO.indexOf(l) > ORDINE_LIVELLO.indexOf(peggiore) ? l : peggiore));
+}
+
+/** I prodotti valutabili in dispensa, raggruppati per livello complessivo. */
+export function raggruppaPerLivello(voci: VoceQualita[]): Record<LivelloQualita, VoceQualita[]> {
+  const gruppi: Record<LivelloQualita, VoceQualita[]> = { ottimo: [], buono: [], peggiore: [] };
+  for (const v of voci) {
+    const l = livelloQualita(v);
+    if (l) gruppi[l].push(v);
+  }
+  return gruppi;
 }
 
 /**
@@ -48,8 +77,6 @@ export function codiceDiLotto(lotto: { codice_a_barre?: string | null; ingredien
   return candidati?.length === 1 ? candidati[0] : null;
 }
 
-const ORDINE_NUTRISCORE: VotoNutriScore[] = ['A', 'B', 'C', 'D', 'E'];
-
 export function distribuzioneQualita(voci: VoceQualita[]): DistribuzioneQualita {
   const nova: Record<GruppoNova, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
   const nutriScore: Record<VotoNutriScore, number> = { A: 0, B: 0, C: 0, D: 0, E: 0 };
@@ -60,10 +87,7 @@ export function distribuzioneQualita(voci: VoceQualita[]): DistribuzioneQualita 
     if (v.nova !== null) nova[v.nova] += 1;
     if (v.nutriScore !== null) nutriScore[v.nutriScore] += 1;
   }
-  const peggiori = voci
-    .filter((v) => v.nova === 4 || v.nutriScore === 'D' || v.nutriScore === 'E')
-    .sort((a, b) => Number(b.nova === 4) - Number(a.nova === 4) || ORDINE_NUTRISCORE.indexOf(b.nutriScore ?? 'A') - ORDINE_NUTRISCORE.indexOf(a.nutriScore ?? 'A'));
-  return { totali: voci.length, valutati, nova, nutriScore, peggiori };
+  return { totali: voci.length, valutati, nova, nutriScore };
 }
 
 // ───────────────────────── Spreco ─────────────────────────
