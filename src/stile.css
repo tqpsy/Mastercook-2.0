@@ -2499,7 +2499,8 @@ details > summary:has(.primo-presto) {
   .foglio:has(.nuovo-piatto) {
     max-width: 960px;
   }
-  .nuovo-piatto {
+  .nuovo-piatto,
+  .ricette-corpo {
     display: grid;
     grid-template-columns: 230px minmax(0, 1fr);
     column-gap: 16px;

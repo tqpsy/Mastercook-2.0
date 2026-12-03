@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { IconaCibo } from '../ui/IconaCibo';
 import { DISEGNI_CIBO, DISEGNO_PER_ID } from '../ui/disegniCibo';
 import { disegno, eDisegno, iconaIngrediente, PREFISSO_DISEGNO } from '../dominio/iconeCibo';
-import { CATEGORIE, type Categoria } from '../catalogo/tipi';
+import { CATEGORIE, type Categoria, type Cucina } from '../catalogo/tipi';
 import { righeAttive, useFamiglia, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
 import { type Esito, type Motivo, NOME_ESITO, valutaPerFamiglia, type ValutazioneFamiglia, type Verifica, type Vincolo } from '../dominio/compatibilita';
@@ -24,6 +24,7 @@ import { BottoniModo, BottoniSegno, CercaRicetta, type FiltroIngredienti, MODI, 
 import { haPrincipale, usaIngrediente } from '../dominio/principale';
 import { daUsarePresto, oggi, scadutoVero, type TipoData } from '../dominio/scadenze';
 import { type ModoSuggerimento, type Segni, segniDa, suggerisci, ultimeVolte } from '../dominio/suggerimenti';
+import { useLargo } from './menu/gesti';
 
 const PAGINA = 40;
 const TEMPI = [
@@ -220,7 +221,91 @@ export function useCommensali() {
   }, [membro, vincolo_alimentare, ricetta_verificata]);
 }
 
+/**
+ * La colonna dei filtri del tablet: lo stesso corpo del telefono (categoria, suggerisci, segnate, altri filtri),
+ * ma sempre a vista in una colonna fissa a sinistra, senza la tendina «Altri filtri» da aprire. Lo stesso schema
+ * della colonna dei filtri di «Aggiungi piatto» (`pagine/menu/NuovoPiatto.tsx`).
+ */
+function ColonnaFiltriRicette({
+  categoria,
+  cambiaCategoria,
+  modo,
+  cambiaModo,
+  casaVuota,
+  segno,
+  cambiaSegno,
+  origine,
+  cambiaOrigine,
+  minuti,
+  cambiaMinuti,
+  cucina,
+  cambiaCucina,
+  cucine,
+  archiviate,
+  cambiaArchiviate,
+}: {
+  categoria: Categoria | null;
+  cambiaCategoria: (c: Categoria | null) => void;
+  modo: ModoSuggerimento | null;
+  cambiaModo: (m: ModoSuggerimento | null) => void;
+  casaVuota: boolean;
+  segno: Segno | null;
+  cambiaSegno: (s: Segno | null) => void;
+  origine: 'tutte' | 'famiglia';
+  cambiaOrigine: (o: 'tutte' | 'famiglia') => void;
+  minuti: number | null;
+  cambiaMinuti: (m: number | null) => void;
+  cucina: string | null;
+  cambiaCucina: (c: string | null) => void;
+  cucine: Cucina[];
+  archiviate: boolean;
+  cambiaArchiviate: (a: boolean) => void;
+}) {
+  return (
+    <div className="colonna-filtri">
+      <p className="sopratitolo">Categoria</p>
+      <div className="scelte" role="group" aria-label="Categoria">
+        {CATEGORIE.map((c) => (
+          <button key={c.id} aria-pressed={categoria === c.id} onClick={() => cambiaCategoria(categoria === c.id ? null : c.id)}>
+            {c.emoji} {c.nome}
+          </button>
+        ))}
+      </div>
+      <div>
+        <p className="sopratitolo">Suggerisci</p>
+        <BottoniModo modo={modo} cambia={cambiaModo} casaVuota={casaVuota} />
+      </div>
+      <div>
+        <p className="sopratitolo">Ricette segnate</p>
+        <BottoniSegno segno={segno} cambia={cambiaSegno} />
+      </div>
+      <div>
+        <p className="sopratitolo">Altri filtri</p>
+        <div className="scelte" role="group" aria-label="Filtri">
+          <button aria-pressed={origine === 'famiglia'} onClick={() => cambiaOrigine(origine === 'famiglia' ? 'tutte' : 'famiglia')}>
+            👪 Della famiglia
+          </button>
+          {TEMPI.map((t) => (
+            <button key={t.valore} aria-pressed={minuti === t.valore} onClick={() => cambiaMinuti(minuti === t.valore ? null : t.valore)}>
+              ⏱️ {t.nome}
+            </button>
+          ))}
+          {cucine.map((c) => (
+            <button key={c.id} aria-pressed={cucina === c.id} onClick={() => cambiaCucina(cucina === c.id ? null : c.id)}>
+              {c.bandiera} {c.nome}
+            </button>
+          ))}
+          <button aria-pressed={archiviate} onClick={() => cambiaArchiviate(!archiviate)}>
+            🗄️ Anche archiviate
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Ricette() {
+  const largo = useLargo();
   const vista = useVista();
   const indice = useIndice(vista);
   const inCasa = useInCasa();
@@ -283,70 +368,98 @@ export function Ricette() {
           + Ricetta
         </button>
       </div>
-      <CercaRicetta
-        indice={indice}
-        etichetta="Cerca"
-        segnaposto="Ricetta o ingrediente: carbonara, zucchine…"
-        testo={testo}
-        cambiaTesto={(t) => (setTesto(t), setQuante(PAGINA))}
-        filtro={ingredienti}
-        cambia={(f) => (setIngredienti({ ...ingredienti, ...f }), setQuante(PAGINA))}
-      />
-      <div className="scelte" role="group" aria-label="Categoria" style={{ marginBottom: 8 }}>
-        {CATEGORIE.map((c) => (
-          <button key={c.id} aria-pressed={categoria === c.id} onClick={() => setCategoria(categoria === c.id ? null : c.id)}>
-            {c.emoji} {c.nome}
-          </button>
-        ))}
-      </div>
-      <div className="scelte compatte suggerisci" style={{ marginTop: 10, marginBottom: 8 }}>
-        <BottoniModo modo={modo} cambia={(m) => (setModo(m), setQuante(PAGINA))} casaVuota={!inCasa.size} />
-        <span className="separatore" aria-hidden />
-        <BottoniSegno segno={segno} cambia={(x) => (setSegno(x), setQuante(PAGINA))} />
-      </div>
-      <details style={{ marginBottom: 12 }} open={filtriAttivi}>
-        <summary>Altri filtri</summary>
-        <div className="scelte" role="group" aria-label="Filtri" style={{ marginTop: 8 }}>
-          <button aria-pressed={origine === 'famiglia'} onClick={() => setOrigine(origine === 'famiglia' ? 'tutte' : 'famiglia')}>
-            👪 Della famiglia
-          </button>
-          {TEMPI.map((t) => (
-            <button key={t.valore} aria-pressed={minuti === t.valore} onClick={() => setMinuti(minuti === t.valore ? null : t.valore)}>
-              ⏱️ {t.nome}
+      <div className={largo ? 'ricette-corpo' : undefined}>
+        {largo && (
+          <ColonnaFiltriRicette
+            categoria={categoria}
+            cambiaCategoria={(c) => (setCategoria(c), setQuante(PAGINA))}
+            modo={modo}
+            cambiaModo={(m) => (setModo(m), setQuante(PAGINA))}
+            casaVuota={!inCasa.size}
+            segno={segno}
+            cambiaSegno={(x) => (setSegno(x), setQuante(PAGINA))}
+            origine={origine}
+            cambiaOrigine={(o) => (setOrigine(o), setQuante(PAGINA))}
+            minuti={minuti}
+            cambiaMinuti={(m) => (setMinuti(m), setQuante(PAGINA))}
+            cucina={cucina}
+            cambiaCucina={(c) => (setCucina(c), setQuante(PAGINA))}
+            cucine={indice.catalogo.cucine}
+            archiviate={archiviate}
+            cambiaArchiviate={(a) => (setArchiviate(a), setQuante(PAGINA))}
+          />
+        )}
+        <div className={largo ? 'colonna-risultati' : undefined}>
+          <CercaRicetta
+            indice={indice}
+            etichetta="Cerca"
+            segnaposto="Ricetta o ingrediente: carbonara, zucchine…"
+            testo={testo}
+            cambiaTesto={(t) => (setTesto(t), setQuante(PAGINA))}
+            filtro={ingredienti}
+            cambia={(f) => (setIngredienti({ ...ingredienti, ...f }), setQuante(PAGINA))}
+          />
+          {!largo && (
+            <>
+              <div className="scelte" role="group" aria-label="Categoria" style={{ marginBottom: 8 }}>
+                {CATEGORIE.map((c) => (
+                  <button key={c.id} aria-pressed={categoria === c.id} onClick={() => setCategoria(categoria === c.id ? null : c.id)}>
+                    {c.emoji} {c.nome}
+                  </button>
+                ))}
+              </div>
+              <div className="scelte compatte suggerisci" style={{ marginTop: 10, marginBottom: 8 }}>
+                <BottoniModo modo={modo} cambia={(m) => (setModo(m), setQuante(PAGINA))} casaVuota={!inCasa.size} />
+                <span className="separatore" aria-hidden />
+                <BottoniSegno segno={segno} cambia={(x) => (setSegno(x), setQuante(PAGINA))} />
+              </div>
+              <details style={{ marginBottom: 12 }} open={filtriAttivi}>
+                <summary>Altri filtri</summary>
+                <div className="scelte" role="group" aria-label="Filtri" style={{ marginTop: 8 }}>
+                  <button aria-pressed={origine === 'famiglia'} onClick={() => setOrigine(origine === 'famiglia' ? 'tutte' : 'famiglia')}>
+                    👪 Della famiglia
+                  </button>
+                  {TEMPI.map((t) => (
+                    <button key={t.valore} aria-pressed={minuti === t.valore} onClick={() => setMinuti(minuti === t.valore ? null : t.valore)}>
+                      ⏱️ {t.nome}
+                    </button>
+                  ))}
+                  {indice.catalogo.cucine.map((c) => (
+                    <button key={c.id} aria-pressed={cucina === c.id} onClick={() => setCucina(cucina === c.id ? null : c.id)}>
+                      {c.bandiera} {c.nome}
+                    </button>
+                  ))}
+                  <button aria-pressed={archiviate} onClick={() => setArchiviate(!archiviate)}>
+                    🗄️ Anche archiviate
+                  </button>
+                </div>
+              </details>
+            </>
+          )}
+          <p className="tenue" aria-live="polite">
+            {modo && `✨ ${MODI.find((m) => m.id === modo)!.nome}: ${MODI.find((m) => m.id === modo)!.spiega}. `}
+            {trovate.length === 1 ? '1 ricetta' : `${trovate.length} ricette`}
+            {conVincoli && ' · ✅ adatta a tutti · ❔ da verificare · ⛔ non adatta a qualcuno'}
+          </p>
+          {trovate.length === 0 && (
+            <div className="avviso info">
+              {modo === 'casa' ? 'Con ciò che c’è in casa manca troppo per queste ricette: prova «📖 Dal ricettario» o togli un filtro.' : 'Nessuna ricetta con questi filtri.'}
+            </div>
+          )}
+          <div className="scheda" style={{ padding: trovate.length ? undefined : 0 }}>
+            <ul className="elenco">
+              {trovate.slice(0, quante).map((r) => (
+                <VoceRicetta key={r.id} indice={indice} ricetta={r} icona={iconaRicetta(indice, r, icone.get(r.id))} segni={segni} perche={perche.get(r.id)} inCasa={inCasa} esito={conVincoli ? valutaPerFamiglia(indice, r, membri, vincoli, verifiche).esito : null} apri={() => setAperta(r.id)} />
+              ))}
+            </ul>
+          </div>
+          {trovate.length > quante && (
+            <button className="bottone pieno" onClick={() => setQuante(quante + PAGINA)}>
+              Mostra altre {Math.min(PAGINA, trovate.length - quante)}
             </button>
-          ))}
-          {indice.catalogo.cucine.map((c) => (
-            <button key={c.id} aria-pressed={cucina === c.id} onClick={() => setCucina(cucina === c.id ? null : c.id)}>
-              {c.bandiera} {c.nome}
-            </button>
-          ))}
-          <button aria-pressed={archiviate} onClick={() => setArchiviate(!archiviate)}>
-            🗄️ Anche archiviate
-          </button>
+          )}
         </div>
-      </details>
-      <p className="tenue" aria-live="polite">
-        {modo && `✨ ${MODI.find((m) => m.id === modo)!.nome}: ${MODI.find((m) => m.id === modo)!.spiega}. `}
-        {trovate.length === 1 ? '1 ricetta' : `${trovate.length} ricette`}
-        {conVincoli && ' · ✅ adatta a tutti · ❔ da verificare · ⛔ non adatta a qualcuno'}
-      </p>
-      {trovate.length === 0 && (
-        <div className="avviso info">
-          {modo === 'casa' ? 'Con ciò che c’è in casa manca troppo per queste ricette: prova «📖 Dal ricettario» o togli un filtro.' : 'Nessuna ricetta con questi filtri.'}
-        </div>
-      )}
-      <div className="scheda" style={{ padding: trovate.length ? undefined : 0 }}>
-        <ul className="elenco">
-          {trovate.slice(0, quante).map((r) => (
-            <VoceRicetta key={r.id} indice={indice} ricetta={r} icona={iconaRicetta(indice, r, icone.get(r.id))} segni={segni} perche={perche.get(r.id)} inCasa={inCasa} esito={conVincoli ? valutaPerFamiglia(indice, r, membri, vincoli, verifiche).esito : null} apri={() => setAperta(r.id)} />
-          ))}
-        </ul>
       </div>
-      {trovate.length > quante && (
-        <button className="bottone pieno" onClick={() => setQuante(quante + PAGINA)}>
-          Mostra altre {Math.min(PAGINA, trovate.length - quante)}
-        </button>
-      )}
       {ricetta && !bozza && (
         <SchedaRicetta
           indice={indice}
