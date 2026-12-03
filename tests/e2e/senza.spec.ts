@@ -24,7 +24,7 @@ test('senza un ingrediente: solo per Sara, poi per tutti; il principale non si t
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   const nuovo = page.getByRole('dialog', { name: `Cena di ${dataLunga(oggi())}` });
   await nuovo.getByLabel('Cosa si mangia').fill('pasta con le zucchine');
-  const penne = nuovo.getByRole('list', { name: 'Risultati' }).locator('li').filter({ hasText: 'Pasta con le zucchine' });
+  const penne = nuovo.getByRole('list', { name: 'Risultati' }).getByRole('listitem').filter({ has: page.getByRole('button', { name: /^(Aggiungi )?Pasta con le zucchine/ }) });
   await expect(penne).toContainText('Si fa senza');
   await expect(penne).toContainText('per Sara');
   await penne.getByRole('button', { name: /^(Aggiungi )?Pasta con le zucchine/ }).click();
