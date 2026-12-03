@@ -118,6 +118,7 @@ const AZIONI: Record<string, string> = {
   antonino_impara: 'Insegnare ad Antonino cosa vi piace',
   antonino_regole: 'Cambiare le regole di Antonino',
   imposta_frigo: 'Configurare il frigorifero',
+  imposta_inizio_statistiche: 'Impostare da quando contano le statistiche',
   verifica_ricetta: 'Segnare «va bene» o «non va bene» una ricetta',
   fissa_pasto: 'Ripetere un piatto ogni giorno',
   prolunga_pasti_fissi: 'Preparare i giorni dei piatti fissi',

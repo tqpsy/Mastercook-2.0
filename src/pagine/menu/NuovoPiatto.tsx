@@ -10,7 +10,7 @@ import { RICETTE_PER_PASTO } from '../../dominio/proposte';
 import { filtra, iconaRicetta, type Indice, type Ricetta } from '../../dominio/ricette';
 import { IdeePerPasto, nomiInsieme } from '../Proposte';
 import { useConferme } from '../ConfermaPasto';
-import { IconaLuogo } from '../../ui/Icona';
+import { Icona, IconaLuogo } from '../../ui/Icona';
 import { avanziInCasa } from '../../dominio/avanzi';
 import { Foglio } from '../../ui/Foglio';
 import { formattaGiorno } from '../../dominio/unita';
@@ -644,7 +644,7 @@ export function NuovoPiatto({
                 aria-pressed={filtriAttivi(filtro) > 0}
                 onClick={() => setFiltriAperti(true)}
               >
-                ⚙️ Filtri{filtriAttivi(filtro) > 0 ? ` (${filtriAttivi(filtro)})` : ''}
+                <Icona nome="filtri" grandezza={16} /> Filtri{filtriAttivi(filtro) > 0 ? ` (${filtriAttivi(filtro)})` : ''}
               </button>
             </div>
             <ChipFiltriAttivi filtro={filtro} cambia={setFiltro} />

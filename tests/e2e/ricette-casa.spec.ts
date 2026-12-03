@@ -479,7 +479,7 @@ test('ricette ⭐ preferite e 💫 da ospiti, cerca per ingrediente e suggerite,
   const tablet = info.project.name === 'tablet';
   // Sul tablet i filtri stanno già nella colonna a sinistra; sul telefono si apre un foglio «Filtri» sopra questo.
   const filtri = tablet ? foglio : page.getByRole('dialog', { name: 'Filtri' });
-  if (!tablet) await foglio.getByRole('button', { name: /^⚙️ Filtri/ }).click();
+  if (!tablet) await foglio.getByRole('button', { name: /^Filtri/ }).click();
   await filtri.getByRole('group', { name: 'Solo' }).getByRole('button', { name: '⭐ Preferite' }).click();
   if (!tablet) await filtri.getByRole('button', { name: 'Chiudi' }).click();
   const risultati = foglio.getByRole('list', { name: 'Risultati' });

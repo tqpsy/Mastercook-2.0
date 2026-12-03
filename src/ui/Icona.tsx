@@ -47,6 +47,12 @@ const DISEGNI = {
       <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
+  statistiche: (
+    <>
+      <path d="M3 3v18h18" />
+      <path d="M7 16v-4M12 16V8M17 16v-7" />
+    </>
+  ),
   frigo: (
     <>
       <rect x="5" y="2" width="14" height="20" rx="2" />
@@ -73,6 +79,8 @@ const DISEGNI = {
     </>
   ),
   spunta: <path d="M20 6 9 17l-5-5" />,
+  // Filtri (Ricette, «Aggiungi piatto»): l'imbuto classico, non la rotella delle impostazioni.
+  filtri: <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />,
   avanti: <path d="m9 18 6-6-6-6" />,
   indietro: <path d="m15 18-6-6 6-6" />,
   chiudi: <path d="M18 6 6 18M6 6l12 12" />,

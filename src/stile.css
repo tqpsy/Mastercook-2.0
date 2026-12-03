@@ -3825,7 +3825,8 @@ details > summary:has(.primo-presto) {
   margin: 6px 0 0;
   padding-left: 20px;
 }
-.etichetta.indicatore b {
+.etichetta.indicatore b,
+.badge-indicatore {
   display: inline-grid;
   place-items: center;
   min-width: 22px;
@@ -3833,6 +3834,8 @@ details > summary:has(.primo-presto) {
   border-radius: 6px;
   color: #fff;
   font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
 }
 /* Colori ufficiali del Nutri-Score e del NOVA. */
 .ns-a { background: #038141; }
