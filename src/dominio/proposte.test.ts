@@ -76,4 +76,10 @@ describe('proposte del menu', () => {
   it('pasti senza ricette adatte (lo spuntino) non si propongono', () => {
     expect(proponi(indice, [{ data: '2026-11-02', categoria: 'spuntino' }], base)).toEqual([]);
   });
+
+  it('con il filtro della cucina solo le ricette di quella cucina', () => {
+    const cinesi = candidate(indice, 'cena', base, { cucina: 'cinese' });
+    expect(cinesi.length).toBeGreaterThan(0);
+    for (const x of cinesi) expect(x.ricetta.cucina).toBe('cinese');
+  });
 });

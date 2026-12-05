@@ -36,10 +36,12 @@ interface FiltroPiatto {
   segno: Segno | null;
   /** Solo le ricette che usano un ingrediente in scadenza. */
   scadenza: boolean;
+  /** Solo ricette di questa cucina (italiana, cinese…). */
+  cucina: string | null;
 }
-const SENZA_FILTRI: FiltroPiatto = { categoria: null, principale: null, ingrediente: null, segno: null, scadenza: false };
+const SENZA_FILTRI: FiltroPiatto = { categoria: null, principale: null, ingrediente: null, segno: null, scadenza: false, cucina: null };
 /** Quanti filtri del foglio «Filtri» sono attivi (l'ingrediente cercato non conta: ha già la sua pillola «Con…»). */
-const filtriAttivi = (f: FiltroPiatto) => [f.categoria, f.principale, f.segno].filter(Boolean).length + (f.scadenza ? 1 : 0);
+const filtriAttivi = (f: FiltroPiatto) => [f.categoria, f.principale, f.segno, f.cucina].filter(Boolean).length + (f.scadenza ? 1 : 0);
 const PER_PAGINA = 12;
 
 /** Cerca una ricetta per nome oppure scrivi il piatto a mano (per cambiare un piatto già nel menu). */
@@ -96,9 +98,9 @@ function RisultatiPiatto({
   const [aperta, setAperta] = useState<string | null>(null);
   const chi = persone ?? dati.persone;
   const segni = useSegni();
-  const filtrato = !!(filtro.categoria || filtro.principale || filtro.ingrediente || filtro.segno || filtro.scadenza);
+  const filtrato = !!(filtro.categoria || filtro.principale || filtro.ingrediente || filtro.segno || filtro.scadenza || filtro.cucina);
   const cerca = !!testo.trim() || filtrato;
-  const chiave = `${testo}|${filtro.categoria}|${filtro.principale}|${filtro.ingrediente}|${filtro.segno}|${filtro.scadenza}`;
+  const chiave = `${testo}|${filtro.categoria}|${filtro.principale}|${filtro.ingrediente}|${filtro.segno}|${filtro.scadenza}|${filtro.cucina}`;
   const [ultima, setUltima] = useState(chiave);
   if (ultima !== chiave) {
     setUltima(chiave);
@@ -110,7 +112,7 @@ function RisultatiPiatto({
         ? filtra(indice, {
             testo,
             categoria: filtro.categoria,
-            cucina: null,
+            cucina: filtro.cucina,
             minuti: null,
             inCasa: null,
             origine: 'tutte',
@@ -225,12 +227,14 @@ function RisultatiPiatto({
  * Lo stesso corpo sta sia nel foglio «Filtri» del telefono sia nella colonna fissa del tablet (`ColonnaFiltri`).
  */
 function CorpoFiltri({
+  indice,
   pasto,
   filtro,
   cambia,
   numeroUrgenti,
   nomiUrgenti,
 }: {
+  indice: Indice;
   pasto: string;
   filtro: FiltroPiatto;
   cambia: (f: FiltroPiatto) => void;
@@ -254,6 +258,14 @@ function CorpoFiltri({
         {PRINCIPALI.map((p) => (
           <button key={p.id} type="button" aria-pressed={filtro.principale === p.id} onClick={() => cambia({ ...filtro, principale: filtro.principale === p.id ? null : p.id })}>
             {p.emoji} {p.nome}
+          </button>
+        ))}
+      </div>
+      <p className="sopratitolo">Cucina</p>
+      <div className="scelte" role="group" aria-label="Cucina">
+        {indice.catalogo.cucine.map((c) => (
+          <button key={c.id} type="button" aria-pressed={filtro.cucina === c.id} onClick={() => cambia({ ...filtro, cucina: filtro.cucina === c.id ? null : c.id })}>
+            {c.bandiera} {c.nome}
           </button>
         ))}
       </div>
@@ -290,6 +302,7 @@ function CorpoFiltri({
  * subito, si chiude con ✕ come ogni foglio. Sul tablet gli stessi filtri stanno a vista in `ColonnaFiltri`.
  */
 function FoglioFiltri({
+  indice,
   pasto,
   filtro,
   cambia,
@@ -297,6 +310,7 @@ function FoglioFiltri({
   nomiUrgenti,
   chiudi,
 }: {
+  indice: Indice;
   pasto: string;
   filtro: FiltroPiatto;
   cambia: (f: FiltroPiatto) => void;
@@ -306,7 +320,7 @@ function FoglioFiltri({
 }) {
   return (
     <Foglio titolo="Filtri" chiudi={chiudi}>
-      <CorpoFiltri pasto={pasto} filtro={filtro} cambia={cambia} numeroUrgenti={numeroUrgenti} nomiUrgenti={nomiUrgenti} />
+      <CorpoFiltri indice={indice} pasto={pasto} filtro={filtro} cambia={cambia} numeroUrgenti={numeroUrgenti} nomiUrgenti={nomiUrgenti} />
     </Foglio>
   );
 }
@@ -316,6 +330,7 @@ function FoglioFiltri({
  * apre l'idea di Antonino in un foglio a parte.
  */
 function ColonnaFiltri({
+  indice,
   pasto,
   filtro,
   cambia,
@@ -324,6 +339,7 @@ function ColonnaFiltri({
   mostraAntonino,
   apriAntonino,
 }: {
+  indice: Indice;
   pasto: string;
   filtro: FiltroPiatto;
   cambia: (f: FiltroPiatto) => void;
@@ -334,7 +350,7 @@ function ColonnaFiltri({
 }) {
   return (
     <div className="colonna-filtri">
-      <CorpoFiltri pasto={pasto} filtro={filtro} cambia={cambia} numeroUrgenti={numeroUrgenti} nomiUrgenti={nomiUrgenti} />
+      <CorpoFiltri indice={indice} pasto={pasto} filtro={filtro} cambia={cambia} numeroUrgenti={numeroUrgenti} nomiUrgenti={nomiUrgenti} />
       {mostraAntonino && (
         <button type="button" className="bottone-antonino" onClick={apriAntonino}>
           ✨ Idea di Antonino →
@@ -362,12 +378,14 @@ function AvvisoScadenze({ nomi, attivo, attiva, chiudi }: { nomi: string[]; atti
 }
 
 /** I filtri scelti nel foglio «Filtri», come pillole toglibili: si vede subito cosa è attivo senza riaprirlo. */
-function ChipFiltriAttivi({ filtro, cambia }: { filtro: FiltroPiatto; cambia: (f: FiltroPiatto) => void }) {
+function ChipFiltriAttivi({ indice, filtro, cambia }: { indice: Indice; filtro: FiltroPiatto; cambia: (f: FiltroPiatto) => void }) {
   const voci: { chiave: string; etichetta: string; togli: () => void }[] = [];
   const categoria = filtro.categoria && CATEGORIE.find((c) => c.id === filtro.categoria);
   if (categoria) voci.push({ chiave: 'categoria', etichetta: `${categoria.emoji} ${categoria.nome}`, togli: () => cambia({ ...filtro, categoria: null }) });
   const principale = filtro.principale && PRINCIPALI.find((p) => p.id === filtro.principale);
   if (principale) voci.push({ chiave: 'principale', etichetta: `${principale.emoji} ${principale.nome}`, togli: () => cambia({ ...filtro, principale: null }) });
+  const cucina = filtro.cucina && indice.catalogo.cucine.find((c) => c.id === filtro.cucina);
+  if (cucina) voci.push({ chiave: 'cucina', etichetta: `${cucina.bandiera} ${cucina.nome}`, togli: () => cambia({ ...filtro, cucina: null }) });
   const segno = filtro.segno && SEGNI.find((s) => s.id === filtro.segno);
   if (segno) voci.push({ chiave: 'segno', etichetta: `${segno.emoji} ${segno.filtro}`, togli: () => cambia({ ...filtro, segno: null }) });
   if (filtro.scadenza) voci.push({ chiave: 'scadenza', etichetta: '⏰ In scadenza', togli: () => cambia({ ...filtro, scadenza: false }) });
@@ -568,6 +586,7 @@ export function NuovoPiatto({
         {largo ? (
           <>
             <ColonnaFiltri
+              indice={indice}
               pasto={categoria}
               filtro={filtro}
               cambia={setFiltro}
@@ -672,7 +691,7 @@ export function NuovoPiatto({
                 <Icona nome="filtri" grandezza={16} /> Filtri{filtriAttivi(filtro) > 0 ? ` (${filtriAttivi(filtro)})` : ''}
               </button>
             </div>
-            <ChipFiltriAttivi filtro={filtro} cambia={setFiltro} />
+            <ChipFiltriAttivi indice={indice} filtro={filtro} cambia={setFiltro} />
             {chi.size === 0 ? (
               <p className="tenue">Spunta almeno una persona qui sotto.</p>
             ) : (
@@ -718,7 +737,7 @@ export function NuovoPiatto({
         </div>
       </div>
       {filtriAperti && (
-        <FoglioFiltri pasto={categoria} filtro={filtro} cambia={setFiltro} numeroUrgenti={idUrgenti.length} nomiUrgenti={nomiUrgenti} chiudi={() => setFiltriAperti(false)} />
+        <FoglioFiltri indice={indice} pasto={categoria} filtro={filtro} cambia={setFiltro} numeroUrgenti={idUrgenti.length} nomiUrgenti={nomiUrgenti} chiudi={() => setFiltriAperti(false)} />
       )}
       {antoninoAperto && (
         <Foglio titolo="Idea di Antonino" chiudi={() => setAntoninoAperto(false)}>

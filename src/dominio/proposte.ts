@@ -73,6 +73,8 @@ export interface FiltroProposte {
   principale?: Principale | null;
   /** Un ingrediente preciso che la ricetta deve usare (zucchine, ceci…). */
   ingrediente?: string | null;
+  /** Solo ricette di questa cucina (italiana, cinese…), dal catalogo. */
+  cucina?: string | null;
   /** Solo le ⭐ preferite o solo le 💫 da ospiti. */
   segno?: 'preferita' | 'ospiti' | null;
   /**
@@ -106,6 +108,7 @@ export function candidate(indice: Indice, pasto: string, c: ContestoProposte, fi
   for (const r of indice.ricette) {
     if (r.archiviata || !categorie.includes(r.categoria)) continue;
     if (c.memoria?.maiPiu.has(r.id)) continue;
+    if (filtro.cucina && r.cucina !== filtro.cucina) continue;
     if (!haPrincipale(indice, r, filtro.principale) || !usaIngrediente(indice, r, filtro.ingrediente)) continue;
     const preferita = !!c.segni?.preferite.has(r.id);
     const daOspiti = !!c.segni?.perOspiti.has(r.id);
