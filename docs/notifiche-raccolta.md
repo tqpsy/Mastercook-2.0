@@ -31,6 +31,14 @@ l'app chiusa (notifiche push vere, non solo quando l'app è aperta).
 Famiglia «solo su questo telefono»: non ha un server che le mandi notifiche, quindi in Impostazioni la
 sezione non appare.
 
+## La prova
+
+«Manda una prova» (visibile solo a dispositivo iscritto) chiama la stessa Edge Function con
+`{ prova: true, dispositivo }`, con il token dell'utente (non quello del progetto): la funzione legge
+l'iscrizione con `public.dispositivo_push_mio`, che restituisce la riga solo a chi è della famiglia di quel
+dispositivo, e manda subito un testo fisso di prova, senza toccare `notifiche_raccolta_da_inviare` né
+`notifica_raccolta_inviata`. Serve a controllare che tutto funzioni senza aspettare l'orario scelto.
+
 ## Le chiavi VAPID
 
 Una coppia di chiavi per firmare i messaggi push (non per famiglia: una per il progetto, come `GEMINI_API_KEY`).
