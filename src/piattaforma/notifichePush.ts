@@ -49,6 +49,13 @@ export async function abilitaNotifichePush(famiglia: string): Promise<'attivata'
   return 'attivata';
 }
 
+/** Manda subito una notifica di prova a questo dispositivo, senza aspettare l'orario scelto. */
+export async function provaNotificaPush(): Promise<'inviata' | 'non_iscritto' | 'errore'> {
+  const { data, error } = await supabase().functions.invoke('notifiche-raccolta', { body: { prova: true, dispositivo: idDispositivo() } });
+  if (error) return (error as { context?: Response }).context?.status === 404 ? 'non_iscritto' : 'errore';
+  return (data as { inviata?: boolean })?.inviata ? 'inviata' : 'errore';
+}
+
 /** Disiscrive questo dispositivo: toglie l'iscrizione sul server e quella del browser. */
 export async function disabilitaNotifichePush(): Promise<void> {
   try {

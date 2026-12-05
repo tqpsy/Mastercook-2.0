@@ -62,4 +62,22 @@ describe('iscrizioni push', () => {
     await banco.sql('select public.rimuovi_iscrizione_push_scaduta($1)', [dispositivo]);
     expect(await banco.sql(`select 1 from interno.iscrizione_push where dispositivo = $1`, [dispositivo])).toHaveLength(0);
   });
+
+  it('la prova legge solo il proprio dispositivo (dispositivo_push_mio)', async () => {
+    const u = await banco.utente();
+    const { famiglia } = await creaFamiglia(u);
+    const dispositivo = randomUUID();
+    const chiavi = { p256dh: 'p1', auth: 'a1' };
+    await u.sql('select public.registra_notifica_push($1, $2, $3, $4)', [famiglia, dispositivo, 'https://push.esempio/1', chiavi]);
+
+    const mio = await u.sql<{ endpoint: string; chiavi: unknown }>('select * from public.dispositivo_push_mio($1)', [dispositivo]);
+    expect(mio).toEqual([{ endpoint: 'https://push.esempio/1', chiavi }]);
+
+    // Chi non è della famiglia non vede la riga.
+    const estraneo = await banco.utente();
+    expect(await estraneo.sql('select * from public.dispositivo_push_mio($1)', [dispositivo])).toHaveLength(0);
+
+    // Dispositivo inesistente: nessuna riga, nessun errore.
+    expect(await u.sql('select * from public.dispositivo_push_mio($1)', [randomUUID()])).toHaveLength(0);
+  });
 });
