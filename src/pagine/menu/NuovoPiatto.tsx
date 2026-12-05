@@ -507,22 +507,35 @@ export function NuovoPiatto({
   /** Una ricetta ⛔ che va bene togliendo un ingrediente: si sceglie per chi toglierlo prima di aggiungerla. */
   const [daTogliere, setDaTogliere] = useState<{ ricetta: Ricetta; rimedio: Rimedio; origine: 'manuale' | 'automatica' } | null>(null);
   const famiglia = new Set(tutti.persone.map((x) => x.id));
+  // Se mettere in coda il comando fallisce (per esempio l'archivio del dispositivo non scrive), prima il foglio
+  // restava così com'era senza dire niente: sembrava che «+» non facesse nulla. Ora si vede l'errore e si può riprovare.
+  const [errore, setErrore] = useState<string | null>(null);
 
   /** Il piatto nuovo e, per chi non è spuntato (o `fuori`), «non mangia questo piatto». */
   async function aggiungi(campi: Record<string, unknown>, fuori: string[] = []) {
-    const id = crypto.randomUUID();
-    await esegui('aggiungi_portata', { id, data, categoria, ...campi, ordine: quanti });
-    for (const x of tutti.persone)
-      if (!chi.has(x.id) || fuori.includes(x.id)) await esegui('imposta_eccezione', { id: crypto.randomUUID(), portata_id: id, membro_id: x.id, tipo: 'non_mangia' });
-    chiudi();
+    setErrore(null);
+    try {
+      const id = crypto.randomUUID();
+      await esegui('aggiungi_portata', { id, data, categoria, ...campi, ordine: quanti });
+      for (const x of tutti.persone)
+        if (!chi.has(x.id) || fuori.includes(x.id)) await esegui('imposta_eccezione', { id: crypto.randomUUID(), portata_id: id, membro_id: x.id, tipo: 'non_mangia' });
+      chiudi();
+    } catch {
+      setErrore('Non sono riuscito ad aggiungere il piatto. Riprova.');
+    }
   }
 
   /** Un avanzo in casa nel pasto: si mangia quello, non si cucina e non va nella spesa. */
   async function aggiungiAvanzo(avanzo_di: string) {
-    const id = crypto.randomUUID();
-    await esegui('aggiungi_avanzo', { id, avanzo_di, data, categoria, ordine: quanti });
-    for (const x of tutti.persone) if (!chi.has(x.id)) await esegui('imposta_eccezione', { id: crypto.randomUUID(), portata_id: id, membro_id: x.id, tipo: 'non_mangia' });
-    chiudi();
+    setErrore(null);
+    try {
+      const id = crypto.randomUUID();
+      await esegui('aggiungi_avanzo', { id, avanzo_di, data, categoria, ordine: quanti });
+      for (const x of tutti.persone) if (!chi.has(x.id)) await esegui('imposta_eccezione', { id: crypto.randomUUID(), portata_id: id, membro_id: x.id, tipo: 'non_mangia' });
+      chiudi();
+    } catch {
+      setErrore('Non sono riuscito ad aggiungere il piatto. Riprova.');
+    }
   }
 
   if (daTogliere)
@@ -547,6 +560,11 @@ export function NuovoPiatto({
   return (
     <Foglio titolo={quando} chiudi={chiudi} alto>
       <div className="nuovo-piatto">
+        {errore && (
+          <div className="avviso errore" style={{ gridColumn: '1 / -1' }}>
+            {errore}
+          </div>
+        )}
         {largo ? (
           <>
             <ColonnaFiltri
