@@ -14,9 +14,9 @@ l'app chiusa (notifiche push vere, non solo quando l'app è aperta).
    `interno.iscrizione_push` tramite `public.registra_notifica_push`: non passa dai comandi, è un dato del
    dispositivo (come `idDispositivo()`), non un'intenzione della famiglia da sincronizzare sugli altri
    telefoni. Un dispositivo ha una sola famiglia iscritta alla volta.
-3. **Chi notificare e di cosa**, ogni 10 minuti (workflow «Notifiche raccolta», GitHub Actions):
+3. **Chi notificare e di cosa**, ogni minuto (`pg_cron` dentro al database):
    - la Edge Function `notifiche-raccolta` chiama `public.notifiche_raccolta_da_inviare`, che per ogni
-     famiglia con un orario «in finestra» (10-15 minuti, per tollerare i ritardi del cron) calcola cosa
+     famiglia con un orario «in finestra» (15 minuti, per tollerare i ritardi) calcola cosa
      portare fuori domani (`interno.raccolta_domani_famiglia`, la stessa logica di `risolviGiorno` e
      `promemoriaRaccolta` in `src/dominio/raccolta.ts`, ma in SQL: deve girare per tutte le famiglie insieme,
      non in un telefono alla volta) e segna subito l'invio (`interno.notifica_raccolta_inviata`), così due
@@ -50,13 +50,22 @@ Una coppia di chiavi per firmare i messaggi push (non per famiglia: una per il p
 ## Pubblicazione
 
 Il workflow «Pubblica» (job `funzioni`) pubblica la funzione `notifiche-raccolta` e, se i segreti ci sono, li
-copia nei segreti di Supabase (come per `GEMINI_API_KEY`). Il workflow «Notifiche raccolta» la richiama ogni
-10 minuti (`workflow_dispatch` per provarla a mano): nessun segreto nuovo, le stesse `SUPABASE_URL`/`SUPABASE_CHIAVE`
-della build dell'app.
+copia nei segreti di Supabase (come per `GEMINI_API_KEY`). Il workflow «Notifiche raccolta» resta solo per
+provarla a mano (`workflow_dispatch`): nessun segreto nuovo, le stesse `SUPABASE_URL`/`SUPABASE_CHIAVE` della
+build dell'app.
 
-## Perché non pg_cron
+## Perché pg_cron e non un workflow programmato
 
-L'alternativa più comune su Supabase è `pg_cron` + `pg_net` dentro al database, ma richiederebbe un segreto
-(la chiave di servizio, o l'URL della funzione) scritto in una migrazione — cioè nel codice. Un workflow di
-GitHub Actions pianificato arriva allo stesso risultato, gratis, senza nessun segreto nuovo e con i log delle
-esecuzioni visibili nella scheda Actions.
+La prima versione richiamava la funzione con un workflow di GitHub Actions pianificato ogni 10 minuti, per
+non scrivere in una migrazione l'indirizzo del progetto o una chiave. Alla prova dei fatti le esecuzioni
+pianificate di GitHub hanno la priorità più bassa e possono saltare per ore (osservato: 3 esecuzioni in 24
+ore invece di ~144), mancando quasi sempre la finestra di 15 minuti attorno all'orario scelto in
+Impostazioni — le notifiche non arrivavano quasi mai.
+
+`pg_cron` + `pg_net` dentro al database (migrazione `20261205000000_pg_cron_notifiche_raccolta.sql`, ogni
+minuto) non ha questo problema, e in realtà non serve nessun segreto: l'indirizzo del progetto e la chiave
+`apikey` usati per richiamare la funzione sono gli stessi `SUPABASE_URL`/`SUPABASE_CHIAVE` (publishable/anon)
+già pubblici nel codice dell'app (`src/config.ts`) — l'accesso ai dati è protetto dalle regole del database,
+non da questa chiave. La chiave privata VAPID, quella davvero segreta, resta solo nei segreti della funzione.
+Dove `pg_cron`/`pg_net` non ci sono (Postgres locale dei test) la migrazione lo segnala e non fa nulla, come
+già per `interno.dimentica_ospiti`.
