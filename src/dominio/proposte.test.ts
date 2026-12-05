@@ -82,4 +82,10 @@ describe('proposte del menu', () => {
     expect(cinesi.length).toBeGreaterThan(0);
     for (const x of cinesi) expect(x.ricetta.cucina).toBe('cinese');
   });
+
+  it('«Antonino ti propone la settimana» con un filtro vale per tutti i pasti vuoti', () => {
+    const p = proponi(indice, posti, base, new Map(), new Map(), undefined, { cucina: 'cinese' });
+    expect(p.length).toBeGreaterThan(0);
+    for (const x of p) expect(x.ricetta.cucina).toBe('cinese');
+  });
 });

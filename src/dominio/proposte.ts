@@ -201,6 +201,7 @@ export interface Settimana {
  * Propone un piatto per ogni pasto vuoto. `posti` sono i pasti da riempire, in ordine di giorno;
  * `tipiDelGiorno` dice cosa c'è già in ogni giorno (per non fare pasta due volte).
  * `scarta` (ricetta per pasto) serve a chiedere «un'altra»: quella ricetta non si ripropone lì.
+ * `filtro` (cucina, ingrediente principale…) si applica a ogni pasto della settimana, non solo a uno.
  */
 export function proponi(
   indice: Indice,
@@ -209,6 +210,7 @@ export function proponi(
   tipiDelGiorno: Map<string, string[]> = new Map(),
   scarta: Map<string, string[]> = new Map(),
   settimana?: Settimana,
+  filtro: FiltroProposte = {},
 ): Proposta[] {
   const perPasto = new Map<string, Candidata[]>();
   const usate = new Set<string>();
@@ -239,7 +241,7 @@ export function proponi(
   const ripetizioni = (r: Ricetta) => basiDi1(r).reduce((s, b) => s + (basi.get(b) ?? 0) * pesoRipetizione(b), 0);
   if (regole) for (const p of settimana?.piatti ?? []) conta1(p.data, p.ricetta);
   posti.forEach((posto, k) => {
-    if (!perPasto.has(posto.categoria)) perPasto.set(posto.categoria, candidate(indice, posto.categoria, c));
+    if (!perPasto.has(posto.categoria)) perPasto.set(posto.categoria, candidate(indice, posto.categoria, c, filtro));
     const tutte = perPasto.get(posto.categoria)!;
     const no = new Set(scarta.get(`${posto.data}|${posto.categoria}`) ?? []);
     const giorno = tipi.get(posto.data) ?? [];
