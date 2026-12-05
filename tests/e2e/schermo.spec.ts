@@ -4,8 +4,8 @@
  * torna alla settimana restando a tutto schermo (mai uscendone per sbaglio mentre si legge).
  */
 import { expect, type Page, test } from '@playwright/test';
-import { dataLunga } from '../../src/dominio/menu';
-import { oggi } from '../../src/dominio/scadenze';
+import { dataLunga, lunedi, nomeSettimana } from '../../src/dominio/menu';
+import { oggi, piuGiorni } from '../../src/dominio/scadenze';
 import { apri, apriSezione, creaFamiglia, nuovoUtente } from './aiuti';
 
 const NOMI_GIORNO = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
@@ -60,6 +60,39 @@ test('il logo entra ed esce dalla modalità schermo; la settimana si vede, sola 
   await expect(schermo).toHaveCount(0);
   await expect(page.getByRole('navigation')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible();
+});
+
+test('nella modalità schermo si va avanti e indietro di settimana, restando a tutto schermo', async ({ browser }, info) => {
+  const luca = await nuovoUtente('Luca');
+  const { page } = await apri(browser, luca, info.project.use);
+  await creaFamiglia(page, 'Casa Schermo Settimane');
+  await carbonaraStaseraPerCena(page);
+
+  await page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo, in sola lettura' }).click();
+  const schermo = page.getByRole('dialog', { name: 'Modalità schermo: la settimana' });
+  const lun = lunedi(oggi());
+  await expect(schermo).toContainText(CARBONARA);
+  // Sulla settimana di oggi, niente «Oggi» da toccare: ci si è già.
+  await expect(schermo.getByRole('button', { name: 'Oggi' })).toHaveCount(0);
+
+  // Avanti di una settimana: cambia il titolo, la carbonara di oggi non si vede più, e torna il bottone «Oggi».
+  await schermo.getByRole('button', { name: 'Settimana successiva' }).click();
+  await expect(schermo.getByRole('heading', { name: `Settimana ${nomeSettimana(piuGiorni(lun, 7))}` })).toBeVisible();
+  await expect(schermo).not.toContainText(CARBONARA);
+  const tornaOggi = schermo.getByRole('button', { name: 'Oggi' });
+  await expect(tornaOggi).toBeVisible();
+
+  // Indietro di una settimana si torna a oggi (il bottone «Oggi» scompare); un'altra indietro, alla settimana prima.
+  await schermo.getByRole('button', { name: 'Settimana precedente' }).click();
+  await expect(tornaOggi).toHaveCount(0);
+  await expect(schermo).toContainText(CARBONARA);
+  await schermo.getByRole('button', { name: 'Settimana precedente' }).click();
+  await expect(schermo.getByRole('heading', { name: `Settimana ${nomeSettimana(piuGiorni(lun, -7))}` })).toBeVisible();
+
+  // «Oggi» torna sempre dritti alla settimana di partenza, restando in modalità schermo.
+  await schermo.getByRole('button', { name: 'Oggi' }).click();
+  await expect(schermo).toContainText(CARBONARA);
+  await expect(schermo).toBeVisible();
 });
 
 test('la raccolta differenziata di oggi, se impostata in Impostazioni, si vede nella modalità schermo', async ({ browser }, info) => {

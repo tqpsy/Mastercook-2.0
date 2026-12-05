@@ -16,8 +16,8 @@ import { chiLoMangia, type DatiMenu, descrivi, useDatiMenu, useProlungaFissi } f
 import { type CategoriaPasto, dataLunga, type Eccezione, giorniDellaSettimana, lunedi, nomeGiorno, nomeSettimana, type PortataMenu } from '../dominio/menu';
 import { raccoltaDa } from '../dominio/raccolta';
 import type { Indice } from '../dominio/ricette';
-import { oggi } from '../dominio/scadenze';
-import { useLargo } from '../pagine/menu/gesti';
+import { oggi, piuGiorni } from '../dominio/scadenze';
+import { useLargo, useScorrimento } from '../pagine/menu/gesti';
 import { CellaRaccolta, chiMangia, formattaPorzioni, SegniPiatto, SettimanaGriglia, SigleDi } from '../pagine/menu/Riquadri';
 import { type PiattoAperto, RicettaDelPiatto } from '../pagine/Ricette';
 import { Foglio } from './Foglio';
@@ -105,10 +105,16 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
   const dati = useDatiMenu(vista);
   const largo = useLargo();
   const giorno = oggi();
-  const lun = lunedi(giorno);
+  // Si parte dalla settimana di oggi, ma si può scorrere avanti e indietro (freccette o dito): sempre in
+  // sola lettura, l'orologio in alto mostra comunque l'ora e la data vere.
+  const [lun, setLun] = useState(() => lunedi(giorno));
   const giorni = giorniDellaSettimana(lun);
   const fine = giorni[6];
-  useProlungaFissi(fine);
+  const dueSettimane = piuGiorni(giorno, 13);
+  useProlungaFissi(fine > dueSettimane ? fine : dueSettimane);
+  const vai = (verso: 1 | -1) => setLun((l) => piuGiorni(l, 7 * verso));
+  const scorrimento = useScorrimento((verso) => vai(verso));
+  const giaOggi = lun === lunedi(giorno);
 
   const [giornoAperto, setGiornoAperto] = useState<string | null>(null);
   const [ricettaAperta, setRicettaAperta] = useState<(PiattoAperto & { quando: string }) | null>(null);
@@ -175,6 +181,21 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
         <div className="schermo-titolo">
           <p className="sopratitolo">Modalità schermo · sola lettura</p>
           <h1>Settimana {nomeSettimana(lun)}</h1>
+          {/* Sotto il titolo (mai accanto): così la settimana a cavallo tra due mesi, più lunga, non si tronca
+              sul telefono stretto. */}
+          <div className="schermo-navigazione-settimana">
+            <button className="bottone piccolo tondo" aria-label="Settimana precedente" onClick={() => vai(-1)}>
+              <Icona nome="indietro" grandezza={16} />
+            </button>
+            {!giaOggi && (
+              <button className="bottone piccolo schermo-torna-oggi" onClick={() => setLun(lunedi(giorno))}>
+                Oggi
+              </button>
+            )}
+            <button className="bottone piccolo tondo" aria-label="Settimana successiva" onClick={() => vai(1)}>
+              <Icona nome="avanti" grandezza={16} />
+            </button>
+          </div>
         </div>
         <div className="schermo-orologio">
           <strong>{ora.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</strong>
@@ -182,7 +203,7 @@ export function ModalitaSchermo({ esci }: { esci: () => void }) {
         </div>
       </div>
 
-      <div className="schermo-corpo">
+      <div className="schermo-corpo" {...scorrimento}>
         {largo ? (
           <SettimanaGriglia
             riserva={16}
