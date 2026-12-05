@@ -1,0 +1,33 @@
+// Notifiche push della raccolta differenziata (src/piattaforma/notifichePush.ts, Impostazioni): caricato nel
+// service worker generato da vite-plugin-pwa con workbox.importScripts (vite.config.ts), perché il service
+// worker normale (workbox, strategia generateSW) non ha un suo modo per ascoltare push e click.
+// Il testo (titolo, corpo) arriva già pronto dalla funzione «notifiche-raccolta»: qui solo si mostra e, al
+// tocco, si apre l'app (o si va in primo piano se è già aperta in una scheda).
+self.addEventListener('push', (event) => {
+  let dati = { titolo: 'Raccolta differenziata', corpo: '' };
+  try {
+    if (event.data) dati = event.data.json();
+  } catch {
+    // testo non valido: resta il titolo di base
+  }
+  event.waitUntil(
+    self.registration.showNotification(dati.titolo, {
+      body: dati.corpo,
+      icon: 'icona-192.png',
+      badge: 'icona-192.png',
+      tag: 'raccolta-differenziata',
+      data: { url: self.registration.scope },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url ?? self.registration.scope;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((finestre) => {
+      const aperta = finestre.find((f) => f.url.startsWith(url));
+      return aperta ? aperta.focus() : self.clients.openWindow(url);
+    }),
+  );
+});

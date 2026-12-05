@@ -1,8 +1,8 @@
 name: Pubblica
 
 # A ogni modifica di main: applica le migrazioni al database Supabase, poi pubblica l'app su GitHub Pages.
-# Segreti richiesti (Settings → Secrets → Actions): SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD; facoltativo GEMINI_API_KEY (foto del frigo). Il progetto (mxotaznwiuysvwswbrrs) è pubblico, è nell'indirizzo.
-# Variabili pubbliche facoltative (Settings → Variables → Actions): SUPABASE_URL, SUPABASE_CHIAVE; senza, si usa il progetto di Luca.
+# Segreti richiesti (Settings → Secrets → Actions): SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD; facoltativo GEMINI_API_KEY (foto del frigo), VAPID_CHIAVE_PRIVATA e VAPID_SOGGETTO (notifiche push della raccolta: senza, l'iscrizione funziona ma nessuna notifica arriva). Il progetto (mxotaznwiuysvwswbrrs) è pubblico, è nell'indirizzo.
+# Variabili pubbliche facoltative (Settings → Variables → Actions): SUPABASE_URL, SUPABASE_CHIAVE, VAPID_CHIAVE_PUBBLICA; senza, si usa il progetto di Luca.
 
 on:
   push:
@@ -49,6 +49,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://mxotaznwiuysvwswbrrs.supabase.co' }}
           VITE_SUPABASE_CHIAVE: ${{ vars.SUPABASE_CHIAVE || 'sb_publishable_h6O3wJJvEUMACnNjc1r2Ww_EuS4vKG0' }}
+          VITE_VAPID_CHIAVE_PUBBLICA: ${{ vars.VAPID_CHIAVE_PUBBLICA || 'BCHFz5cJSBVFi6kk3t5p2AHT13GdgJNvWhGXfrF4C0T9ZKjE1lzYhhkcCG9AEAhMNUwWVu5nn0c0D515lQIGXCU' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -87,4 +88,19 @@ jobs:
             supabase secrets set --project-ref "$REF" GEMINI_API_KEY="$GEMINI_API_KEY"
           else
             echo "GEMINI_API_KEY non impostata: la foto del frigo resta spenta."
+          fi
+      - name: Pubblica la funzione delle notifiche push
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          VAPID_CHIAVE_PRIVATA: ${{ secrets.VAPID_CHIAVE_PRIVATA }}
+          VAPID_CHIAVE_PUBBLICA: ${{ vars.VAPID_CHIAVE_PUBBLICA || 'BCHFz5cJSBVFi6kk3t5p2AHT13GdgJNvWhGXfrF4C0T9ZKjE1lzYhhkcCG9AEAhMNUwWVu5nn0c0D515lQIGXCU' }}
+          VAPID_SOGGETTO: ${{ secrets.VAPID_SOGGETTO }}
+        run: |
+          REF="${{ vars.SUPABASE_PROJECT_REF || 'mxotaznwiuysvwswbrrs' }}"
+          supabase functions deploy notifiche-raccolta --project-ref "$REF" --use-api
+          # Le chiavi VAPID vanno solo nei segreti del server; senza la privata, l'iscrizione funziona ma nessuna notifica arriva.
+          if [ -n "$VAPID_CHIAVE_PRIVATA" ] && [ -n "$VAPID_SOGGETTO" ]; then
+            supabase secrets set --project-ref "$REF" VAPID_CHIAVE_PRIVATA="$VAPID_CHIAVE_PRIVATA" VAPID_CHIAVE_PUBBLICA="$VAPID_CHIAVE_PUBBLICA" VAPID_SOGGETTO="$VAPID_SOGGETTO"
+          else
+            echo "VAPID_CHIAVE_PRIVATA o VAPID_SOGGETTO non impostate: le notifiche della raccolta restano spente."
           fi
