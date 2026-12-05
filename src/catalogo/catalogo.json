@@ -33287,6 +33287,414 @@
     "Fondi il cioccolato al latte a bagnomaria o a basse potenze nel microonde.",
     "Incorpora la pasta di nocciole al cioccolato fuso, mescolando finché il composto è omogeneo e lucido; versalo in uno stampo e lascialo raffreddare e solidificare."
    ]
+  },
+  {
+   "id": "sys:guacamole",
+   "titolo": "Guacamole",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:avocado",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Avocado maturi (circa 2)"
+    },
+    {
+     "ingrediente_id": "ing:lime",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di un lime"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolla, tritata fine"
+    },
+    {
+     "ingrediente_id": "ing:pomodoro",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pomodori, senza semi, a dadini"
+    },
+    {
+     "ingrediente_id": "ing:coriandolo",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Coriandolo fresco tritato"
+    },
+    {
+     "ingrediente_id": "ing:peperoncino",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Peperoncino fresco tritato"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Taglia a metà gli avocado, togli il seme e raccogli la polpa in una ciotola.",
+    "Schiacciala con una forchetta lasciando qualche pezzetto grossolano, senza ridurla a crema liscia.",
+    "Aggiungi la cipolla, il pomodoro e il coriandolo tritati finemente.",
+    "Condisci con il succo di lime e il sale; se piace, aggiungi il peperoncino tritato.",
+    "Mescola, assaggia e aggiusta di sale e lime; copri a contatto e servi subito, l'avocado annerisce in fretta."
+   ]
+  },
+  {
+   "id": "sys:crema_avocado_yogurt",
+   "titolo": "Crema di avocado e yogurt",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:avocado",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Avocado maturi (circa 1-2)"
+    },
+    {
+     "ingrediente_id": "ing:yogurt_greco",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Yogurt greco"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:aglio",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Aglio"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pepe nero"
+    }
+   ],
+   "passi": [
+    "Frulla la polpa dell'avocado con lo yogurt, il succo di limone e l'aglio finché la crema è liscia.",
+    "Sala e pepa, assaggia e aggiusta di limone o sale.",
+    "Usa come salsa per tacos, hamburger, patate al forno o verdure crude; si conserva in frigo un giorno, coperta a contatto."
+   ]
+  },
+  {
+   "id": "sys:toast_avocado_uovo",
+   "titolo": "Toast con avocado e uovo in camicia",
+   "categoria": "piatto_unico",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 2,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:pane_integrale",
+     "quantita": 160,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "4 fette di pane integrale"
+    },
+    {
+     "ingrediente_id": "ing:avocado",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Avocado maturi (circa 1-2)"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 10,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 4,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pepe nero"
+    },
+    {
+     "ingrediente_id": "ing:peperoncino",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Fiocchi di peperoncino"
+    }
+   ],
+   "passi": [
+    "Tosta le fette di pane finché sono dorate e croccanti.",
+    "Schiaccia la polpa dell'avocado con una forchetta e condiscila con il succo di limone, sale e un filo d'olio.",
+    "Porta a bollore leggero una pentola d'acqua; abbassa la fiamma, crea un vortice con un cucchiaio e versa l'uovo rompendolo delicatamente nell'acqua; cuoci per 3 minuti, poi scolalo con una schiumarola.",
+    "Spalma l'avocado sul pane tostato e adagia sopra l'uovo in camicia.",
+    "Completa con pepe, un filo d'olio e, se piace, un pizzico di peperoncino."
+   ]
+  },
+  {
+   "id": "sys:insalata_avocado_pomodori_feta",
+   "titolo": "Insalata di avocado, pomodori e feta",
+   "categoria": "antipasto",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:avocado",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Avocado maturi (circa 2)"
+    },
+    {
+     "ingrediente_id": "ing:pomodoro",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pomodori, a spicchi"
+    },
+    {
+     "ingrediente_id": "ing:feta",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Feta a cubetti"
+    },
+    {
+     "ingrediente_id": "ing:rucola",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Rucola"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 30,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 4,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pepe nero"
+    }
+   ],
+   "passi": [
+    "Taglia gli avocado a metà, togli il seme, sbuccia e taglia la polpa a fette o cubetti.",
+    "Taglia i pomodori a spicchi e la feta a cubetti.",
+    "Disponi la rucola su un piatto da portata, aggiungi avocado, pomodori e feta.",
+    "Condisci con il succo di limone, l'olio, il sale e il pepe.",
+    "Servi subito, prima che l'avocado si scurisca."
+   ]
+  },
+  {
+   "id": "sys:insalata_avocado_gamberi",
+   "titolo": "Insalata di avocado e gamberi",
+   "categoria": "antipasto",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 25,
+   "difficolta": 2,
+   "conservazione": "pesce_cotto",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:avocado",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Avocado maturi (circa 2)"
+    },
+    {
+     "ingrediente_id": "ing:gamberi",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Code di gamberi, pulite"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 30,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:aglio",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Aglio"
+    },
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Prezzemolo"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 4,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pepe nero"
+    }
+   ],
+   "passi": [
+    "Scotta i gamberi in acqua bollente salata per 2-3 minuti, finché diventano rosa; scola e lascia raffreddare.",
+    "Taglia gli avocado a metà, togli il seme, sbuccia e taglia la polpa a cubetti.",
+    "In una ciotola unisci gamberi e avocado, condisci con olio, succo di limone, aglio tritato, sale e pepe.",
+    "Completa con il prezzemolo tritato e servi fresco."
+   ]
   }
  ]
 }

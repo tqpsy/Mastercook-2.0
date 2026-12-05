@@ -14,7 +14,7 @@ describe('catalogo di sistema pubblicato', () => {
   });
 
   it('ha le ricette e gli ingredienti attesi dal vecchio Mastercook', () => {
-    expect(c.ricette).toHaveLength(300);
+    expect(c.ricette).toHaveLength(305);
     expect(c.ingredienti.length).toBeGreaterThan(400);
     expect(new Set(c.ricette.map((r) => r.categoria))).toEqual(new Set(['antipasto', 'primo', 'secondo', 'contorno', 'piatto_unico', 'dolce', 'colazione', 'base']));
   });
@@ -35,6 +35,7 @@ describe('catalogo di sistema pubblicato', () => {
       '20261205130000_dolci_impasti_base.sql',
       '20261205140000_dolci_creme_base.sql',
       '20261205150000_dolci_altre_preparazioni.sql',
+      '20261205170000_salse_e_piatti_avocado.sql',
     ];
     const caricate = migrazioni.flatMap((f) => {
       const sql = readFileSync(resolve(import.meta.dirname, '../../supabase/migrations', f), 'utf8');
