@@ -3,6 +3,18 @@
 -- «impasto» (come le basi, ma per la pizza/focaccia: si possono collegare a un'altra ricetta come le basi)
 -- e «condimento» (solo il condimento della pizza, senza impasto: si copia, non si collega).
 -- Tolta anche la pizza surgelata dal catalogo (richiesta dello stesso giorno): non la propone più nessuno.
+-- `carica_catalogo` non cancella mai righe: va tolta qui. Solo se nessuna famiglia l'ha già usata
+-- (lotto, movimento, ricetta propria, spesa, scontrino…), così non si rompe mai un dato vero.
+delete from public.ingrediente i where i.id = 'ing:pizza_surgelata' and i.famiglia_id is null
+  and not exists (select 1 from public.ingrediente x where x.genitore = i.id)
+  and not exists (select 1 from public.ricetta_ingrediente x where x.ingrediente_id = i.id)
+  and not exists (select 1 from public.lotto x where x.ingrediente_id = i.id)
+  and not exists (select 1 from public.gusto x where x.ingrediente_id = i.id)
+  and not exists (select 1 from public.voce_spesa x where x.ingrediente_id = i.id)
+  and not exists (select 1 from public.acquisto_riga x where x.ingrediente_id = i.id)
+  and not exists (select 1 from public.prodotto x where x.ingrediente_id = i.id)
+  and not exists (select 1 from public.consumo_riga x where x.ingrediente_id = i.id)
+  and not exists (select 1 from public.consumo_lotto x where x.ingrediente_id = i.id);
 
 alter table public.ricetta drop constraint ricetta_categoria_check;
 alter table public.ricetta add constraint ricetta_categoria_check

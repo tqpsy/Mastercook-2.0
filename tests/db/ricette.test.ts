@@ -80,6 +80,11 @@ describe('catalogo di sistema nel database', () => {
     const e3 = await u.applica(comando('modifica_ingrediente', famiglia, { id: 'ing:uova', versione_attesa: 1, campi: { nome: 'x' } }));
     expect(e3.dettaglio.motivo).toBe('ingrediente_di_sistema');
   });
+
+  it('la pizza surgelata non è più nel catalogo', async () => {
+    expect(CATALOGO.ingredienti.map((i) => i.id)).not.toContain('ing:pizza_surgelata');
+    expect(await banco.sql("select id from ingrediente where id = 'ing:pizza_surgelata'")).toHaveLength(0);
+  });
 });
 
 describe('ricette della famiglia', () => {
