@@ -136,7 +136,10 @@ function RisultatiPiatto({
           const x = rimedi && v?.esito === 'non_adatta' ? rimedio(indice, r, chi, dati.vincoli, dati.verifiche) : null;
           const tocca = () => {
             if (x?.possibile) rimedi!.senza(r, x);
-            else if (x) setAperta(aperta === r.id ? null : r.id);
+            // Sul tablet il tocco è un «+» dedicato (si aggiunge subito, non si richiude mai da solo): se
+            // richiudesse da un secondo tocco sembrerebbe che il bottone non faccia niente. Sul telefono invece
+            // tutta la riga fa da intestazione dell'avviso, e lì un secondo tocco lo richiude come si aspetta.
+            else if (x) setAperta(!compatto && aperta === r.id ? null : r.id);
             else scegli({ ricetta_id: r.id, testo: null });
           };
           const info = [v && NOME_ESITO[v.esito], no.length > 0 && `non piace a ${no.map((g) => g.nome).join(', ')}`, scade.length > 0 && `usa ${nomiInsieme(scade)} che scade presto`]
