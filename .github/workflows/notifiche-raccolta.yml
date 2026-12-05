@@ -1,14 +1,14 @@
 name: Notifiche raccolta
 
-# Ogni 10 minuti: richiama la funzione «notifiche-raccolta», che manda le notifiche push a chi le ha
-# attivate in Impostazioni, all'orario scelto (fuso Europe/Rome). Chi notificare e di cosa lo calcola il
-# database (non c'è niente da proteggere qui: due chiamate vicine non mandano due notifiche).
+# Richiama a mano la funzione «notifiche-raccolta» (manda le notifiche push della raccolta differenziata),
+# per provarla senza aspettare l'orario giusto. L'esecuzione periodica vera sta in pg_cron, dentro al database
+# (supabase/migrations/20261205000000_pg_cron_notifiche_raccolta.sql): le esecuzioni programmate di GitHub
+# Actions hanno la priorità più bassa e possono saltare per ore, mancando la finestra di 15 minuti attorno
+# all'orario scelto in Impostazioni.
 # Nessun segreto nuovo: le stesse SUPABASE_URL/SUPABASE_CHIAVE di pubblica.yml (Settings → Variables →
 # Actions); senza, si usa il progetto di Luca.
 
 on:
-  schedule:
-    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 jobs:
