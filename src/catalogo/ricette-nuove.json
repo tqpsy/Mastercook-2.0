@@ -1314,6 +1314,4614 @@
     "Aggiungi i fagioli e cuoci ancora 10–15 minuti, finché le patate sono morbide e il sugo si è ristretto; se serve aggiungi un po' d'acqua.",
     "Schiaccia qualche fagiolo con la forchetta per rendere il sugo più cremoso, togli il rosmarino, aggiungi pepe e un filo d'olio a crudo."
    ]
+  },
+  {
+   "id": "sys:brodo_manzo",
+   "titolo": "Brodo di manzo",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:manzo",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Manzo da brodo (taglio con osso)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti il manzo in una pentola grande con 3 litri d'acqua fredda e porta lentamente a bollore, schiumando di tanto in tanto.",
+    "Aggiungi carote, sedano e cipolla intera (anche con la buccia, lavata) e il sale.",
+    "Lascia sobbollire a fuoco basso, scoperto, per almeno 3 ore, schiumando all'occorrenza.",
+    "Filtra il brodo con un colino fine; la carne e le verdure si possono servire come secondo o bollito."
+   ]
+  },
+  {
+   "id": "sys:brodo_pollo",
+   "titolo": "Brodo di pollo",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 120,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:pollo",
+     "quantita": 800,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pollo (anche carcassa e scarti)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti il pollo in una pentola grande con 3 litri d'acqua fredda e porta lentamente a bollore, schiumando di tanto in tanto.",
+    "Aggiungi carote, sedano e cipolla intera (anche con la buccia, lavata) e il sale.",
+    "Lascia sobbollire a fuoco basso, scoperto, per circa 2 ore, schiumando all'occorrenza.",
+    "Filtra il brodo con un colino fine; la carne si può servire come secondo o usare in altre ricette."
+   ]
+  },
+  {
+   "id": "sys:brodo_vegetale",
+   "titolo": "Brodo vegetale",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 60,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:pomodoro",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pomodori"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti tutte le verdure in una pentola con 2 litri d'acqua fredda e il sale.",
+    "Porta a bollore, poi abbassa la fiamma e lascia sobbollire scoperto per circa 40 minuti.",
+    "Filtra il brodo con un colino fine; le verdure si possono scartare o passare al setaccio."
+   ]
+  },
+  {
+   "id": "sys:brodo_gallina",
+   "titolo": "Brodo di gallina",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:gallina",
+     "quantita": 800,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Gallina (anche a pezzi)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti la gallina in una pentola grande con 3 litri d'acqua fredda e porta lentamente a bollore, schiumando di tanto in tanto.",
+    "Aggiungi carote, sedano e cipolla intera (anche con la buccia, lavata) e il sale.",
+    "Lascia sobbollire a fuoco basso, scoperto, per almeno 2 ore e mezza, schiumando all'occorrenza: la gallina è più dura del pollo e vuole una cottura lunga.",
+    "Filtra il brodo con un colino fine; la carne si può servire come secondo, spolpata per un ripieno o per i tortellini."
+   ]
+  },
+  {
+   "id": "sys:brodo_cappone",
+   "titolo": "Brodo di cappone",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cappone",
+     "quantita": 800,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cappone (anche a pezzi)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti il cappone in una pentola grande con 3 litri d'acqua fredda e porta lentamente a bollore, schiumando di tanto in tanto.",
+    "Aggiungi carote, sedano e cipolla intera (anche con la buccia, lavata) e il sale.",
+    "Lascia sobbollire a fuoco basso, scoperto, per almeno 2 ore e mezza, schiumando all'occorrenza.",
+    "Filtra il brodo con un colino fine; la carne del cappone è il classico bollito delle feste, da servire a parte."
+   ]
+  },
+  {
+   "id": "sys:brodo_misto",
+   "titolo": "Brodo misto di carne",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:manzo",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Manzo da brodo (taglio con osso)"
+    },
+    {
+     "ingrediente_id": "ing:pollo",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pollo (anche a pezzi)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti manzo e pollo in una pentola grande con 3 litri d'acqua fredda e porta lentamente a bollore, schiumando di tanto in tanto.",
+    "Aggiungi carote, sedano e cipolla intera (anche con la buccia, lavata) e il sale.",
+    "Lascia sobbollire a fuoco basso, scoperto, per almeno 3 ore, schiumando all'occorrenza.",
+    "Filtra il brodo con un colino fine; le carni si possono servire insieme come bollito misto."
+   ]
+  },
+  {
+   "id": "sys:brodo_pesce",
+   "titolo": "Brodo di pesce (fumetto)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 40,
+   "difficolta": 1,
+   "conservazione": "pesce_cotto",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:merluzzo",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lische, testa e ritagli di pesce bianco (es. merluzzo)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Lava bene le lische e gli scarti di pesce per togliere ogni traccia di sangue.",
+    "In una pentola fai appassire le verdure tagliate grossolanamente, poi aggiungi il pesce e sfuma con il vino bianco.",
+    "Copri con acqua fredda, sala, porta a bollore e schiuma; lascia sobbollire scoperto per 30-40 minuti senza superare questo tempo, altrimenti il brodo diventa amaro.",
+    "Filtra con un colino fine prima di usarlo per risotti, zuppe di pesce o per cuocere altro pesce."
+   ]
+  },
+  {
+   "id": "sys:brodo_crostacei",
+   "titolo": "Brodo di crostacei (bisque)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 60,
+   "difficolta": 2,
+   "conservazione": "pesce_cotto",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:gamberi",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carapaci, teste e gusci di crostacei (es. gamberi)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:panna",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna da cucina"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Rosola i carapaci e i gusci dei crostacei nel burro finché diventano rossi e profumati, schiacciandoli un poco per far uscire i succhi.",
+    "Aggiungi le verdure tritate e falle appassire, poi il concentrato di pomodoro e sfuma con il vino bianco.",
+    "Copri con acqua fredda, sala, porta a bollore e lascia sobbollire scoperto per 30-40 minuti.",
+    "Filtra premendo bene i gusci, poi frulla e passa al setaccio fine; rimetti sul fuoco e lega con la panna."
+   ]
+  },
+  {
+   "id": "sys:fondo_bruno",
+   "titolo": "Fondo bruno",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 240,
+   "difficolta": 2,
+   "conservazione": "carne_cotta",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:vitello",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ossa e ritagli di vitello o manzo (anche di selvaggina)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 20,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Rosola le ossa e i ritagli di carne nell'olio, in forno o in pentola, finché sono ben dorati e scuri.",
+    "Aggiungi le verdure tagliate grossolanamente e falle rosolare, poi il concentrato di pomodoro e sfuma con il vino rosso.",
+    "Copri con acqua fredda, sala, porta a bollore e lascia sobbollire scoperto per 3-4 ore, schiumando spesso.",
+    "Filtra con un colino fine; si usa come base per salse, brasati e sughi scuri."
+   ]
+  },
+  {
+   "id": "sys:fondo_bianco",
+   "titolo": "Fondo bianco",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "carne_cotta",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:vitello",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ossa e ritagli di vitello o pollo (senza rosolare)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Sbianca le ossa in acqua bollente per qualche minuto, poi scolale e sciacquale: a differenza del fondo bruno non si rosolano.",
+    "Rimettile in pentola con le verdure, il vino bianco e acqua fredda a coprire, sala.",
+    "Porta a bollore e lascia sobbollire scoperto per 2-3 ore, schiumando spesso.",
+    "Filtra con un colino fine; si usa come base per vellutate e salse chiare."
+   ]
+  },
+  {
+   "id": "sys:glace_carne",
+   "titolo": "Glace di carne",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 300,
+   "difficolta": 3,
+   "conservazione": "carne_cotta",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:vitello",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ossa e ritagli di vitello o manzo"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 20,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 150,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Prepara un fondo bruno: rosola le ossa, le verdure, il concentrato e sfuma con il vino rosso, poi copri d'acqua e cuoci 3-4 ore scoperto.",
+    "Filtra bene il fondo, eliminando ogni traccia di grasso in superficie.",
+    "Rimettilo sul fuoco bassissimo, scoperto, e lascialo restringere per circa 2 ore, schiumando: ne resterà solo una piccola parte.",
+    "È pronto quando diventa uno sciroppo scuro e lucido che vela il cucchiaio; si conserva in frigo o si congela a cubetti per legare salse e sughi."
+   ]
+  },
+  {
+   "id": "sys:glace_pesce",
+   "titolo": "Glace di pesce",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 90,
+   "difficolta": 3,
+   "conservazione": "pesce_cotto",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:merluzzo",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lische, testa e ritagli di pesce bianco"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 150,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Prepara un fumetto: fai appassire le verdure, aggiungi il pesce, sfuma con il vino bianco, copri d'acqua e cuoci 30-40 minuti scoperto.",
+    "Filtra bene il fumetto con un colino fine.",
+    "Rimettilo sul fuoco basso, scoperto, e lascialo restringere finché diventa uno sciroppo lucido che vela il cucchiaio.",
+    "Si conserva in frigo o si congela a cubetti per legare salse e risotti di pesce."
+   ]
+  },
+  {
+   "id": "sys:court_bouillon",
+   "titolo": "Court-bouillon",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 30,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco (o aceto)"
+    },
+    {
+     "ingrediente_id": "ing:aceto",
+     "quantita": 30,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aceto di vino"
+    },
+    {
+     "ingrediente_id": "ing:alloro",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Foglie di alloro"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pepe in grani"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti in una pentola 2 litri d'acqua, il vino bianco, l'aceto, le verdure a fette, l'alloro, il pepe in grani e il sale.",
+    "Porta a bollore e lascia sobbollire scoperto per 20-30 minuti.",
+    "Usalo caldo per cuocere in pochette (a fuoco molto basso) il pesce o altri alimenti delicati."
+   ]
+  },
+  {
+   "id": "sys:soffritto_italiano",
+   "titolo": "Soffritto all'italiana",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": "verdure_cotte",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    }
+   ],
+   "passi": [
+    "Trita finemente cipolla, carota e sedano, a mano o con il mixer.",
+    "Scalda l'olio in una padella a fuoco basso.",
+    "Aggiungi le verdure tritate e falle appassire lentamente, mescolando spesso, finché sono dorate e morbide, senza farle bruciare.",
+    "Usalo come base per sughi, zuppe, risotti e brasati."
+   ]
+  },
+  {
+   "id": "sys:mirepoix",
+   "titolo": "Mirepoix",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    }
+   ],
+   "passi": [
+    "Taglia carote, cipolle e sedano a dadini regolari di circa 1 cm: la proporzione classica è il doppio di cipolla rispetto a carota e sedano.",
+    "Usalo crudo per insaporire fondi, brodi e brasati, aggiungendolo a inizio cottura insieme alla carne o al pesce."
+   ]
+  },
+  {
+   "id": "sys:battuto",
+   "titolo": "Battuto",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Prezzemolo"
+    }
+   ],
+   "passi": [
+    "Trita finemente al coltello cipolla, carota, sedano e, se vuoi, il prezzemolo, fino a ottenere un trito molto fine e omogeneo.",
+    "È la base cruda da soffriggere per ragù, sughi e minestre: più fine del soffritto a pezzi, si scioglie quasi del tutto in cottura."
+   ]
+  },
+  {
+   "id": "sys:bouquet_garni",
+   "titolo": "Bouquet garni",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 5,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:alloro",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Foglie di alloro"
+    },
+    {
+     "ingrediente_id": "ing:timo",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Timo"
+    },
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Gambi di prezzemolo"
+    }
+   ],
+   "passi": [
+    "Lega insieme con uno spago da cucina qualche foglia di alloro, un rametto di timo e qualche gambo di prezzemolo.",
+    "Immergi il mazzetto nel brodo, nel fondo o nello stufato durante tutta la cottura.",
+    "Togli il mazzetto prima di servire: ha solo insaporito, non si mangia."
+   ]
+  },
+  {
+   "id": "sys:cipolla_steccata",
+   "titolo": "Cipolla steccata",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 5,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:chiodi_garofano",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Chiodi di garofano"
+    },
+    {
+     "ingrediente_id": "ing:alloro",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Foglia di alloro"
+    }
+   ],
+   "passi": [
+    "Taglia a metà una cipolla, senza sbucciarla del tutto, e piantaci dentro 2-3 chiodi di garofano.",
+    "Fissa una foglia di alloro a una delle due metà con uno stecchino (da qui il nome «steccata»).",
+    "Immergila nel latte o nel brodo in cottura per aromatizzarlo (è la base classica della besciamella alla francese), poi toglila a fine cottura."
+   ]
+  },
+  {
+   "id": "sys:matignon",
+   "titolo": "Matignon",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": "verdure_cotte",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:pancetta",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pancetta (o prosciutto crudo)"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    }
+   ],
+   "passi": [
+    "Taglia a dadini piccoli e regolari carota, cipolla, sedano e la pancetta.",
+    "Fai sciogliere il burro in una padella a fuoco basso, poi aggiungi le verdure e la pancetta.",
+    "Falle stufare lentamente, mescolando, finché sono morbide e appena dorate, senza farle colorire troppo.",
+    "Si usa come letto aromatico per brasati e stufati: a differenza del mirepoix, di solito resta nel piatto a fine cottura."
+   ]
+  },
+  {
+   "id": "sys:vellutata",
+   "titolo": "Vellutata",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:brodo_pronto",
+     "quantita": 1000,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Brodo (di carne, pollo o pesce)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sciogli il burro in una pentola a fuoco basso.",
+    "Aggiungi la farina tutta insieme e mescola con una frusta finché è sciolta e senza grumi: è lo stesso procedimento della besciamella, ma con il brodo al posto del latte.",
+    "Versa il brodo caldo poco alla volta, mescolando sempre con la frusta.",
+    "Continua a cuocere a fuoco basso, sempre mescolando, finché la vellutata si addensa; assaggia e aggiusta di sale."
+   ]
+  },
+  {
+   "id": "sys:salsa_spagnola",
+   "titolo": "Salsa spagnola",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 45,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:brodo_pronto",
+     "quantita": 800,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Brodo di carne (o fondo bruno)"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 50,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Trita finemente carota, cipolla e sedano e falli rosolare nel burro a fuoco basso.",
+    "Aggiungi la farina, mescola e falla tostare un minuto, poi unisci il concentrato di pomodoro.",
+    "Versa il brodo caldo poco alla volta, mescolando con la frusta per evitare grumi, e sfuma con il vino rosso se lo usi.",
+    "Cuoci a fuoco basso per 30-40 minuti finché si addensa, poi filtra: è la base per il demi-glace e per molte salse scure."
+   ]
+  },
+  {
+   "id": "sys:salsa_olandese",
+   "titolo": "Salsa olandese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Fondi il burro a fuoco basso e tienilo caldo.",
+    "In una ciotola a bagnomaria, sopra l'acqua calda ma non bollente, sbatti i tuorli con un cucchiaio d'acqua finché diventano chiari e spumosi.",
+    "Senza smettere di sbattere, versa il burro fuso a filo, poco alla volta, finché la salsa si addensa e diventa lucida.",
+    "Aggiungi il succo di limone e il sale; servila subito, tiepida, perché non si conserva bene."
+   ]
+  },
+  {
+   "id": "sys:salsa_pomodoro",
+   "titolo": "Salsa di pomodoro",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 30,
+   "difficolta": 1,
+   "conservazione": "sugo_pomodoro",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:pelati",
+     "quantita": 700,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pomodori pelati"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:basilico",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Basilico"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 8,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Fai appassire la cipolla tritata nell'olio a fuoco basso.",
+    "Aggiungi i pelati spezzettati con le mani o con una forchetta e sala.",
+    "Cuoci scoperto a fuoco basso per 20-25 minuti, mescolando di tanto in tanto, finché si addensa.",
+    "A fine cottura aggiungi il basilico spezzettato a mano."
+   ]
+  },
+  {
+   "id": "sys:maionese",
+   "titolo": "Maionese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uovo intero (o 2 tuorli)"
+    },
+    {
+     "ingrediente_id": "ing:olio_semi",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio di semi"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone (o aceto)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Metti l'uovo a temperatura ambiente in un bicchiere alto o nel bicchiere del frullatore a immersione.",
+    "Aggiungi l'olio, il succo di limone e il sale.",
+    "Frulla con il frullatore a immersione partendo dal fondo, senza muoverlo, finché l'emulsione inizia a prendere; solo allora muovilo su e giù per finire di addensarla.",
+    "Conservala in frigo e consumala in giornata."
+   ]
+  },
+  {
+   "id": "sys:demi_glace",
+   "titolo": "Demi-glace",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 150,
+   "difficolta": 3,
+   "conservazione": "carne_cotta",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:vitello",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ossa e ritagli di vitello o manzo"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Rosola le ossa e i ritagli di vitello o manzo finché sono ben dorati, poi aggiungi le verdure tritate e falle rosolare.",
+    "Cospargi con la farina, tostala un minuto, poi unisci il concentrato di pomodoro e sfuma con il vino rosso.",
+    "Copri a filo con acqua, porta a bollore e lascia sobbollire scoperto, schiumando, per almeno 2 ore e mezza, finché il liquido si riduce molto e diventa scuro e lucido.",
+    "Filtra bene, aggiusta di sale e usala, in piccole quantità, per accompagnare carni rosse e brasati."
+   ]
+  },
+  {
+   "id": "sys:salsa_bernese",
+   "titolo": "Salsa bernese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 25,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:aceto",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aceto di vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:scalogno",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Scalogno"
+    },
+    {
+     "ingrediente_id": "ing:dragoncello",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Dragoncello (fresco o secco)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Trita lo scalogno e fallo ridurre in un pentolino con l'aceto e il vino bianco, a fuoco basso, finché il liquido è quasi tutto evaporato; filtra e lascia intiepidire.",
+    "Fondi il burro a fuoco basso e tienilo caldo.",
+    "In una ciotola a bagnomaria sbatti i tuorli con la riduzione di scalogno finché diventano chiari e spumosi.",
+    "Versa il burro fuso a filo, continuando a sbattere, finché la salsa si addensa; aggiungi il dragoncello tritato e il sale, e servila tiepida."
+   ]
+  },
+  {
+   "id": "sys:salsa_tartara",
+   "titolo": "Salsa tartara",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:maionese",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Maionese (fatta in casa o pronta)"
+    },
+    {
+     "ingrediente_id": "ing:capperi",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Capperi"
+    },
+    {
+     "ingrediente_id": "ing:sottaceti",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cetriolini sottaceto"
+    },
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Prezzemolo"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Cipolla o scalogno tritato"
+    }
+   ],
+   "passi": [
+    "Trita finemente i capperi, i cetriolini sottaceto, il prezzemolo e, se li usi, la cipolla o lo scalogno.",
+    "Mescola il trito con la maionese.",
+    "Fai riposare in frigo almeno 15 minuti prima di servire, con pesce fritto o bollito."
+   ]
+  },
+  {
+   "id": "sys:salsa_mornay",
+   "titolo": "Salsa Mornay",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:parmigiano",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Parmigiano Reggiano (o Grana Padano)"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorlo"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Prepara una besciamella: sciogli il burro, aggiungi la farina, poi il latte poco alla volta mescolando con la frusta finché si addensa.",
+    "Togli dal fuoco e incorpora il parmigiano grattugiato finché si sciogli, poi il tuorlo, mescolando energicamente.",
+    "Rimetti un minuto sul fuoco bassissimo solo per far rapprendere il tuorlo, senza farla bollire; sala.",
+    "Usala per gratinare verdure, pasta al forno o uova."
+   ]
+  },
+  {
+   "id": "sys:salsa_aurora",
+   "titolo": "Salsa aurora",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 400,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:panna",
+     "quantita": 50,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna da cucina"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Prepara una besciamella leggera con burro, farina e latte, mescolando con la frusta finché si addensa.",
+    "Incorpora il concentrato di pomodoro, mescolando bene finché la salsa diventa rosa uniforme.",
+    "Aggiungi la panna, aggiusta di sale e scalda un minuto; usala per gratinare uova, verdure o pasta al forno."
+   ]
+  },
+  {
+   "id": "sys:salsa_verde",
+   "titolo": "Salsa verde",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Prezzemolo"
+    },
+    {
+     "ingrediente_id": "ing:acciughe_sottolio",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acciughe (sott'olio o sotto sale)"
+    },
+    {
+     "ingrediente_id": "ing:capperi",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Capperi"
+    },
+    {
+     "ingrediente_id": "ing:aglio",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Aglio"
+    },
+    {
+     "ingrediente_id": "ing:pane",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pane raffermo (ammollato nell'aceto)"
+    },
+    {
+     "ingrediente_id": "ing:aceto",
+     "quantita": 20,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aceto di vino"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Ammolla il pane raffermo nell'aceto per qualche minuto, poi strizzalo.",
+    "Trita finemente, al coltello o nel mixer, prezzemolo, acciughe, capperi, aglio e il pane strizzato.",
+    "Incorpora l'olio a filo, mescolando, finché la salsa è omogenea e piuttosto fluida; aggiusta di sale.",
+    "Servila con il bollito misto, carni e pesci lessi."
+   ]
+  },
+  {
+   "id": "sys:salsa_tonnata",
+   "titolo": "Salsa tonnata",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:tonno_scatola",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tonno sott'olio"
+    },
+    {
+     "ingrediente_id": "ing:maionese",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Maionese (fatta in casa o pronta)"
+    },
+    {
+     "ingrediente_id": "ing:capperi",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Capperi"
+    },
+    {
+     "ingrediente_id": "ing:acciughe_sottolio",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Acciughe sott'olio"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Succo di limone"
+    }
+   ],
+   "passi": [
+    "Scola bene il tonno e frullalo con la maionese finché ottieni una crema omogenea.",
+    "Se vuoi un sapore più intenso aggiungi i capperi e le acciughe tritati finemente, o frullali insieme.",
+    "Aggiusta con succo di limone se la vuoi più fluida e leggermente acidula.",
+    "Usala per il vitello tonnato o per condire uova sode e verdure bollite."
+   ]
+  },
+  {
+   "id": "sys:vinaigrette",
+   "titolo": "Vinaigrette",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 5,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 90,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:aceto",
+     "quantita": 30,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aceto di vino"
+    },
+    {
+     "ingrediente_id": "ing:senape",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Senape"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pepe nero"
+    }
+   ],
+   "passi": [
+    "Metti in un vasetto o in una ciotola l'aceto, il sale, il pepe e la senape se la usi.",
+    "Mescola bene finché il sale è sciolto.",
+    "Aggiungi l'olio ed emulsiona sbattendo con una forchetta, o chiudendo il vasetto e agitandolo energicamente."
+   ]
+  },
+  {
+   "id": "sys:citronette",
+   "titolo": "Citronette",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 5,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 90,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pepe nero"
+    }
+   ],
+   "passi": [
+    "Spremi il limone e versa il succo in una ciotola con il sale e il pepe.",
+    "Mescola finché il sale è sciolto.",
+    "Aggiungi l'olio a filo, emulsionando con una forchetta o con una frusta."
+   ]
+  },
+  {
+   "id": "sys:salmoriglio",
+   "titolo": "Salmoriglio",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:aglio",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aglio"
+    },
+    {
+     "ingrediente_id": "ing:origano",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Origano"
+    },
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Prezzemolo"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Trita finemente l'aglio e il prezzemolo.",
+    "In una ciotola intiepidisci l'olio, poi incorpora il succo di limone poco alla volta, mescolando energicamente finché si lega.",
+    "Aggiungi l'aglio, il prezzemolo, l'origano e il sale.",
+    "Usalo caldo o tiepido per condire pesce o carne alla griglia, spennellandolo durante la cottura."
+   ]
+  },
+  {
+   "id": "sys:ragu_napoletana",
+   "titolo": "Ragù alla napoletana",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 240,
+   "difficolta": 2,
+   "conservazione": "ragu",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:spezzatino",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Manzo a pezzi grandi (per le braciole)"
+    },
+    {
+     "ingrediente_id": "ing:costine_maiale",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Costine di maiale"
+    },
+    {
+     "ingrediente_id": "ing:salsiccia",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Salsiccia"
+    },
+    {
+     "ingrediente_id": "ing:passata",
+     "quantita": 700,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Passata di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 150,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 30,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Rosola la cipolla tritata nell'olio, poi aggiungi i pezzi di manzo, le costine e la salsiccia e falli rosolare bene da tutti i lati.",
+    "Sfuma con il vino rosso e lascialo evaporare.",
+    "Aggiungi la passata e il concentrato, sala, abbassa la fiamma al minimo e copri quasi del tutto.",
+    "Lascia sobbollire pianissimo, «a fuoco di candela», per almeno 4 ore, mescolando ogni tanto e aggiungendo un mestolo d'acqua se si asciuga troppo: le carni si servono come secondo, il sugo condisce la pasta."
+   ]
+  },
+  {
+   "id": "sys:sugo_finto",
+   "titolo": "Sugo finto",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 60,
+   "difficolta": 1,
+   "conservazione": "sugo_pomodoro",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:passata",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Passata di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 50,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Trita finemente cipolla, carota e sedano e falli soffriggere nell'olio a fuoco basso finché sono dorati.",
+    "Sfuma con il vino rosso, se lo usi, e lascialo evaporare.",
+    "Aggiungi la passata, sala e lascia cuocere scoperto a fuoco basso per 40-50 minuti, mescolando di tanto in tanto.",
+    "È un sugo «finto» perché, grazie al soffritto cotto a lungo, ha la ricchezza di un ragù pur essendo senza carne."
+   ]
+  },
+  {
+   "id": "sys:pasta_fresca_uovo",
+   "titolo": "Pasta fresca all'uovo",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 40,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00 (o metà semola)"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    }
+   ],
+   "passi": [
+    "Versa la farina a fontana sulla spianatoia e rompi le uova al centro.",
+    "Incorpora la farina alle uova con una forchetta, poi impasta con le mani finché ottieni un composto liscio e omogeneo, per circa 10 minuti.",
+    "Forma una palla, avvolgila nella pellicola e lasciala riposare in frigo almeno 30 minuti.",
+    "Stendi la pasta con il mattarello o con la macchina per la pasta, sottile, e taglia la forma che preferisci (tagliatelle, lasagne, ravioli...)."
+   ]
+  },
+  {
+   "id": "sys:pasta_fresca_semola",
+   "titolo": "Pasta fresca di semola (acqua e farina)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 40,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:semola",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Semola di grano duro"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 180,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua tiepida"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Versa la semola a fontana e sciogli il sale nell'acqua tiepida.",
+    "Versa l'acqua poco alla volta al centro e impasta finché ottieni un composto sodo ed elastico, per circa 10 minuti.",
+    "Forma una palla, coprila con un panno e lasciala riposare 20-30 minuti.",
+    "Lavora piccoli pezzi di impasto per formare orecchiette, cavatelli o altre paste tipiche del sud, senza bisogno della macchina."
+   ]
+  },
+  {
+   "id": "sys:pasta_brisee",
+   "titolo": "Pasta brisée",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 125,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro freddo a cubetti"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 60,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua ghiacciata"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Metti la farina e il sale in una ciotola, aggiungi il burro freddo a pezzetti e sfregalo velocemente con le dita finché il composto diventa sabbioso.",
+    "Aggiungi l'acqua ghiacciata poco alla volta e impasta appena il necessario per formare un panetto compatto, senza lavorarlo troppo.",
+    "Avvolgilo nella pellicola e lascialo riposare in frigo almeno 30 minuti prima di stenderlo.",
+    "Usala per torte salate, quiche e tartellette."
+   ]
+  },
+  {
+   "id": "sys:pasta_sfoglia",
+   "titolo": "Pasta sfoglia",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 90,
+   "difficolta": 3,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro freddo, per la pasta e per il panetto"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 120,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua fredda"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Impasta farina, sale, un quarto del burro e l'acqua fredda finché ottieni un panetto liscio; avvolgilo e lascialo riposare in frigo 30 minuti.",
+    "Appiattisci il resto del burro freddo in un quadrato e avvolgilo nella pellicola; lascialo in frigo.",
+    "Stendi il panetto, mettici al centro il panetto di burro e chiudilo a pacchetto; esegui 4-6 giri (piega, gira di 90°, stendi di nuovo), facendo riposare 20-30 minuti in frigo tra un giro e l'altro.",
+    "Dopo l'ultimo giro lasciala riposare almeno un'ora prima di stenderla e usarla."
+   ]
+  },
+  {
+   "id": "sys:pasta_frolla_salata",
+   "titolo": "Pasta frolla salata",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 125,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro freddo a cubetti"
+    },
+    {
+     "ingrediente_id": "ing:parmigiano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Parmigiano Reggiano"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uovo"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 4,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sabbia la farina con il burro freddo e il parmigiano finché il composto diventa sabbioso.",
+    "Aggiungi l'uovo e il sale e impasta velocemente, senza scaldare troppo l'impasto, finché è omogeneo.",
+    "Forma un panetto, avvolgilo nella pellicola e lascialo riposare in frigo almeno 30 minuti.",
+    "Usala per basi di torte salate e quiche."
+   ]
+  },
+  {
+   "id": "sys:pasta_matta",
+   "titolo": "Pasta matta",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 150,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Metti la farina a fontana, versa al centro l'acqua, l'olio e il sale.",
+    "Impasta finché ottieni un composto liscio ed elastico, per circa 5-8 minuti.",
+    "Forma una palla, coprila e lasciala riposare 15-20 minuti.",
+    "Stendila sottile: non serve il burro né tempi lunghi di riposo, è pronta per torte salate rustiche."
+   ]
+  },
+  {
+   "id": "sys:pasta_pizza_focaccia",
+   "titolo": "Pasta per pizza / focaccia",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 180,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 320,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:lievito_birra",
+     "quantita": 7,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito di birra"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 20,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sciogli il lievito in parte dell'acqua tiepida.",
+    "Metti la farina in una ciotola, aggiungi l'acqua con il lievito e impasta; unisci il resto dell'acqua, l'olio e per ultimo il sale.",
+    "Impasta finché ottieni un composto liscio ed elastico, poi lascialo lievitare coperto, in un luogo tiepido, per almeno 2 ore o finché raddoppia.",
+    "Stendila nella teglia: più sottile e cotta subito per la pizza, più spessa, con una seconda lievitazione di 30-40 minuti in teglia, per la focaccia."
+   ]
+  },
+  {
+   "id": "sys:pane_diretto",
+   "titolo": "Impasto per pane diretto",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 180,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 320,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:lievito_birra",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito di birra"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sciogli il lievito in un po' di acqua tiepida.",
+    "Impasta la farina con l'acqua (con il lievito sciolto) finché ottieni un composto liscio, poi aggiungi il sale e continua a impastare.",
+    "Lascia lievitare coperto, in un luogo tiepido, per circa 2 ore o finché raddoppia.",
+    "Dai la forma al pane, lascialo lievitare ancora 30-40 minuti, poi infornalo a forno caldo."
+   ]
+  },
+  {
+   "id": "sys:pane_indiretto",
+   "titolo": "Impasto per pane indiretto (con biga o poolish)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 720,
+   "difficolta": 3,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 320,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:lievito_birra",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito di birra"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "La sera prima prepara il prefermento: mescola un terzo della farina con un terzo dell'acqua e un pizzico di lievito (biga, più asciutta, o poolish, più liquido e con pari peso di farina e acqua) e lascialo maturare a temperatura ambiente per 12-16 ore.",
+    "Il giorno dopo impasta il prefermento con la farina e l'acqua rimanenti finché ottieni un composto liscio, poi aggiungi il sale.",
+    "Lascia lievitare coperto finché raddoppia: ci vorrà meno tempo del diretto, perché il prefermento ha già dato forza all'impasto.",
+    "Dai la forma al pane, lascialo lievitare ancora 30-40 minuti, poi infornalo a forno caldo: avrai una mollica più alveolata e un sapore più complesso del diretto."
+   ]
+  },
+  {
+   "id": "sys:pastella_fritti",
+   "titolo": "Pastella per fritti",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua_frizzante",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua frizzante molto fredda (o birra)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Metti la farina in una ciotola e versa l'acqua frizzante molto fredda poco alla volta, mescolando con una frusta, finché non ci sono grumi.",
+    "Aggiusta di sale e usala subito: più è fredda e appena fatta, più i fritti saranno leggeri e croccanti.",
+    "Immergici le verdure o il pesce da friggere e passali subito in olio caldo."
+   ]
+  },
+  {
+   "id": "sys:pastella_crespelle",
+   "titolo": "Pastella per crêpes e crespelle",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 300,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro fuso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sbatti le uova con il latte, poi aggiungi la farina setacciata a pioggia, mescolando con una frusta per evitare grumi.",
+    "Incorpora il burro fuso e il sale; lascia riposare l'impasto almeno 20 minuti.",
+    "Versa un mestolino di pastella in una padella antiaderente calda e leggermente unta, distribuiscila girando la padella, e cuoci la crêpe un minuto per lato."
+   ]
+  },
+  {
+   "id": "sys:gnocchi_patate_impasto",
+   "titolo": "Impasto per gnocchi di patate",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 60,
+   "difficolta": 2,
+   "conservazione": "verdure_cotte",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:patata",
+     "quantita": 1000,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Patate farinose"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Uovo (facoltativo, per un impasto più sodo)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 8,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Lessa le patate intere con la buccia, poi scolale e passale ancora calde con lo schiacciapatate.",
+    "Lascia intiepidire il purè, poi aggiungi la farina (e l'uovo se lo usi) e il sale, impastando appena il necessario per avere un composto omogeneo.",
+    "Forma dei filoncini, tagliali a pezzetti e, se vuoi, passali sui rebbi di una forchetta per fare le righe.",
+    "Cuoci i gnocchi in acqua bollente salata finché vengono a galla, poi scolali con un mestolo forato."
+   ]
+  },
+  {
+   "id": "sys:gnocchi_romana_impasto",
+   "titolo": "Impasto per gnocchi alla romana",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 45,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 1000,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:semola",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Semolino (semola di grano duro fine)"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:parmigiano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Parmigiano Reggiano"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:noce_moscata",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Noce moscata"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 8,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Porta a bollore il latte salato, poi versa la semola a pioggia mescolando con una frusta per evitare grumi.",
+    "Cuoci mescolando finché si addensa molto, per 8-10 minuti, poi togli dal fuoco.",
+    "Incorpora metà del burro, il parmigiano, i tuorli e la noce moscata, mescolando bene.",
+    "Versa il composto su un piano bagnato o in una teglia, livella a uno spessore di circa 1 cm e lascialo raffreddare; ritaglia dei dischi e disponili in una pirofila imburrata, pronti per essere gratinati in forno con il resto del burro e altro parmigiano."
+   ]
+  },
+  {
+   "id": "sys:gnocchi_ricotta_impasto",
+   "titolo": "Impasto per gnocchi di ricotta",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 30,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:ricotta",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ricotta"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:parmigiano",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Parmigiano Reggiano"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uovo"
+    },
+    {
+     "ingrediente_id": "ing:noce_moscata",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Noce moscata"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Lascia scolare bene la ricotta per eliminare il liquido in eccesso, poi lavorala con una forchetta in una ciotola.",
+    "Aggiungi la farina, il parmigiano, l'uovo, la noce moscata e il sale, mescolando appena il necessario per avere un composto omogeneo e morbido.",
+    "Forma delle piccole quenelle o dei filoncini tagliati a pezzetti, infarinandoli leggermente.",
+    "Cuoci i gnocchi in acqua bollente salata finché vengono a galla, poi scolali con un mestolo forato: sono più delicati di quelli di patate, maneggiali con cura."
+   ]
+  },
+  {
+   "id": "sys:pasta_choux_salata",
+   "titolo": "Pasta choux (per bignè salati)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 50,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 250,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 4,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Porta a bollore l'acqua con il burro e il sale.",
+    "Togli dal fuoco e versa la farina tutta insieme, mescolando energicamente finché si forma una palla che si stacca dalle pareti della pentola.",
+    "Rimetti un minuto sul fuoco basso per asciugare l'impasto, poi trasferiscilo in una ciotola e lascialo intiepidire.",
+    "Incorpora le uova una alla volta, mescolando bene dopo ognuna, finché l'impasto è lucido e liscio; formane dei bignè con un cucchiaio o un sac à poche e cuocili in forno caldo finché sono dorati e gonfi."
+   ]
+  },
+  {
+   "id": "sys:pan_di_spagna",
+   "titolo": "Pan di Spagna",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 60,
+   "difficolta": 2,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 6,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 180,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 180,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    }
+   ],
+   "passi": [
+    "Monta le uova con lo zucchero per almeno 10 minuti, finché il composto triplica di volume e diventa chiaro e spumoso (versandone un filo, deve lasciare una scia che non si affonda subito).",
+    "Setaccia la farina e incorporala poco alla volta con una spatola, mescolando dal basso verso l'alto per non far smontare il composto.",
+    "Versa in una tortiera imburrata e infarinata (o foderata di carta forno) e cuoci in forno già caldo a 170-180°C per 30-35 minuti, senza aprire il forno nei primi 20 minuti.",
+    "Fai la prova stecchino, poi lascia raffreddare completamente prima di sformare e tagliare a strati."
+   ]
+  },
+  {
+   "id": "sys:pasta_frolla",
+   "titolo": "Pasta frolla",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro freddo a cubetti"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Nel metodo classico, sabbia la farina con il burro freddo a pezzetti finché il composto diventa simile a una sabbia grossa.",
+    "Aggiungi lo zucchero, i tuorli, la scorza di limone e il sale, e impasta velocemente finché è omogeneo, senza scaldarlo troppo con le mani.",
+    "Forma un panetto, avvolgilo nella pellicola e lascialo riposare in frigo almeno 30 minuti.",
+    "In alternativa puoi montare prima il burro con lo zucchero (frolla «montata», più friabile) o lavorare il burro a crema con le dita senza mai scaldarlo (frolla «sablée»): la frolla «ovis mollis» aggiunge invece un uovo sodo passato al setaccio, per una consistenza che si sbriciola in bocca."
+   ]
+  },
+  {
+   "id": "sys:pasta_margherita",
+   "titolo": "Pasta margherita",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 60,
+   "difficolta": 2,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:amido_mais",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Amido di mais"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro fuso"
+    },
+    {
+     "ingrediente_id": "ing:lievito_dolci",
+     "quantita": 8,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito per dolci"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Monta le uova con lo zucchero finché il composto è chiaro, gonfio e spumoso.",
+    "Incorpora la farina, l'amido di mais e il lievito setacciati insieme, poco alla volta, mescolando delicatamente dal basso verso l'alto.",
+    "Aggiungi il burro fuso e tiepido a filo, e la scorza di limone se la usi, mescolando sempre con delicatezza per non smontare il composto.",
+    "Versa in una tortiera imburrata e infarinata e cuoci in forno caldo a 170°C per 40-45 minuti; fai la prova stecchino prima di sfornare."
+   ]
+  },
+  {
+   "id": "sys:pasta_biscotto",
+   "titolo": "Pasta biscotto (génoise)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 50,
+   "difficolta": 2,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro fuso"
+    }
+   ],
+   "passi": [
+    "Monta le uova con lo zucchero a bagnomaria, scaldando leggermente senza superare i 40°C, finché il composto triplica di volume e diventa chiaro e spumoso.",
+    "Togli dal bagnomaria e continua a montare finché si intiepidisce.",
+    "Incorpora la farina setacciata poco alla volta, mescolando dal basso verso l'alto, poi il burro fuso tiepido, con la stessa delicatezza.",
+    "Versa in una tortiera o su una teglia foderata (per rotoli e bisquit) e cuoci in forno caldo a 180°C per 15-20 minuti se in teglia sottile, 30-35 minuti in tortiera."
+   ]
+  },
+  {
+   "id": "sys:brioche",
+   "titolo": "Brioche (pasta lievitata dolce)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 240,
+   "difficolta": 3,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro morbido"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:lievito_birra",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito di birra"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 6,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sciogli il lievito nel latte tiepido con un cucchiaio di zucchero.",
+    "Impasta la farina con le uova, il resto dello zucchero e il latte con il lievito, finché ottieni un composto liscio.",
+    "Aggiungi il burro morbido a pezzetti poco alla volta, continuando a impastare finché è ben assorbito ed elastico, poi il sale.",
+    "Lascia lievitare coperto finché raddoppia (1-2 ore), poi forma le brioche, lasciale lievitare ancora 30-40 minuti e cuocile in forno caldo finché sono dorate: per un vero panettone serve invece un lievito madre e giorni di lievitazioni, ma questa versione rapida dà già una pasta soffice e profumata."
+   ]
+  },
+  {
+   "id": "sys:meringa_francese",
+   "titolo": "Meringa francese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 90,
+   "difficolta": 1,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albumi"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 240,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Monta gli albumi a neve ferma con le fruste.",
+    "Aggiungi lo zucchero poco alla volta, un cucchiaio alla volta, continuando a montare finché il composto è lucido, denso e lo zucchero è sciolto.",
+    "Forma dei mucchietti o delle meringhe con un cucchiaio o un sac à poche su una teglia foderata di carta forno.",
+    "Cuoci in forno a bassa temperatura (circa 90-100°C) per almeno 90 minuti, finché sono asciutte e si staccano facilmente dalla carta: è la meringa più semplice ma anche la meno stabile, da cuocere subito dopo averla montata."
+   ]
+  },
+  {
+   "id": "sys:meringa_italiana",
+   "titolo": "Meringa italiana",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 30,
+   "difficolta": 3,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albumi"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 240,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 60,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    }
+   ],
+   "passi": [
+    "Metti lo zucchero e l'acqua in un pentolino e porta a 121°C con un termometro da cucina (o finché, versandone una goccia in acqua fredda, forma una pallina morbida).",
+    "Quando lo sciroppo è quasi pronto, inizia a montare gli albumi a neve.",
+    "Versa lo sciroppo bollente a filo sugli albumi montati, continuando a montare a velocità alta, finché il composto si intiepidisce e diventa lucido e molto stabile.",
+    "È la meringa più stabile: cotta dallo sciroppo caldo, si può usare per farcire e decorare senza bisogno di cuocerla ulteriormente in forno, e anche come base per una crema al burro."
+   ]
+  },
+  {
+   "id": "sys:meringa_svizzera",
+   "titolo": "Meringa svizzera",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 40,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albumi"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 240,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Metti gli albumi e lo zucchero in una ciotola a bagnomaria, sopra l'acqua calda ma non bollente.",
+    "Mescola continuamente con una frusta finché lo zucchero è completamente sciolto e il composto è caldo al tatto (circa 60°C).",
+    "Togli dal bagnomaria e monta con le fruste elettriche finché il composto è denso, lucido e si è raffreddato.",
+    "È una meringa stabile a metà tra la francese e l'italiana, ottima per decorare e anche da passare un attimo al cannello per dorarla in superficie."
+   ]
+  },
+  {
+   "id": "sys:crema_pasticcera",
+   "titolo": "Crema pasticcera",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 25,
+   "difficolta": 1,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00 (o amido di mais)"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Scalda il latte con la scorza di limone, se la usi, senza farlo bollire.",
+    "In una ciotola sbatti i tuorli con lo zucchero finché sono chiari, poi incorpora la farina setacciata.",
+    "Versa il latte caldo a filo sul composto di uova, mescolando, poi rimetti tutto sul fuoco basso.",
+    "Cuoci mescolando continuamente finché si addensa, senza farla bollire a lungo; versala in una ciotola e copri con pellicola a contatto per farla raffreddare senza formare la pellicina."
+   ]
+  },
+  {
+   "id": "sys:crema_diplomatica",
+   "titolo": "Crema diplomatica (chantilly all'italiana)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 35,
+   "difficolta": 2,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 400,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:panna_montare",
+     "quantita": 300,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna fresca da montare"
+    },
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Zucchero a velo"
+    }
+   ],
+   "passi": [
+    "Prepara una crema pasticcera con latte, tuorli, zucchero e farina, come nella ricetta classica, e lasciala raffreddare completamente.",
+    "Monta la panna fresca, dolcificandola con lo zucchero a velo se la usi.",
+    "Incorpora la panna montata alla crema pasticcera freddissima, con una spatola, mescolando delicatamente dal basso verso l'alto per non farla smontare.",
+    "Usala per farcire bignè, torte e millefoglie: è più leggera e soffice della semplice crema pasticcera."
+   ]
+  },
+  {
+   "id": "sys:crema_chantilly",
+   "titolo": "Crema chantilly",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:panna_montare",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna fresca da montare"
+    },
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero a velo"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Metti la panna ben fredda in una ciotola fredda (anche il recipiente conta: più è freddo, meglio monta).",
+    "Monta con le fruste elettriche, aggiungendo lo zucchero a velo poco alla volta.",
+    "Continua a montare finché la panna è soda ma non separata (si vedono le righe delle fruste e si forma un «becco» quando le alzi).",
+    "Usala per farcire e decorare torte e dolci al cucchiaio, o per alleggerire altre creme."
+   ]
+  },
+  {
+   "id": "sys:crema_inglese",
+   "titolo": "Crema inglese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Scalda il latte con la scorza di limone, se la usi, senza farlo bollire.",
+    "Sbatti i tuorli con lo zucchero finché sono chiari e spumosi.",
+    "Versa il latte caldo a filo sui tuorli, mescolando, poi rimetti sul fuoco basso.",
+    "Cuoci mescolando continuamente, senza mai far bollire, finché la crema vela il cucchiaio (circa 82-84°C): a differenza della pasticcera non contiene farina, resta fluida e si serve come salsa, anche fredda."
+   ]
+  },
+  {
+   "id": "sys:crema_al_burro",
+   "titolo": "Crema al burro",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 30,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro morbido"
+    },
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero a velo"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova intere"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Metti le uova e lo zucchero a velo in una ciotola a bagnomaria e scaldali, mescolando, finché il composto è caldo al tatto (circa 60°C) e lo zucchero è sciolto: questo passaggio pastorizza le uova.",
+    "Togli dal bagnomaria e monta con le fruste finché il composto è chiaro, denso e si è raffreddato.",
+    "Aggiungi il burro morbido a pezzetti, poco alla volta, continuando a montare finché la crema è liscia, soffice e omogenea.",
+    "Usala per farcire e ricoprire torte; se dovesse separarsi, continua a montare: tornerà liscia."
+   ]
+  },
+  {
+   "id": "sys:crema_frangipane",
+   "titolo": "Crema frangipane",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro morbido"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:mandorle",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Mandorle (farina di mandorle)"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Farina 00"
+    }
+   ],
+   "passi": [
+    "Lavora il burro morbido con lo zucchero finché è cremoso.",
+    "Aggiungi le uova, una alla volta, mescolando bene dopo ognuna.",
+    "Incorpora le mandorle macinate (e la farina se la usi), mescolando solo il necessario per amalgamare.",
+    "Usala per farcire crostate e torte prima di infornarle: cuoce insieme alla base, gonfiandosi e dorandosi."
+   ]
+  },
+  {
+   "id": "sys:crema_chiboust",
+   "titolo": "Crema chiboust",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 45,
+   "difficolta": 3,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 400,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 230,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero (diviso tra crema e meringa)"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:gelatina",
+     "quantita": 6,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Colla di pesce"
+    },
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albumi (per la meringa)"
+    }
+   ],
+   "passi": [
+    "Prepara una crema pasticcera con il latte, i tuorli, 80 g di zucchero e la farina, come nella ricetta classica.",
+    "Ammolla la gelatina in acqua fredda, strizzala e sciogliila nella crema pasticcera ancora calda.",
+    "Prepara una meringa italiana con gli albumi e il resto dello zucchero (sciroppo portato a 121°C versato sugli albumi montati).",
+    "Incorpora la meringa italiana alla crema calda, con una spatola, mescolando delicatamente dal basso verso l'alto; fai rapprendere in frigo prima di usarla per farcire bignè e Saint-Honoré."
+   ]
+  },
+  {
+   "id": "sys:crema_mousseline",
+   "titolo": "Crema mousseline",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 30,
+   "difficolta": 2,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 400,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro morbido"
+    }
+   ],
+   "passi": [
+    "Prepara una crema pasticcera con il latte, i tuorli, lo zucchero e la farina, come nella ricetta classica, e lasciala raffreddare completamente.",
+    "Monta metà del burro morbido con le fruste finché è chiaro e spumoso.",
+    "Incorpora la crema pasticcera freddissima, un cucchiaio alla volta, continuando a montare.",
+    "Aggiungi il resto del burro morbido a pezzetti e monta ancora finché la crema è liscia, soffice e omogenea: si usa per farcire torte come il fraisier."
+   ]
+  },
+  {
+   "id": "sys:crema_mascarpone",
+   "titolo": "Crema al mascarpone",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:mascarpone",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Mascarpone"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli (o uova intere pastorizzate)"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:panna_montare",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Panna fresca da montare"
+    }
+   ],
+   "passi": [
+    "Sbatti i tuorli con lo zucchero finché sono chiari e spumosi.",
+    "Incorpora il mascarpone, un cucchiaio alla volta, mescolando con una spatola finché il composto è liscio e omogeneo.",
+    "Se vuoi una crema più soffice, monta la panna e incorporala delicatamente a fine lavorazione.",
+    "Usala per farcire il tiramisù o altri dolci al cucchiaio; contenendo uova crude, consumala in giornata e tienila in frigo."
+   ]
+  },
+  {
+   "id": "sys:ganache",
+   "titolo": "Ganache",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cioccolato",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cioccolato fondente (o al latte, con più cioccolato e meno panna)"
+    },
+    {
+     "ingrediente_id": "ing:panna",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna da cucina (o panna fresca)"
+    }
+   ],
+   "passi": [
+    "Spezzetta il cioccolato e mettilo in una ciotola.",
+    "Scalda la panna finché inizia a sobbollire, poi versala sul cioccolato.",
+    "Lascia riposare un minuto, poi mescola dal centro verso l'esterno finché il cioccolato è completamente sciolto e il composto è lucido e omogeneo.",
+    "Per una ganache al latte o bianca usa più cioccolato (al latte o bianco) e meno panna, perché sono più dolci e morbidi; lasciala intiepidire prima di usarla per farcire, glassare o montare come una panna."
+   ]
+  },
+  {
+   "id": "sys:lemon_curd",
+   "titolo": "Lemon curd",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 180,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Limoni (scorza e succo)"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova intere (o tuorli, per una crema più densa)"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    }
+   ],
+   "passi": [
+    "Grattugia la scorza dei limoni e spremine il succo.",
+    "In un pentolino mescola le uova con lo zucchero, poi aggiungi il succo e la scorza di limone.",
+    "Cuoci a fuoco basso, mescolando continuamente, finché il composto si addensa, senza farlo bollire.",
+    "Togli dal fuoco e incorpora il burro a pezzetti, mescolando finché è sciolto; versa in un vasetto e lascia raffreddare: si conserva in frigo qualche giorno."
+   ]
+  },
+  {
+   "id": "sys:bagna_dolci",
+   "titolo": "Bagna per dolci",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:caffe",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Caffè (per un espresso, o più a piacere)"
+    }
+   ],
+   "passi": [
+    "Prepara un caffè (o usane uno già pronto) e sciogli lo zucchero mentre è ancora caldo.",
+    "Allunga con l'acqua fino alla quantità che ti serve e lascia raffreddare completamente prima di usarla.",
+    "Bagna leggermente gli strati di pan di Spagna o i savoiardi con un pennello o un cucchiaio, senza inzupparli troppo.",
+    "Se in casa c'è un liquore come rum o alchermes, se ne può aggiungere un cucchiaio alla bagna fredda, per un gusto più deciso."
+   ]
+  },
+  {
+   "id": "sys:caramello_secco",
+   "titolo": "Caramello a secco",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 10,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Versa lo zucchero in un pentolino antiaderente, a fuoco medio, senza aggiungere acqua.",
+    "Lascia sciogliere lo zucchero senza mescolarlo troppo, inclinando il pentolino se serve per farlo scogliere in modo uniforme.",
+    "Quando è completamente sciolto e ha un colore ambrato, togli subito dal fuoco: continua a scurirsi anche fuori dal fuoco.",
+    "Usalo subito, perché si solidifica in fretta mano a mano che si raffredda."
+   ]
+  },
+  {
+   "id": "sys:caramello_umido",
+   "titolo": "Caramello a umido",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 60,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    }
+   ],
+   "passi": [
+    "Metti lo zucchero e l'acqua in un pentolino e scalda a fuoco medio, senza mescolare.",
+    "Lascia bollire finché il liquido assume un colore ambrato, bagnando i bordi del pentolino con un pennello inumidito per evitare che si formino cristalli.",
+    "Togli dal fuoco appena ha il colore giusto: continua a scurirsi anche fuori dal fuoco.",
+    "È più facile da controllare del caramello a secco, perché l'acqua rallenta la cottura; usalo subito o versalo su una teglia per farlo solidificare."
+   ]
+  },
+  {
+   "id": "sys:ghiaccia_reale",
+   "titolo": "Ghiaccia reale",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero a velo"
+    },
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albume (circa 1)"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Succo di limone"
+    }
+   ],
+   "passi": [
+    "Setaccia bene lo zucchero a velo per evitare grumi.",
+    "Sbatti leggermente l'albume in una ciotola, poi incorpora lo zucchero a velo poco alla volta, mescolando con un cucchiaio o le fruste a bassa velocità.",
+    "Continua finché il composto è denso, lucido e bianco, e si stacca a nastro quando lo alzi col cucchiaio; se vuoi, aggiungi qualche goccia di limone per renderla più bianca e lucida.",
+    "Usala subito con un sac à poche per decorare biscotti e dolci, o copri la ciotola con un panno umido perché non secchi mentre lavori."
+   ]
+  },
+  {
+   "id": "sys:fondente_zucchero",
+   "titolo": "Fondente di zucchero",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Succo di limone"
+    }
+   ],
+   "passi": [
+    "Metti lo zucchero e l'acqua in un pentolino e porta a bollore, senza mescolare, finché raggiunge circa 115°C (o finché, versandone una goccia in acqua fredda, forma una pallina morbida); qualche goccia di limone aiuta a evitare che cristallizzi.",
+    "Versa lo sciroppo su un piano di marmo o in una teglia bagnata e lascialo intiepidire, senza toccarlo, finché si forma una pellicina in superficie.",
+    "Lavoralo con una spatola, raccogliendolo e stendendolo più volte, finché diventa bianco, opaco e compatto.",
+    "Impastalo brevemente con le mani finché è liscio, poi conservalo avvolto nella pellicola: scaldandolo a bagnomaria torna liquido e lucido, pronto per glassare dolci e bignè."
+   ]
+  },
+  {
+   "id": "sys:gelatina_dolce",
+   "titolo": "Gelatina dolce (aspic)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:gelatina",
+     "quantita": 12,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Colla di pesce"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua (o succo di frutta)"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Ammolla la gelatina in acqua fredda per 10 minuti, poi strizzala bene.",
+    "Scalda il liquido che hai scelto (acqua, succo di frutta o un infuso) con lo zucchero, senza farlo bollire.",
+    "Sciogli la gelatina strizzata nel liquido caldo, mescolando finché è completamente sciolta.",
+    "Versa negli stampini e lascia rapprendere in frigo per almeno 3-4 ore prima di sformare."
+   ]
+  },
+  {
+   "id": "sys:pralinato",
+   "titolo": "Pralinato",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:nocciole",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Nocciole (o mandorle, anche miste)"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Tosta le nocciole in forno o in padella finché sono dorate e profumate.",
+    "Prepara un caramello a secco con lo zucchero, portandolo a un bel colore ambrato.",
+    "Versa le nocciole tostate nel caramello, mescola velocemente per ricoprirle, poi versa tutto su carta forno e lascia raffreddare completamente.",
+    "Rompi la lastra ottenuta e frullala, anche a lungo per un pralinato liquido tipo pasta, finché raggiunge la consistenza che preferisci, da granella grossa a crema."
+   ]
+  },
+  {
+   "id": "sys:gianduia",
+   "titolo": "Gianduia",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 25,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:nocciole",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Nocciole"
+    },
+    {
+     "ingrediente_id": "ing:cioccolato_latte",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cioccolato al latte"
+    },
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Zucchero a velo"
+    }
+   ],
+   "passi": [
+    "Tosta le nocciole in forno finché sono dorate, poi lasciale intiepidire e strofinale tra le mani (o in un panno) per togliere la pellicina.",
+    "Frullale a lungo, anche aggiungendo lo zucchero a velo, finché diventano una pasta liscia (ci vuole qualche minuto, prima saranno granulose).",
+    "Fondi il cioccolato al latte a bagnomaria o a basse potenze nel microonde.",
+    "Incorpora la pasta di nocciole al cioccolato fuso, mescolando finché il composto è omogeneo e lucido; versalo in uno stampo e lascialo raffreddare e solidificare."
+   ]
   }
  ]
 }

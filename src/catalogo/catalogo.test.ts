@@ -14,7 +14,7 @@ describe('catalogo di sistema pubblicato', () => {
   });
 
   it('ha le ricette e gli ingredienti attesi dal vecchio Mastercook', () => {
-    expect(c.ricette).toHaveLength(222);
+    expect(c.ricette).toHaveLength(300);
     expect(c.ingredienti.length).toBeGreaterThan(400);
     expect(new Set(c.ricette.map((r) => r.categoria))).toEqual(new Set(['antipasto', 'primo', 'secondo', 'contorno', 'piatto_unico', 'dolce', 'colazione', 'base']));
   });
@@ -22,7 +22,20 @@ describe('catalogo di sistema pubblicato', () => {
   it('le ricette nate in Mastercook 2.0 sono nel catalogo e nella loro migrazione, uguali', () => {
     for (const r of nuove.ricette) expect(c.ricette.find((x) => x.id === r.id)).toEqual(r);
     // Ogni gruppo di ricette nuove ha la sua migrazione: insieme, nell'ordine, devono dare ricette-nuove.json.
-    const migrazioni = ['20261115000000_pizze.sql', '20261115000100_verdure_ripiene_carne.sql', '20261115000200_besciamella.sql', '20261115001700_fagioli_cannellini_patate.sql'];
+    const migrazioni = [
+      '20261115000000_pizze.sql',
+      '20261115000100_verdure_ripiene_carne.sql',
+      '20261115000200_besciamella.sql',
+      '20261115001700_fagioli_cannellini_patate.sql',
+      '20261205080000_brodi.sql',
+      '20261205090000_brodi_e_fondi.sql',
+      '20261205100000_soffritti_basi_aromatiche.sql',
+      '20261205110000_salse_e_sughi.sql',
+      '20261205120000_impasti_salati.sql',
+      '20261205130000_dolci_impasti_base.sql',
+      '20261205140000_dolci_creme_base.sql',
+      '20261205150000_dolci_altre_preparazioni.sql',
+    ];
     const caricate = migrazioni.flatMap((f) => {
       const sql = readFileSync(resolve(import.meta.dirname, '../../supabase/migrations', f), 'utf8');
       return (JSON.parse(sql.split('$catalogo$')[1]) as { ricette: unknown[] }).ricette;
