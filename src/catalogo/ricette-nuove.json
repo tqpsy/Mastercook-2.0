@@ -3706,6 +3706,839 @@
     "Aggiungi la passata, sala e lascia cuocere scoperto a fuoco basso per 40-50 minuti, mescolando di tanto in tanto.",
     "È un sugo «finto» perché, grazie al soffritto cotto a lungo, ha la ricchezza di un ragù pur essendo senza carne."
    ]
+  },
+  {
+   "id": "sys:pasta_fresca_uovo",
+   "titolo": "Pasta fresca all'uovo",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 40,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00 (o metà semola)"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    }
+   ],
+   "passi": [
+    "Versa la farina a fontana sulla spianatoia e rompi le uova al centro.",
+    "Incorpora la farina alle uova con una forchetta, poi impasta con le mani finché ottieni un composto liscio e omogeneo, per circa 10 minuti.",
+    "Forma una palla, avvolgila nella pellicola e lasciala riposare in frigo almeno 30 minuti.",
+    "Stendi la pasta con il mattarello o con la macchina per la pasta, sottile, e taglia la forma che preferisci (tagliatelle, lasagne, ravioli...)."
+   ]
+  },
+  {
+   "id": "sys:pasta_fresca_semola",
+   "titolo": "Pasta fresca di semola (acqua e farina)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 40,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:semola",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Semola di grano duro"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 180,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua tiepida"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Versa la semola a fontana e sciogli il sale nell'acqua tiepida.",
+    "Versa l'acqua poco alla volta al centro e impasta finché ottieni un composto sodo ed elastico, per circa 10 minuti.",
+    "Forma una palla, coprila con un panno e lasciala riposare 20-30 minuti.",
+    "Lavora piccoli pezzi di impasto per formare orecchiette, cavatelli o altre paste tipiche del sud, senza bisogno della macchina."
+   ]
+  },
+  {
+   "id": "sys:pasta_brisee",
+   "titolo": "Pasta brisée",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 125,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro freddo a cubetti"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 60,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua ghiacciata"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Metti la farina e il sale in una ciotola, aggiungi il burro freddo a pezzetti e sfregalo velocemente con le dita finché il composto diventa sabbioso.",
+    "Aggiungi l'acqua ghiacciata poco alla volta e impasta appena il necessario per formare un panetto compatto, senza lavorarlo troppo.",
+    "Avvolgilo nella pellicola e lascialo riposare in frigo almeno 30 minuti prima di stenderlo.",
+    "Usala per torte salate, quiche e tartellette."
+   ]
+  },
+  {
+   "id": "sys:pasta_sfoglia",
+   "titolo": "Pasta sfoglia",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 90,
+   "difficolta": 3,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro freddo, per la pasta e per il panetto"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 120,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua fredda"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Impasta farina, sale, un quarto del burro e l'acqua fredda finché ottieni un panetto liscio; avvolgilo e lascialo riposare in frigo 30 minuti.",
+    "Appiattisci il resto del burro freddo in un quadrato e avvolgilo nella pellicola; lascialo in frigo.",
+    "Stendi il panetto, mettici al centro il panetto di burro e chiudilo a pacchetto; esegui 4-6 giri (piega, gira di 90°, stendi di nuovo), facendo riposare 20-30 minuti in frigo tra un giro e l'altro.",
+    "Dopo l'ultimo giro lasciala riposare almeno un'ora prima di stenderla e usarla."
+   ]
+  },
+  {
+   "id": "sys:pasta_frolla_salata",
+   "titolo": "Pasta frolla salata",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 125,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro freddo a cubetti"
+    },
+    {
+     "ingrediente_id": "ing:parmigiano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Parmigiano Reggiano"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uovo"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 4,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sabbia la farina con il burro freddo e il parmigiano finché il composto diventa sabbioso.",
+    "Aggiungi l'uovo e il sale e impasta velocemente, senza scaldare troppo l'impasto, finché è omogeneo.",
+    "Forma un panetto, avvolgilo nella pellicola e lascialo riposare in frigo almeno 30 minuti.",
+    "Usala per basi di torte salate e quiche."
+   ]
+  },
+  {
+   "id": "sys:pasta_matta",
+   "titolo": "Pasta matta",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 150,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Metti la farina a fontana, versa al centro l'acqua, l'olio e il sale.",
+    "Impasta finché ottieni un composto liscio ed elastico, per circa 5-8 minuti.",
+    "Forma una palla, coprila e lasciala riposare 15-20 minuti.",
+    "Stendila sottile: non serve il burro né tempi lunghi di riposo, è pronta per torte salate rustiche."
+   ]
+  },
+  {
+   "id": "sys:pasta_pizza_focaccia",
+   "titolo": "Pasta per pizza / focaccia",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 180,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 320,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:lievito_birra",
+     "quantita": 7,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito di birra"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 20,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sciogli il lievito in parte dell'acqua tiepida.",
+    "Metti la farina in una ciotola, aggiungi l'acqua con il lievito e impasta; unisci il resto dell'acqua, l'olio e per ultimo il sale.",
+    "Impasta finché ottieni un composto liscio ed elastico, poi lascialo lievitare coperto, in un luogo tiepido, per almeno 2 ore o finché raddoppia.",
+    "Stendila nella teglia: più sottile e cotta subito per la pizza, più spessa, con una seconda lievitazione di 30-40 minuti in teglia, per la focaccia."
+   ]
+  },
+  {
+   "id": "sys:pane_diretto",
+   "titolo": "Impasto per pane diretto",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 180,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 320,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:lievito_birra",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito di birra"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sciogli il lievito in un po' di acqua tiepida.",
+    "Impasta la farina con l'acqua (con il lievito sciolto) finché ottieni un composto liscio, poi aggiungi il sale e continua a impastare.",
+    "Lascia lievitare coperto, in un luogo tiepido, per circa 2 ore o finché raddoppia.",
+    "Dai la forma al pane, lascialo lievitare ancora 30-40 minuti, poi infornalo a forno caldo."
+   ]
+  },
+  {
+   "id": "sys:pane_indiretto",
+   "titolo": "Impasto per pane indiretto (con biga o poolish)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 720,
+   "difficolta": 3,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 320,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:lievito_birra",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito di birra"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "La sera prima prepara il prefermento: mescola un terzo della farina con un terzo dell'acqua e un pizzico di lievito (biga, più asciutta, o poolish, più liquido e con pari peso di farina e acqua) e lascialo maturare a temperatura ambiente per 12-16 ore.",
+    "Il giorno dopo impasta il prefermento con la farina e l'acqua rimanenti finché ottieni un composto liscio, poi aggiungi il sale.",
+    "Lascia lievitare coperto finché raddoppia: ci vorrà meno tempo del diretto, perché il prefermento ha già dato forza all'impasto.",
+    "Dai la forma al pane, lascialo lievitare ancora 30-40 minuti, poi infornalo a forno caldo: avrai una mollica più alveolata e un sapore più complesso del diretto."
+   ]
+  },
+  {
+   "id": "sys:pastella_fritti",
+   "titolo": "Pastella per fritti",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:acqua_frizzante",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua frizzante molto fredda (o birra)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Metti la farina in una ciotola e versa l'acqua frizzante molto fredda poco alla volta, mescolando con una frusta, finché non ci sono grumi.",
+    "Aggiusta di sale e usala subito: più è fredda e appena fatta, più i fritti saranno leggeri e croccanti.",
+    "Immergici le verdure o il pesce da friggere e passali subito in olio caldo."
+   ]
+  },
+  {
+   "id": "sys:pastella_crespelle",
+   "titolo": "Pastella per crêpes e crespelle",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 300,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro fuso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sbatti le uova con il latte, poi aggiungi la farina setacciata a pioggia, mescolando con una frusta per evitare grumi.",
+    "Incorpora il burro fuso e il sale; lascia riposare l'impasto almeno 20 minuti.",
+    "Versa un mestolino di pastella in una padella antiaderente calda e leggermente unta, distribuiscila girando la padella, e cuoci la crêpe un minuto per lato."
+   ]
+  },
+  {
+   "id": "sys:gnocchi_patate_impasto",
+   "titolo": "Impasto per gnocchi di patate",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 60,
+   "difficolta": 2,
+   "conservazione": "verdure_cotte",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:patata",
+     "quantita": 1000,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Patate farinose"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Uovo (facoltativo, per un impasto più sodo)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 8,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Lessa le patate intere con la buccia, poi scolale e passale ancora calde con lo schiacciapatate.",
+    "Lascia intiepidire il purè, poi aggiungi la farina (e l'uovo se lo usi) e il sale, impastando appena il necessario per avere un composto omogeneo.",
+    "Forma dei filoncini, tagliali a pezzetti e, se vuoi, passali sui rebbi di una forchetta per fare le righe.",
+    "Cuoci i gnocchi in acqua bollente salata finché vengono a galla, poi scolali con un mestolo forato."
+   ]
+  },
+  {
+   "id": "sys:gnocchi_romana_impasto",
+   "titolo": "Impasto per gnocchi alla romana",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 45,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 1000,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:semola",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Semolino (semola di grano duro fine)"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:parmigiano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Parmigiano Reggiano"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:noce_moscata",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Noce moscata"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 8,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Porta a bollore il latte salato, poi versa la semola a pioggia mescolando con una frusta per evitare grumi.",
+    "Cuoci mescolando finché si addensa molto, per 8-10 minuti, poi togli dal fuoco.",
+    "Incorpora metà del burro, il parmigiano, i tuorli e la noce moscata, mescolando bene.",
+    "Versa il composto su un piano bagnato o in una teglia, livella a uno spessore di circa 1 cm e lascialo raffreddare; ritaglia dei dischi e disponili in una pirofila imburrata, pronti per essere gratinati in forno con il resto del burro e altro parmigiano."
+   ]
+  },
+  {
+   "id": "sys:gnocchi_ricotta_impasto",
+   "titolo": "Impasto per gnocchi di ricotta",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 30,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:ricotta",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ricotta"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:parmigiano",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Parmigiano Reggiano"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uovo"
+    },
+    {
+     "ingrediente_id": "ing:noce_moscata",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Noce moscata"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Lascia scolare bene la ricotta per eliminare il liquido in eccesso, poi lavorala con una forchetta in una ciotola.",
+    "Aggiungi la farina, il parmigiano, l'uovo, la noce moscata e il sale, mescolando appena il necessario per avere un composto omogeneo e morbido.",
+    "Forma delle piccole quenelle o dei filoncini tagliati a pezzetti, infarinandoli leggermente.",
+    "Cuoci i gnocchi in acqua bollente salata finché vengono a galla, poi scolali con un mestolo forato: sono più delicati di quelli di patate, maneggiali con cura."
+   ]
+  },
+  {
+   "id": "sys:pasta_choux_salata",
+   "titolo": "Pasta choux (per bignè salati)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 50,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 250,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 4,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Porta a bollore l'acqua con il burro e il sale.",
+    "Togli dal fuoco e versa la farina tutta insieme, mescolando energicamente finché si forma una palla che si stacca dalle pareti della pentola.",
+    "Rimetti un minuto sul fuoco basso per asciugare l'impasto, poi trasferiscilo in una ciotola e lascialo intiepidire.",
+    "Incorpora le uova una alla volta, mescolando bene dopo ognuna, finché l'impasto è lucido e liscio; formane dei bignè con un cucchiaio o un sac à poche e cuocili in forno caldo finché sono dorati e gonfi."
+   ]
   }
  ]
 }
