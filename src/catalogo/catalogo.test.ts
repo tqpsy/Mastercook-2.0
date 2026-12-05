@@ -14,7 +14,7 @@ describe('catalogo di sistema pubblicato', () => {
   });
 
   it('ha le ricette e gli ingredienti attesi dal vecchio Mastercook', () => {
-    expect(c.ricette).toHaveLength(235);
+    expect(c.ricette).toHaveLength(241);
     expect(c.ingredienti.length).toBeGreaterThan(400);
     expect(new Set(c.ricette.map((r) => r.categoria))).toEqual(new Set(['antipasto', 'primo', 'secondo', 'contorno', 'piatto_unico', 'dolce', 'colazione', 'base']));
   });
@@ -29,6 +29,7 @@ describe('catalogo di sistema pubblicato', () => {
       '20261115001700_fagioli_cannellini_patate.sql',
       '20261205080000_brodi.sql',
       '20261205090000_brodi_e_fondi.sql',
+      '20261205100000_soffritti_basi_aromatiche.sql',
     ];
     const caricate = migrazioni.flatMap((f) => {
       const sql = readFileSync(resolve(import.meta.dirname, '../../supabase/migrations', f), 'utf8');
