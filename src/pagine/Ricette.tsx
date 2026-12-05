@@ -22,12 +22,12 @@ import { type DatiMenu, nomeCategoria, useDatiMenu } from '../dati/menu';
 import { toltiDellaPortata } from './Senza';
 import { BottoniModo, BottoniSegno, CercaRicetta, type FiltroIngredienti, MODI, type Segno, SEGNI } from '../ui/FiltriRicetta';
 import { haPrincipale, usaIngrediente } from '../dominio/principale';
-import { daUsarePresto, oggi, scadutoVero, type TipoData } from '../dominio/scadenze';
+import { daUsarePresto, ingredientiDaUsarePresto, oggi, scadutoVero, type TipoData } from '../dominio/scadenze';
 import { type ModoSuggerimento, type Segni, segniDa, suggerisci, ultimeVolte } from '../dominio/suggerimenti';
 import { useLargo } from './menu/gesti';
 
 const PAGINA = 40;
-const TEMPI = [
+export const TEMPI: { valore: number; nome: string }[] = [
   { valore: 20, nome: '≤ 20 min' },
   { valore: 40, nome: '≤ 40 min' },
   { valore: 60, nome: '≤ 1 ora' },
@@ -243,6 +243,10 @@ function ColonnaFiltriRicette({
   cucine,
   archiviate,
   cambiaArchiviate,
+  scadenza,
+  cambiaScadenza,
+  numeroUrgenti,
+  nomiUrgenti,
 }: {
   categoria: Categoria | null;
   cambiaCategoria: (c: Categoria | null) => void;
@@ -260,6 +264,10 @@ function ColonnaFiltriRicette({
   cucine: Cucina[];
   archiviate: boolean;
   cambiaArchiviate: (a: boolean) => void;
+  scadenza: boolean;
+  cambiaScadenza: (s: boolean) => void;
+  numeroUrgenti: number;
+  nomiUrgenti: string[];
 }) {
   return (
     <div className="colonna-filtri">
@@ -298,6 +306,11 @@ function ColonnaFiltriRicette({
           <button aria-pressed={archiviate} onClick={() => cambiaArchiviate(!archiviate)}>
             🗄️ Anche archiviate
           </button>
+          {numeroUrgenti > 0 && (
+            <button className="scadenza" aria-pressed={scadenza} title={`Scadono presto: ${nomiUrgenti.join(', ')}`} onClick={() => cambiaScadenza(!scadenza)}>
+              ⏰ In scadenza ({numeroUrgenti})
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -323,9 +336,16 @@ export function Ricette() {
   const menu = useDatiMenu(vista);
   const [origine, setOrigine] = useState<'tutte' | 'famiglia'>('tutte');
   const [archiviate, setArchiviate] = useState(false);
+  const [scadenza, setScadenza] = useState(false);
   const [quante, setQuante] = useState(PAGINA);
   const [aperta, setAperta] = useState<string | null>(null);
   const [bozza, setBozza] = useState<Bozza | null>(null);
+
+  // Cosa sta per scadere (ing:avanzo escluso: è un segnaposto, non un ingrediente vero), per il filtro ⏰.
+  const giornoOggi = oggi();
+  const inScadenza = useMemo(() => ingredientiDaUsarePresto(lotti, giornoOggi).filter((l) => l.ingrediente_id !== 'ing:avanzo'), [lotti, giornoOggi]);
+  const idUrgenti = useMemo(() => inScadenza.map((l) => l.ingrediente_id), [inScadenza]);
+  const nomiUrgenti = useMemo(() => (indice ? inScadenza.map((l) => indice.nome(l.ingrediente_id)) : []), [inScadenza, indice]);
 
   const conVincoli = vincoli.length > 0;
   const filtrate = useMemo(
@@ -334,8 +354,9 @@ export function Ricette() {
         ? filtra(indice, { testo, categoria, cucina, minuti, inCasa: null, origine, archiviate })
             .filter((r) => haPrincipale(indice, r, ingredienti.principale) && usaIngrediente(indice, r, ingredienti.ingrediente))
             .filter((r) => (segno === 'preferita' ? segni.preferite.has(r.id) : segno === 'ospiti' ? segni.perOspiti.has(r.id) : true))
+            .filter((r) => !scadenza || idUrgenti.some((id) => usaIngrediente(indice, r, id)))
         : [],
-    [indice, testo, categoria, cucina, minuti, origine, archiviate, ingredienti, segno, segni],
+    [indice, testo, categoria, cucina, minuti, origine, archiviate, ingredienti, segno, segni, scadenza, idUrgenti],
   );
   // Suggerite: in ordine di suggerimento, con il perché; fuori quelle non adatte a qualcuno della famiglia.
   const suggerite = useMemo(() => {
@@ -358,7 +379,7 @@ export function Ricette() {
 
   if (!vista.pronta || !indice) return <p className="tenue">Sto caricando le ricette…</p>;
   const ricetta = aperta ? indice.perId.get(aperta) : undefined;
-  const filtriAttivi = !!(cucina || minuti || origine !== 'tutte' || archiviate);
+  const filtriAttivi = !!(cucina || minuti || origine !== 'tutte' || archiviate || scadenza);
 
   return (
     <>
@@ -387,6 +408,10 @@ export function Ricette() {
             cucine={indice.catalogo.cucine}
             archiviate={archiviate}
             cambiaArchiviate={(a) => (setArchiviate(a), setQuante(PAGINA))}
+            scadenza={scadenza}
+            cambiaScadenza={(s) => (setScadenza(s), setQuante(PAGINA))}
+            numeroUrgenti={idUrgenti.length}
+            nomiUrgenti={nomiUrgenti}
           />
         )}
         <div className={largo ? 'colonna-risultati' : undefined}>
@@ -432,6 +457,11 @@ export function Ricette() {
                   <button aria-pressed={archiviate} onClick={() => setArchiviate(!archiviate)}>
                     🗄️ Anche archiviate
                   </button>
+                  {idUrgenti.length > 0 && (
+                    <button className="scadenza" aria-pressed={scadenza} title={`Scadono presto: ${nomiUrgenti.join(', ')}`} onClick={() => setScadenza(!scadenza)}>
+                      ⏰ In scadenza ({idUrgenti.length})
+                    </button>
+                  )}
                 </div>
               </details>
             </>

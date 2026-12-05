@@ -4448,6 +4448,24 @@ details.sezione {
   font-size: 1.5rem;
   font-weight: 700;
 }
+.schermo-navigazione-settimana {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.schermo-navigazione-settimana .bottone.tondo {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  flex: none;
+}
+.schermo-torna-oggi {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+}
 .schermo-orologio {
   text-align: right;
   flex: none;
