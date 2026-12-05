@@ -33,7 +33,7 @@ import { VoceSalvataggio } from '../ui/StatoSync';
 import { Icona, IconaRaccolta } from '../ui/Icona';
 import { leggiCollegamento, salvaSulDrive, scriviCollegamento } from '../dati/copiaDrive';
 import { collegaDrive, scollegaDrive, tokenValido } from '../piattaforma/drive';
-import { abilitaNotifichePush, disabilitaNotifichePush, statoNotifichePush } from '../piattaforma/notifichePush';
+import { abilitaNotifichePush, disabilitaNotifichePush, provaNotificaPush, statoNotifichePush } from '../piattaforma/notifichePush';
 import { useStatoCopia } from '../ui/CopiaAutomatica';
 import { SpiegazioneDrive, spiegaErroreDrive } from '../ui/Drive';
 import { Ripristino } from '../ui/Ripristino';
@@ -740,6 +740,19 @@ function NotificheRaccolta() {
     }
   }
 
+  async function prova() {
+    setAttivando(true);
+    setMessaggio(null);
+    try {
+      const esito = await provaNotificaPush();
+      if (esito === 'inviata') setMessaggio('Mandata: dovrebbe arrivare a momenti.');
+      if (esito === 'non_iscritto') setMessaggio('Questo dispositivo non risulta iscritto: riattivalo.');
+      if (esito === 'errore') setMessaggio('Non sono riuscito a mandarla: riprova.');
+    } finally {
+      setAttivando(false);
+    }
+  }
+
   function salvaOrari(orari: string[]) {
     void esegui('imposta_notifiche_raccolta', { orari });
   }
@@ -751,9 +764,14 @@ function NotificheRaccolta() {
         La sera prima, agli orari qui sotto: cosa portare fuori per il giorno dopo.
       </p>
       {stato?.iscritto ? (
-        <button className="bottone piccolo" disabled={attivando} onClick={() => void disattiva()}>
-          Disattiva su questo dispositivo
-        </button>
+        <>
+          <button className="bottone piccolo" disabled={attivando} onClick={() => void disattiva()}>
+            Disattiva su questo dispositivo
+          </button>{' '}
+          <button className="bottone piccolo" disabled={attivando} onClick={() => void prova()}>
+            Manda una prova
+          </button>
+        </>
       ) : (
         <button className="bottone piccolo" disabled={attivando} onClick={() => void attiva()}>
           Attiva su questo dispositivo
