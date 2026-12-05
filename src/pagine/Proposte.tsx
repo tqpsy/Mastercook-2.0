@@ -285,7 +285,7 @@ export function IdeePerPasto({
   }, [indice, dati, data, categoria, contesto, filtro]);
   const [quale, setQuale] = useState(0);
   // Cambiando i filtri si riparte dalla migliore.
-  const chiave = `${filtro.categoria ?? ''}|${filtro.principale ?? ''}|${filtro.ingrediente ?? ''}|${filtro.segno ?? ''}|${filtro.modo}`;
+  const chiave = `${filtro.categoria ?? ''}|${filtro.principale ?? ''}|${filtro.ingrediente ?? ''}|${filtro.cucina ?? ''}|${filtro.segno ?? ''}|${filtro.modo}`;
   const [ultima, setUltima] = useState(chiave);
   if (ultima !== chiave) {
     setUltima(chiave);
@@ -322,7 +322,7 @@ export function IdeePerPasto({
         <p className="tenue" style={{ margin: '4px 0 0' }}>
           {filtro.modo === 'casa'
             ? 'Con ciò che c’è in casa non si fa niente di adatto (manca troppo): prova «📖 Dal ricettario».'
-            : filtro.categoria || filtro.principale || filtro.ingrediente || filtro.segno
+            : filtro.categoria || filtro.principale || filtro.ingrediente || filtro.cucina || filtro.segno
               ? 'Nessuna idea adatta con questi filtri: prova a toglierne uno.'
               : 'Nessuna idea per questo pasto: cerca qui sotto.'}
         </p>
