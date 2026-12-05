@@ -467,7 +467,11 @@ export function NuovoPiatto({
   const dati = datiAlPasto(tutti, data, categoria);
   const quanti = dati.portate.filter((p) => p.data === data && p.categoria === categoria).length;
   const largo = useLargo();
-  const [chi, setChi] = useState<Set<string>>(() => new Set(per ?? tutti.persone.map((x) => x.id)));
+  // Di base tutti (o `per`): derivato a ogni render, non `useState`, perché in una famiglia appena creata
+  // `tutti.persone` può arrivare dopo il primo render. Una volta che chi mangia viene toccato a mano, resta quella scelta.
+  const [chiManuale, setChiManuale] = useState<Set<string> | null>(null);
+  const chi = chiManuale ?? new Set(per ?? tutti.persone.map((x) => x.id));
+  const setChi = setChiManuale;
   const [filtro, setFiltro] = useState<FiltroPiatto>(SENZA_FILTRI);
   const [testo, setTesto] = useState('');
   const [filtriAperti, setFiltriAperti] = useState(false);
