@@ -3063,7 +3063,8 @@ details > summary:has(.primo-presto) {
 .segno-ricetta .segno-spunta {
   font-weight: 700;
 }
-.voce .perche {
+.voce .perche,
+.riga-ricetta .perche {
   font-size: 0.82rem;
   color: var(--petrolio, var(--testo-tenue));
   margin-top: 2px;

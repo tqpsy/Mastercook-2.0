@@ -5,7 +5,7 @@ import { NOME_ESITO } from '../../dominio/compatibilita';
 import { dataLunga, gustiPerPiatto, ID_OSPITI, ospitiDel, type Persona, valutaPortata } from '../../dominio/menu';
 import { CATEGORIE, type Categoria } from '../../catalogo/tipi';
 import { haPrincipale, PRINCIPALI, type Principale, usaIngrediente } from '../../dominio/principale';
-import { CercaRicetta, SEGNI, type Segno } from '../../ui/FiltriRicetta';
+import { BottoniModo, CercaRicetta, MODI, SEGNI, type Segno } from '../../ui/FiltriRicetta';
 import { RICETTE_PER_PASTO } from '../../dominio/proposte';
 import { filtra, iconaRicetta, type Indice, type Ricetta } from '../../dominio/ricette';
 import { IdeePerPasto, nomiInsieme } from '../Proposte';
@@ -14,7 +14,7 @@ import { Icona, IconaLuogo } from '../../ui/Icona';
 import { avanziInCasa } from '../../dominio/avanzi';
 import { Foglio } from '../../ui/Foglio';
 import { formattaGiorno } from '../../dominio/unita';
-import { ICONA_ESITO, MarchiSegni, type PiattoAperto, RicettaDelPiatto, TEMPI, useIcone, useSegni } from '../Ricette';
+import { ICONA_ESITO, MarchiSegni, type PiattoAperto, RicettaDelPiatto, TEMPI, useIcone, useInCasa, useSegni } from '../Ricette';
 import { IconaCibo } from '../../ui/IconaCibo';
 import { type Rimedio, rimedio, type Senza } from '../../dominio/senza';
 import { AvvisoNonSiToglie, EtichettaRimedio, FoglioSenza } from '../Senza';
@@ -22,6 +22,7 @@ import { datiAlPasto, type DatiMenu, nomeCategoria } from '../../dati/menu';
 import { BottoneOspiti, SpunteChiMangia } from './ChiMangia';
 import { useLotti } from '../../dati/lotti';
 import { ingredientiDaUsarePresto, oggi } from '../../dominio/scadenze';
+import { type ModoSuggerimento, suggerisci, ultimeVolte } from '../../dominio/suggerimenti';
 import { useLargo } from './gesti';
 
 type Scelta = { ricetta_id: string; testo: null } | { ricetta_id: null; testo: string };
@@ -44,11 +45,13 @@ interface FiltroPiatto {
   minuti: number | null;
   /** Anche le ricette archiviate. */
   archiviate: boolean;
+  /** Come suggerire: «casa» solo ciò che manca poco, «ricettario» tutto il ricettario ordinato. */
+  modo: ModoSuggerimento | null;
 }
-const SENZA_FILTRI: FiltroPiatto = { categoria: null, principale: null, ingrediente: null, segno: null, scadenza: false, cucina: null, origine: 'tutte', minuti: null, archiviate: false };
+const SENZA_FILTRI: FiltroPiatto = { categoria: null, principale: null, ingrediente: null, segno: null, scadenza: false, cucina: null, origine: 'tutte', minuti: null, archiviate: false, modo: null };
 /** Quanti filtri del foglio «Filtri» sono attivi (l'ingrediente cercato non conta: ha già la sua pillola «Con…»). */
 const filtriAttivi = (f: FiltroPiatto) =>
-  [f.categoria, f.principale, f.segno, f.cucina, f.minuti, f.origine !== 'tutte' ? f.origine : null].filter(Boolean).length + (f.scadenza ? 1 : 0) + (f.archiviate ? 1 : 0);
+  [f.categoria, f.principale, f.segno, f.cucina, f.minuti, f.origine !== 'tutte' ? f.origine : null, f.modo].filter(Boolean).length + (f.scadenza ? 1 : 0) + (f.archiviate ? 1 : 0);
 const PER_PAGINA = 12;
 
 /** Cerca una ricetta per nome oppure scrivi il piatto a mano (per cambiare un piatto già nel menu). */
@@ -77,6 +80,7 @@ function RisultatiPiatto({
   vuoto,
   rimedi,
   urgenti,
+  inCasa,
   compatto,
   apriRicetta,
 }: {
@@ -96,6 +100,8 @@ function RisultatiPiatto({
   rimedi?: { senza: (r: Ricetta, x: Rimedio) => void; mangiaAltro: (ricetta_id: string, chi: string[]) => void };
   /** Ingredienti in scadenza (per `filtro.scadenza` e per l'etichetta «usa … che scade presto»). */
   urgenti?: string[];
+  /** Ingredienti in casa (per `filtro.modo`: «con ciò che ho»). */
+  inCasa?: Set<string>;
   /** Righe più basse, con un tasto «+» a parte per aggiungere (tablet: se ne vedono molte di più). */
   compatto?: boolean;
   /** Solo con `compatto`: l'icona 📖 apre la ricetta da leggere prima di deciderla. */
@@ -105,15 +111,15 @@ function RisultatiPiatto({
   const [aperta, setAperta] = useState<string | null>(null);
   const chi = persone ?? dati.persone;
   const segni = useSegni();
-  const filtrato = !!(filtro.categoria || filtro.principale || filtro.ingrediente || filtro.segno || filtro.scadenza || filtro.cucina || filtro.minuti || filtro.origine !== 'tutte' || filtro.archiviate);
+  const filtrato = !!(filtro.categoria || filtro.principale || filtro.ingrediente || filtro.segno || filtro.scadenza || filtro.cucina || filtro.minuti || filtro.origine !== 'tutte' || filtro.archiviate || filtro.modo);
   const cerca = !!testo.trim() || filtrato;
-  const chiave = `${testo}|${filtro.categoria}|${filtro.principale}|${filtro.ingrediente}|${filtro.segno}|${filtro.scadenza}|${filtro.cucina}|${filtro.minuti}|${filtro.origine}|${filtro.archiviate}`;
+  const chiave = `${testo}|${filtro.categoria}|${filtro.principale}|${filtro.ingrediente}|${filtro.segno}|${filtro.scadenza}|${filtro.cucina}|${filtro.minuti}|${filtro.origine}|${filtro.archiviate}|${filtro.modo}`;
   const [ultima, setUltima] = useState(chiave);
   if (ultima !== chiave) {
     setUltima(chiave);
     setQuante(PER_PAGINA);
   }
-  const tutte = useMemo(
+  const filtrate = useMemo(
     () =>
       cerca
         ? filtra(indice, {
@@ -132,6 +138,22 @@ function RisultatiPiatto({
         : [],
     [indice, testo, cerca, filtro, segni, urgenti],
   );
+  // «Suggerisci»: riordina (e, con «casa», restringe) l'elenco già filtrato, come nella scheda Ricette.
+  const suggerite = useMemo(() => {
+    if (!filtro.modo) return null;
+    return suggerisci(indice, filtrate, {
+      modo: filtro.modo,
+      inCasa: inCasa ?? new Set(),
+      urgenti: urgenti ?? [],
+      segni,
+      persone: chi,
+      gusti: dati.gusti,
+      ultimaVolta: ultimeVolte(dati.portate, oggi()),
+      oggi: oggi(),
+    });
+  }, [indice, filtro.modo, filtrate, inCasa, urgenti, segni, chi, dati]);
+  const tutte = suggerite ? suggerite.map((x) => x.ricetta) : filtrate;
+  const perche = useMemo(() => new Map((suggerite ?? []).map((x) => [x.ricetta.id, x.motivi.join(' · ')])), [suggerite]);
   if (!cerca) return vuoto ? <p className="tenue piccolo risultati-piatto">{vuoto}</p> : null;
   const trovate = tutte.slice(0, quante);
   return (
@@ -154,6 +176,7 @@ function RisultatiPiatto({
           const info = [v && NOME_ESITO[v.esito], no.length > 0 && `non piace a ${no.map((g) => g.nome).join(', ')}`, scade.length > 0 && `usa ${nomiInsieme(scade)} che scade presto`]
             .filter(Boolean)
             .join(' · ');
+          const perRicetta = perche.get(r.id);
           const contenuto = (
             <span className="cresce">
               {r.titolo}
@@ -161,6 +184,11 @@ function RisultatiPiatto({
               {info && (
                 <span className="tenue" style={{ display: 'block' }}>
                   {info}
+                </span>
+              )}
+              {perRicetta && (
+                <span className="perche" style={{ display: 'block' }}>
+                  ✨ {perRicetta}
                 </span>
               )}
               {x?.possibile && <EtichettaRimedio indice={indice} rimedio={x} />}
@@ -240,6 +268,7 @@ function CorpoFiltri({
   cambia,
   numeroUrgenti,
   nomiUrgenti,
+  casaVuota,
 }: {
   indice: Indice;
   pasto: string;
@@ -247,6 +276,7 @@ function CorpoFiltri({
   cambia: (f: FiltroPiatto) => void;
   numeroUrgenti: number;
   nomiUrgenti: string[];
+  casaVuota: boolean;
 }) {
   const adatte = RICETTE_PER_PASTO[pasto] ?? [];
   const categorie = [...CATEGORIE.filter((c) => adatte.includes(c.id)), ...CATEGORIE.filter((c) => !adatte.includes(c.id))];
@@ -259,6 +289,10 @@ function CorpoFiltri({
             {c.emoji} {c.nome}
           </button>
         ))}
+      </div>
+      <p className="sopratitolo">Suggerisci</p>
+      <div className="scelte">
+        <BottoniModo modo={filtro.modo} cambia={(m) => cambia({ ...filtro, modo: m })} casaVuota={casaVuota} />
       </div>
       <p className="sopratitolo">Ingrediente principale</p>
       <div className="scelte" role="group" aria-label="Ingrediente principale">
@@ -289,14 +323,6 @@ function CorpoFiltri({
         <button type="button" aria-pressed={filtro.archiviate} onClick={() => cambia({ ...filtro, archiviate: !filtro.archiviate })}>
           🗄️ Anche archiviate
         </button>
-      </div>
-      <p className="sopratitolo">Solo</p>
-      <div className="scelte" role="group" aria-label="Solo">
-        {SEGNI.map((s) => (
-          <button key={s.id} type="button" aria-pressed={filtro.segno === s.id} onClick={() => cambia({ ...filtro, segno: filtro.segno === s.id ? null : s.id })}>
-            {s.emoji} {s.filtro}
-          </button>
-        ))}
         {numeroUrgenti > 0 && (
           <button
             type="button"
@@ -308,6 +334,14 @@ function CorpoFiltri({
             ⏰ In scadenza ({numeroUrgenti})
           </button>
         )}
+      </div>
+      <p className="sopratitolo">Ricette segnate</p>
+      <div className="scelte" role="group" aria-label="Ricette segnate">
+        {SEGNI.map((s) => (
+          <button key={s.id} type="button" aria-pressed={filtro.segno === s.id} onClick={() => cambia({ ...filtro, segno: filtro.segno === s.id ? null : s.id })}>
+            {s.emoji} {s.filtro}
+          </button>
+        ))}
       </div>
       {filtriAttivi(filtro) > 0 && (
         <button type="button" className="bottone piccolo" onClick={() => cambia(SENZA_FILTRI)}>
@@ -329,6 +363,7 @@ function FoglioFiltri({
   cambia,
   numeroUrgenti,
   nomiUrgenti,
+  casaVuota,
   chiudi,
 }: {
   indice: Indice;
@@ -337,11 +372,12 @@ function FoglioFiltri({
   cambia: (f: FiltroPiatto) => void;
   numeroUrgenti: number;
   nomiUrgenti: string[];
+  casaVuota: boolean;
   chiudi: () => void;
 }) {
   return (
     <Foglio titolo="Filtri" chiudi={chiudi}>
-      <CorpoFiltri indice={indice} pasto={pasto} filtro={filtro} cambia={cambia} numeroUrgenti={numeroUrgenti} nomiUrgenti={nomiUrgenti} />
+      <CorpoFiltri indice={indice} pasto={pasto} filtro={filtro} cambia={cambia} numeroUrgenti={numeroUrgenti} nomiUrgenti={nomiUrgenti} casaVuota={casaVuota} />
     </Foglio>
   );
 }
@@ -357,6 +393,7 @@ function ColonnaFiltri({
   cambia,
   numeroUrgenti,
   nomiUrgenti,
+  casaVuota,
   mostraAntonino,
   apriAntonino,
 }: {
@@ -366,12 +403,13 @@ function ColonnaFiltri({
   cambia: (f: FiltroPiatto) => void;
   numeroUrgenti: number;
   nomiUrgenti: string[];
+  casaVuota: boolean;
   mostraAntonino: boolean;
   apriAntonino: () => void;
 }) {
   return (
     <div className="colonna-filtri">
-      <CorpoFiltri indice={indice} pasto={pasto} filtro={filtro} cambia={cambia} numeroUrgenti={numeroUrgenti} nomiUrgenti={nomiUrgenti} />
+      <CorpoFiltri indice={indice} pasto={pasto} filtro={filtro} cambia={cambia} numeroUrgenti={numeroUrgenti} nomiUrgenti={nomiUrgenti} casaVuota={casaVuota} />
       {mostraAntonino && (
         <button type="button" className="bottone-antonino" onClick={apriAntonino}>
           ✨ Idea di Antonino →
@@ -403,6 +441,8 @@ function ChipFiltriAttivi({ indice, filtro, cambia }: { indice: Indice; filtro: 
   const voci: { chiave: string; etichetta: string; togli: () => void }[] = [];
   const categoria = filtro.categoria && CATEGORIE.find((c) => c.id === filtro.categoria);
   if (categoria) voci.push({ chiave: 'categoria', etichetta: `${categoria.emoji} ${categoria.nome}`, togli: () => cambia({ ...filtro, categoria: null }) });
+  const modo = filtro.modo && MODI.find((m) => m.id === filtro.modo);
+  if (modo) voci.push({ chiave: 'modo', etichetta: `${modo.emoji} ${modo.nome}`, togli: () => cambia({ ...filtro, modo: null }) });
   const principale = filtro.principale && PRINCIPALI.find((p) => p.id === filtro.principale);
   if (principale) voci.push({ chiave: 'principale', etichetta: `${principale.emoji} ${principale.nome}`, togli: () => cambia({ ...filtro, principale: null }) });
   const cucina = filtro.cucina && indice.catalogo.cucine.find((c) => c.id === filtro.cucina);
@@ -527,6 +567,7 @@ export function NuovoPiatto({
   const [antoninoAperto, setAntoninoAperto] = useState(false);
   const [ricettaInAnteprima, setRicettaInAnteprima] = useState<Ricetta | null>(null);
   const icone = useIcone();
+  const inCasa = useInCasa();
   // Cosa sta per scadere (ing:avanzo escluso: è un segnaposto, non un ingrediente vero), per l'avviso e il filtro ⏰.
   const lotti = useLotti();
   const giorno = oggi();
@@ -617,6 +658,7 @@ export function NuovoPiatto({
               cambia={setFiltro}
               numeroUrgenti={idUrgenti.length}
               nomiUrgenti={nomiUrgenti}
+              casaVuota={!inCasa.size}
               mostraAntonino={chi.size > 0}
               apriAntonino={() => setAntoninoAperto(true)}
             />
@@ -661,6 +703,7 @@ export function NuovoPiatto({
                       filtro={filtro}
                       icone={icone}
                       urgenti={idUrgenti}
+                      inCasa={inCasa}
                       compatto
                       apriRicetta={(r) => setRicettaInAnteprima(r)}
                       vuoto="Scegli una categoria o un ingrediente, o scrivi un nome: qui compaiono le ricette."
@@ -734,6 +777,7 @@ export function NuovoPiatto({
                 filtro={filtro}
                 icone={icone}
                 urgenti={idUrgenti}
+                inCasa={inCasa}
                 vuoto="Scegli una categoria o un ingrediente, o scrivi un nome: qui compaiono le ricette."
                 scegli={(s) => aggiungi(s)}
                 rimedi={{
@@ -762,7 +806,7 @@ export function NuovoPiatto({
         </div>
       </div>
       {filtriAperti && (
-        <FoglioFiltri indice={indice} pasto={categoria} filtro={filtro} cambia={setFiltro} numeroUrgenti={idUrgenti.length} nomiUrgenti={nomiUrgenti} chiudi={() => setFiltriAperti(false)} />
+        <FoglioFiltri indice={indice} pasto={categoria} filtro={filtro} cambia={setFiltro} numeroUrgenti={idUrgenti.length} nomiUrgenti={nomiUrgenti} casaVuota={!inCasa.size} chiudi={() => setFiltriAperti(false)} />
       )}
       {antoninoAperto && (
         <Foglio titolo="Idea di Antonino" chiudi={() => setAntoninoAperto(false)}>
