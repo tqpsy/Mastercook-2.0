@@ -14,7 +14,9 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(dati.titolo, {
       body: dati.corpo,
       icon: 'icona-192.png',
-      badge: 'icona-192.png',
+      // Il badge (barra di stato di Android) vuole una sagoma bianca su trasparente: il sistema la ricolora
+      // da solo. L'icona a colori usata qui prima diventava un quadratino teal pieno, poco riconoscibile.
+      badge: 'icona-badge-192.png',
       tag: 'raccolta-differenziata',
       data: { url: self.registration.scope },
     }),
