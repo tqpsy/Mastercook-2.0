@@ -13,7 +13,9 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(dati.titolo, {
       body: dati.corpo,
-      icon: 'icona-192.png',
+      // Un'icona dedicata (bidone bianco su sfondo verde petrolio, icona-raccolta.svg), non quella dell'app:
+      // la notifica è sempre della raccolta differenziata, mai di qualcos'altro.
+      icon: 'icona-raccolta-192.png',
       // Il badge (barra di stato di Android) vuole una sagoma bianca su trasparente: il sistema la ricolora
       // da solo. L'icona a colori usata qui prima diventava un quadratino teal pieno, poco riconoscibile.
       badge: 'icona-badge-192.png',
