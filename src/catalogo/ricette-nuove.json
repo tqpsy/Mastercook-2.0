@@ -1496,6 +1496,751 @@
     "Porta a bollore, poi abbassa la fiamma e lascia sobbollire scoperto per circa 40 minuti.",
     "Filtra il brodo con un colino fine; le verdure si possono scartare o passare al setaccio."
    ]
+  },
+  {
+   "id": "sys:brodo_gallina",
+   "titolo": "Brodo di gallina",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:gallina",
+     "quantita": 800,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Gallina (anche a pezzi)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti la gallina in una pentola grande con 3 litri d'acqua fredda e porta lentamente a bollore, schiumando di tanto in tanto.",
+    "Aggiungi carote, sedano e cipolla intera (anche con la buccia, lavata) e il sale.",
+    "Lascia sobbollire a fuoco basso, scoperto, per almeno 2 ore e mezza, schiumando all'occorrenza: la gallina è più dura del pollo e vuole una cottura lunga.",
+    "Filtra il brodo con un colino fine; la carne si può servire come secondo, spolpata per un ripieno o per i tortellini."
+   ]
+  },
+  {
+   "id": "sys:brodo_cappone",
+   "titolo": "Brodo di cappone",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cappone",
+     "quantita": 800,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cappone (anche a pezzi)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti il cappone in una pentola grande con 3 litri d'acqua fredda e porta lentamente a bollore, schiumando di tanto in tanto.",
+    "Aggiungi carote, sedano e cipolla intera (anche con la buccia, lavata) e il sale.",
+    "Lascia sobbollire a fuoco basso, scoperto, per almeno 2 ore e mezza, schiumando all'occorrenza.",
+    "Filtra il brodo con un colino fine; la carne del cappone è il classico bollito delle feste, da servire a parte."
+   ]
+  },
+  {
+   "id": "sys:brodo_misto",
+   "titolo": "Brodo misto di carne",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "legumi_zuppe",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:manzo",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Manzo da brodo (taglio con osso)"
+    },
+    {
+     "ingrediente_id": "ing:pollo",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pollo (anche a pezzi)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti manzo e pollo in una pentola grande con 3 litri d'acqua fredda e porta lentamente a bollore, schiumando di tanto in tanto.",
+    "Aggiungi carote, sedano e cipolla intera (anche con la buccia, lavata) e il sale.",
+    "Lascia sobbollire a fuoco basso, scoperto, per almeno 3 ore, schiumando all'occorrenza.",
+    "Filtra il brodo con un colino fine; le carni si possono servire insieme come bollito misto."
+   ]
+  },
+  {
+   "id": "sys:brodo_pesce",
+   "titolo": "Brodo di pesce (fumetto)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 40,
+   "difficolta": 1,
+   "conservazione": "pesce_cotto",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:merluzzo",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lische, testa e ritagli di pesce bianco (es. merluzzo)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Lava bene le lische e gli scarti di pesce per togliere ogni traccia di sangue.",
+    "In una pentola fai appassire le verdure tagliate grossolanamente, poi aggiungi il pesce e sfuma con il vino bianco.",
+    "Copri con acqua fredda, sala, porta a bollore e schiuma; lascia sobbollire scoperto per 30-40 minuti senza superare questo tempo, altrimenti il brodo diventa amaro.",
+    "Filtra con un colino fine prima di usarlo per risotti, zuppe di pesce o per cuocere altro pesce."
+   ]
+  },
+  {
+   "id": "sys:brodo_crostacei",
+   "titolo": "Brodo di crostacei (bisque)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 60,
+   "difficolta": 2,
+   "conservazione": "pesce_cotto",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:gamberi",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carapaci, teste e gusci di crostacei (es. gamberi)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:panna",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna da cucina"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Rosola i carapaci e i gusci dei crostacei nel burro finché diventano rossi e profumati, schiacciandoli un poco per far uscire i succhi.",
+    "Aggiungi le verdure tritate e falle appassire, poi il concentrato di pomodoro e sfuma con il vino bianco.",
+    "Copri con acqua fredda, sala, porta a bollore e lascia sobbollire scoperto per 30-40 minuti.",
+    "Filtra premendo bene i gusci, poi frulla e passa al setaccio fine; rimetti sul fuoco e lega con la panna."
+   ]
+  },
+  {
+   "id": "sys:fondo_bruno",
+   "titolo": "Fondo bruno",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 240,
+   "difficolta": 2,
+   "conservazione": "carne_cotta",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:vitello",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ossa e ritagli di vitello o manzo (anche di selvaggina)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 20,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Rosola le ossa e i ritagli di carne nell'olio, in forno o in pentola, finché sono ben dorati e scuri.",
+    "Aggiungi le verdure tagliate grossolanamente e falle rosolare, poi il concentrato di pomodoro e sfuma con il vino rosso.",
+    "Copri con acqua fredda, sala, porta a bollore e lascia sobbollire scoperto per 3-4 ore, schiumando spesso.",
+    "Filtra con un colino fine; si usa come base per salse, brasati e sughi scuri."
+   ]
+  },
+  {
+   "id": "sys:fondo_bianco",
+   "titolo": "Fondo bianco",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 180,
+   "difficolta": 1,
+   "conservazione": "carne_cotta",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:vitello",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ossa e ritagli di vitello o pollo (senza rosolare)"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Sbianca le ossa in acqua bollente per qualche minuto, poi scolale e sciacquale: a differenza del fondo bruno non si rosolano.",
+    "Rimettile in pentola con le verdure, il vino bianco e acqua fredda a coprire, sala.",
+    "Porta a bollore e lascia sobbollire scoperto per 2-3 ore, schiumando spesso.",
+    "Filtra con un colino fine; si usa come base per vellutate e salse chiare."
+   ]
+  },
+  {
+   "id": "sys:glace_carne",
+   "titolo": "Glace di carne",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 300,
+   "difficolta": 3,
+   "conservazione": "carne_cotta",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:vitello",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ossa e ritagli di vitello o manzo"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 20,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 150,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Prepara un fondo bruno: rosola le ossa, le verdure, il concentrato e sfuma con il vino rosso, poi copri d'acqua e cuoci 3-4 ore scoperto.",
+    "Filtra bene il fondo, eliminando ogni traccia di grasso in superficie.",
+    "Rimettilo sul fuoco bassissimo, scoperto, e lascialo restringere per circa 2 ore, schiumando: ne resterà solo una piccola parte.",
+    "È pronto quando diventa uno sciroppo scuro e lucido che vela il cucchiaio; si conserva in frigo o si congela a cubetti per legare salse e sughi."
+   ]
+  },
+  {
+   "id": "sys:glace_pesce",
+   "titolo": "Glace di pesce",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 90,
+   "difficolta": 3,
+   "conservazione": "pesce_cotto",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:merluzzo",
+     "quantita": 600,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lische, testa e ritagli di pesce bianco"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 150,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Prepara un fumetto: fai appassire le verdure, aggiungi il pesce, sfuma con il vino bianco, copri d'acqua e cuoci 30-40 minuti scoperto.",
+    "Filtra bene il fumetto con un colino fine.",
+    "Rimettilo sul fuoco basso, scoperto, e lascialo restringere finché diventa uno sciroppo lucido che vela il cucchiaio.",
+    "Si conserva in frigo o si congela a cubetti per legare salse e risotti di pesce."
+   ]
+  },
+  {
+   "id": "sys:court_bouillon",
+   "titolo": "Court-bouillon",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 30,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco (o aceto)"
+    },
+    {
+     "ingrediente_id": "ing:aceto",
+     "quantita": 30,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aceto di vino"
+    },
+    {
+     "ingrediente_id": "ing:alloro",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Foglie di alloro"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pepe in grani"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale grosso"
+    }
+   ],
+   "passi": [
+    "Metti in una pentola 2 litri d'acqua, il vino bianco, l'aceto, le verdure a fette, l'alloro, il pepe in grani e il sale.",
+    "Porta a bollore e lascia sobbollire scoperto per 20-30 minuti.",
+    "Usalo caldo per cuocere in pochette (a fuoco molto basso) il pesce o altri alimenti delicati."
+   ]
   }
  ]
 }
