@@ -10,6 +10,16 @@
 // qui sono ripetuti (le Edge Function non importano da src/, come le altre di questo progetto), non derivati.
 import webpush from 'npm:web-push@3.6.7';
 
+// Solo la prova (più sotto) è chiamata dal browser: pg_cron e il workflow di GitHub Actions non ne hanno
+// bisogno, ma le intestazioni CORS non guastano lì. Senza, la richiesta preflight (OPTIONS) del browser
+// veniva rifiutata e la prova falliva sempre, anche a funzione configurata correttamente.
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type',
+  'access-control-allow-methods': 'POST, GET, OPTIONS',
+};
+const rispondi = (stato: number, dati: unknown) => new Response(JSON.stringify(dati), { status: stato, headers: { ...CORS, 'content-type': 'application/json' } });
+
 const NOMI_TIPO: Record<string, string> = {
   organico: 'Organico',
   carta: 'Carta e cartone',
@@ -47,13 +57,14 @@ interface RigaDovuta {
 }
 
 Deno.serve(async (req) => {
-  if (req.method !== 'POST' && req.method !== 'GET') return new Response(null, { status: 405 });
+  if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  if (req.method !== 'POST' && req.method !== 'GET') return new Response(null, { status: 405, headers: CORS });
 
   const vapidPubblica = Deno.env.get('VAPID_CHIAVE_PUBBLICA');
   const vapidPrivata = Deno.env.get('VAPID_CHIAVE_PRIVATA');
   const vapidSoggetto = Deno.env.get('VAPID_SOGGETTO');
   if (!vapidPubblica || !vapidPrivata || !vapidSoggetto) {
-    return new Response(JSON.stringify({ errore: 'non_configurata' }), { status: 503, headers: { 'content-type': 'application/json' } });
+    return rispondi(503, { errore: 'non_configurata' });
   }
   webpush.setVapidDetails(vapidSoggetto, vapidPubblica, vapidPrivata);
 
@@ -72,7 +83,7 @@ Deno.serve(async (req) => {
   if (corpoRichiesta.prova === true) {
     const dispositivo = corpoRichiesta.dispositivo;
     if (typeof dispositivo !== 'string' || dispositivo.length === 0) {
-      return new Response(JSON.stringify({ errore: 'dati_non_validi' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      return rispondi(400, { errore: 'dati_non_validi' });
     }
     // Solo il dispositivo di chi chiama: la riga si legge con il suo accesso (RLS), come nell'app.
     const pubblica = req.headers.get('apikey') || Deno.env.get('SUPABASE_ANON_KEY') || '';
@@ -82,23 +93,23 @@ Deno.serve(async (req) => {
       body: JSON.stringify({ p_dispositivo: dispositivo }),
     });
     const righeMio = mio.ok ? ((await mio.json()) as { endpoint: string; chiavi: { p256dh: string; auth: string } }[]) : [];
-    if (!righeMio.length) return new Response(JSON.stringify({ errore: 'non_trovato' }), { status: 404, headers: { 'content-type': 'application/json' } });
+    if (!righeMio.length) return rispondi(404, { errore: 'non_trovato' });
     try {
       await webpush.sendNotification(
         { endpoint: righeMio[0].endpoint, keys: righeMio[0].chiavi },
         JSON.stringify({ titolo: 'Raccolta differenziata', corpo: 'Prova: se vedi questo messaggio le notifiche funzionano.', prova: true }),
       );
-      return new Response(JSON.stringify({ inviata: true }), { headers: { 'content-type': 'application/json' } });
+      return rispondi(200, { inviata: true });
     } catch (e) {
       const stato = (e as { statusCode?: number }).statusCode;
       if (stato === 404 || stato === 410) await rpc('rimuovi_iscrizione_push_scaduta', { p_dispositivo: dispositivo });
-      return new Response(JSON.stringify({ errore: 'invio', dettaglio: String(e) }), { status: 502, headers: { 'content-type': 'application/json' } });
+      return rispondi(502, { errore: 'invio', dettaglio: String(e) });
     }
   }
 
   const dovuta = await rpc('notifiche_raccolta_da_inviare', { p_adesso: new Date().toISOString(), p_finestra_minuti: 15 });
   if (!dovuta.ok) {
-    return new Response(JSON.stringify({ errore: 'database', dettaglio: await dovuta.text() }), { status: 502, headers: { 'content-type': 'application/json' } });
+    return rispondi(502, { errore: 'database', dettaglio: await dovuta.text() });
   }
   const righe = (await dovuta.json()) as RigaDovuta[];
 
@@ -124,5 +135,5 @@ Deno.serve(async (req) => {
     }
   }
 
-  return new Response(JSON.stringify({ dovute: righe.length, inviate, rimosse, errori }), { headers: { 'content-type': 'application/json' } });
+  return rispondi(200, { dovute: righe.length, inviate, rimosse, errori });
 });
