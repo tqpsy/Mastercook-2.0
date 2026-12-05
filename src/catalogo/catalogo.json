@@ -10378,6 +10378,34 @@
    "mesi": null,
    "peso_pz": null,
    "emoji": "🍗"
+  },
+  {
+   "id": "ing:dragoncello",
+   "nome": "Dragoncello",
+   "sinonimi": [
+    "estragone",
+    "tarragon"
+   ],
+   "reparto": "frutta_verdura",
+   "sottocategoria": "Erbe aromatiche",
+   "dimensione": "massa",
+   "luogo": "frigo",
+   "giorni": 8,
+   "allergeni": [],
+   "classi": [],
+   "genitore": null,
+   "base": false,
+   "mesi": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "peso_pz": null,
+   "emoji": "🌿"
   }
  ],
  "ricette": [
@@ -29873,6 +29901,1175 @@
     "Fai sciogliere il burro in una padella a fuoco basso, poi aggiungi le verdure e la pancetta.",
     "Falle stufare lentamente, mescolando, finché sono morbide e appena dorate, senza farle colorire troppo.",
     "Si usa come letto aromatico per brasati e stufati: a differenza del mirepoix, di solito resta nel piatto a fine cottura."
+   ]
+  },
+  {
+   "id": "sys:vellutata",
+   "titolo": "Vellutata",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:brodo_pronto",
+     "quantita": 1000,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Brodo (di carne, pollo o pesce)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sciogli il burro in una pentola a fuoco basso.",
+    "Aggiungi la farina tutta insieme e mescola con una frusta finché è sciolta e senza grumi: è lo stesso procedimento della besciamella, ma con il brodo al posto del latte.",
+    "Versa il brodo caldo poco alla volta, mescolando sempre con la frusta.",
+    "Continua a cuocere a fuoco basso, sempre mescolando, finché la vellutata si addensa; assaggia e aggiusta di sale."
+   ]
+  },
+  {
+   "id": "sys:salsa_spagnola",
+   "titolo": "Salsa spagnola",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 45,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:brodo_pronto",
+     "quantita": 800,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Brodo di carne (o fondo bruno)"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 50,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Trita finemente carota, cipolla e sedano e falli rosolare nel burro a fuoco basso.",
+    "Aggiungi la farina, mescola e falla tostare un minuto, poi unisci il concentrato di pomodoro.",
+    "Versa il brodo caldo poco alla volta, mescolando con la frusta per evitare grumi, e sfuma con il vino rosso se lo usi.",
+    "Cuoci a fuoco basso per 30-40 minuti finché si addensa, poi filtra: è la base per il demi-glace e per molte salse scure."
+   ]
+  },
+  {
+   "id": "sys:salsa_olandese",
+   "titolo": "Salsa olandese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Fondi il burro a fuoco basso e tienilo caldo.",
+    "In una ciotola a bagnomaria, sopra l'acqua calda ma non bollente, sbatti i tuorli con un cucchiaio d'acqua finché diventano chiari e spumosi.",
+    "Senza smettere di sbattere, versa il burro fuso a filo, poco alla volta, finché la salsa si addensa e diventa lucida.",
+    "Aggiungi il succo di limone e il sale; servila subito, tiepida, perché non si conserva bene."
+   ]
+  },
+  {
+   "id": "sys:salsa_pomodoro",
+   "titolo": "Salsa di pomodoro",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 30,
+   "difficolta": 1,
+   "conservazione": "sugo_pomodoro",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:pelati",
+     "quantita": 700,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pomodori pelati"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:basilico",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Basilico"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 8,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Fai appassire la cipolla tritata nell'olio a fuoco basso.",
+    "Aggiungi i pelati spezzettati con le mani o con una forchetta e sala.",
+    "Cuoci scoperto a fuoco basso per 20-25 minuti, mescolando di tanto in tanto, finché si addensa.",
+    "A fine cottura aggiungi il basilico spezzettato a mano."
+   ]
+  },
+  {
+   "id": "sys:maionese",
+   "titolo": "Maionese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uovo intero (o 2 tuorli)"
+    },
+    {
+     "ingrediente_id": "ing:olio_semi",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio di semi"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone (o aceto)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Metti l'uovo a temperatura ambiente in un bicchiere alto o nel bicchiere del frullatore a immersione.",
+    "Aggiungi l'olio, il succo di limone e il sale.",
+    "Frulla con il frullatore a immersione partendo dal fondo, senza muoverlo, finché l'emulsione inizia a prendere; solo allora muovilo su e giù per finire di addensarla.",
+    "Conservala in frigo e consumala in giornata."
+   ]
+  },
+  {
+   "id": "sys:demi_glace",
+   "titolo": "Demi-glace",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 150,
+   "difficolta": 3,
+   "conservazione": "carne_cotta",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:vitello",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Ossa e ritagli di vitello o manzo"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Rosola le ossa e i ritagli di vitello o manzo finché sono ben dorati, poi aggiungi le verdure tritate e falle rosolare.",
+    "Cospargi con la farina, tostala un minuto, poi unisci il concentrato di pomodoro e sfuma con il vino rosso.",
+    "Copri a filo con acqua, porta a bollore e lascia sobbollire scoperto, schiumando, per almeno 2 ore e mezza, finché il liquido si riduce molto e diventa scuro e lucido.",
+    "Filtra bene, aggiusta di sale e usala, in piccole quantità, per accompagnare carni rosse e brasati."
+   ]
+  },
+  {
+   "id": "sys:salsa_bernese",
+   "titolo": "Salsa bernese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 25,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:aceto",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aceto di vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:vino_bianco",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino bianco"
+    },
+    {
+     "ingrediente_id": "ing:scalogno",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Scalogno"
+    },
+    {
+     "ingrediente_id": "ing:dragoncello",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Dragoncello (fresco o secco)"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Trita lo scalogno e fallo ridurre in un pentolino con l'aceto e il vino bianco, a fuoco basso, finché il liquido è quasi tutto evaporato; filtra e lascia intiepidire.",
+    "Fondi il burro a fuoco basso e tienilo caldo.",
+    "In una ciotola a bagnomaria sbatti i tuorli con la riduzione di scalogno finché diventano chiari e spumosi.",
+    "Versa il burro fuso a filo, continuando a sbattere, finché la salsa si addensa; aggiungi il dragoncello tritato e il sale, e servila tiepida."
+   ]
+  },
+  {
+   "id": "sys:salsa_tartara",
+   "titolo": "Salsa tartara",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:maionese",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Maionese (fatta in casa o pronta)"
+    },
+    {
+     "ingrediente_id": "ing:capperi",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Capperi"
+    },
+    {
+     "ingrediente_id": "ing:sottaceti",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cetriolini sottaceto"
+    },
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Prezzemolo"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Cipolla o scalogno tritato"
+    }
+   ],
+   "passi": [
+    "Trita finemente i capperi, i cetriolini sottaceto, il prezzemolo e, se li usi, la cipolla o lo scalogno.",
+    "Mescola il trito con la maionese.",
+    "Fai riposare in frigo almeno 15 minuti prima di servire, con pesce fritto o bollito."
+   ]
+  },
+  {
+   "id": "sys:salsa_mornay",
+   "titolo": "Salsa Mornay",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:parmigiano",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Parmigiano Reggiano (o Grana Padano)"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 1,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorlo"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Prepara una besciamella: sciogli il burro, aggiungi la farina, poi il latte poco alla volta mescolando con la frusta finché si addensa.",
+    "Togli dal fuoco e incorpora il parmigiano grattugiato finché si sciogli, poi il tuorlo, mescolando energicamente.",
+    "Rimetti un minuto sul fuoco bassissimo solo per far rapprendere il tuorlo, senza farla bollire; sala.",
+    "Usala per gratinare verdure, pasta al forno o uova."
+   ]
+  },
+  {
+   "id": "sys:salsa_aurora",
+   "titolo": "Salsa aurora",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 400,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:panna",
+     "quantita": 50,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna da cucina"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Prepara una besciamella leggera con burro, farina e latte, mescolando con la frusta finché si addensa.",
+    "Incorpora il concentrato di pomodoro, mescolando bene finché la salsa diventa rosa uniforme.",
+    "Aggiungi la panna, aggiusta di sale e scalda un minuto; usala per gratinare uova, verdure o pasta al forno."
+   ]
+  },
+  {
+   "id": "sys:salsa_verde",
+   "titolo": "Salsa verde",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Prezzemolo"
+    },
+    {
+     "ingrediente_id": "ing:acciughe_sottolio",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acciughe (sott'olio o sotto sale)"
+    },
+    {
+     "ingrediente_id": "ing:capperi",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Capperi"
+    },
+    {
+     "ingrediente_id": "ing:aglio",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Aglio"
+    },
+    {
+     "ingrediente_id": "ing:pane",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Pane raffermo (ammollato nell'aceto)"
+    },
+    {
+     "ingrediente_id": "ing:aceto",
+     "quantita": 20,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aceto di vino"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Ammolla il pane raffermo nell'aceto per qualche minuto, poi strizzalo.",
+    "Trita finemente, al coltello o nel mixer, prezzemolo, acciughe, capperi, aglio e il pane strizzato.",
+    "Incorpora l'olio a filo, mescolando, finché la salsa è omogenea e piuttosto fluida; aggiusta di sale.",
+    "Servila con il bollito misto, carni e pesci lessi."
+   ]
+  },
+  {
+   "id": "sys:salsa_tonnata",
+   "titolo": "Salsa tonnata",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:tonno_scatola",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tonno sott'olio"
+    },
+    {
+     "ingrediente_id": "ing:maionese",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Maionese (fatta in casa o pronta)"
+    },
+    {
+     "ingrediente_id": "ing:capperi",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Capperi"
+    },
+    {
+     "ingrediente_id": "ing:acciughe_sottolio",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Acciughe sott'olio"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Succo di limone"
+    }
+   ],
+   "passi": [
+    "Scola bene il tonno e frullalo con la maionese finché ottieni una crema omogenea.",
+    "Se vuoi un sapore più intenso aggiungi i capperi e le acciughe tritati finemente, o frullali insieme.",
+    "Aggiusta con succo di limone se la vuoi più fluida e leggermente acidula.",
+    "Usala per il vitello tonnato o per condire uova sode e verdure bollite."
+   ]
+  },
+  {
+   "id": "sys:vinaigrette",
+   "titolo": "Vinaigrette",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 5,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 90,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:aceto",
+     "quantita": 30,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aceto di vino"
+    },
+    {
+     "ingrediente_id": "ing:senape",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Senape"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pepe nero"
+    }
+   ],
+   "passi": [
+    "Metti in un vasetto o in una ciotola l'aceto, il sale, il pepe e la senape se la usi.",
+    "Mescola bene finché il sale è sciolto.",
+    "Aggiungi l'olio ed emulsiona sbattendo con una forchetta, o chiudendo il vasetto e agitandolo energicamente."
+   ]
+  },
+  {
+   "id": "sys:citronette",
+   "titolo": "Citronette",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 5,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 90,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    },
+    {
+     "ingrediente_id": "ing:pepe",
+     "quantita": 1,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Pepe nero"
+    }
+   ],
+   "passi": [
+    "Spremi il limone e versa il succo in una ciotola con il sale e il pepe.",
+    "Mescola finché il sale è sciolto.",
+    "Aggiungi l'olio a filo, emulsionando con una forchetta o con una frusta."
+   ]
+  },
+  {
+   "id": "sys:salmoriglio",
+   "titolo": "Salmoriglio",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Succo di limone"
+    },
+    {
+     "ingrediente_id": "ing:aglio",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Aglio"
+    },
+    {
+     "ingrediente_id": "ing:origano",
+     "quantita": 3,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Origano"
+    },
+    {
+     "ingrediente_id": "ing:prezzemolo",
+     "quantita": 15,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Prezzemolo"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Trita finemente l'aglio e il prezzemolo.",
+    "In una ciotola intiepidisci l'olio, poi incorpora il succo di limone poco alla volta, mescolando energicamente finché si lega.",
+    "Aggiungi l'aglio, il prezzemolo, l'origano e il sale.",
+    "Usalo caldo o tiepido per condire pesce o carne alla griglia, spennellandolo durante la cottura."
+   ]
+  },
+  {
+   "id": "sys:ragu_napoletana",
+   "titolo": "Ragù alla napoletana",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 240,
+   "difficolta": 2,
+   "conservazione": "ragu",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:spezzatino",
+     "quantita": 400,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Manzo a pezzi grandi (per le braciole)"
+    },
+    {
+     "ingrediente_id": "ing:costine_maiale",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Costine di maiale"
+    },
+    {
+     "ingrediente_id": "ing:salsiccia",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Salsiccia"
+    },
+    {
+     "ingrediente_id": "ing:passata",
+     "quantita": 700,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Passata di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:concentrato",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Concentrato di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 150,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 30,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Rosola la cipolla tritata nell'olio, poi aggiungi i pezzi di manzo, le costine e la salsiccia e falli rosolare bene da tutti i lati.",
+    "Sfuma con il vino rosso e lascialo evaporare.",
+    "Aggiungi la passata e il concentrato, sala, abbassa la fiamma al minimo e copri quasi del tutto.",
+    "Lascia sobbollire pianissimo, «a fuoco di candela», per almeno 4 ore, mescolando ogni tanto e aggiungendo un mestolo d'acqua se si asciuga troppo: le carni si servono come secondo, il sugo condisce la pasta."
+   ]
+  },
+  {
+   "id": "sys:sugo_finto",
+   "titolo": "Sugo finto",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 4,
+   "minuti_totali": 60,
+   "difficolta": 1,
+   "conservazione": "sugo_pomodoro",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cipolla",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cipolle"
+    },
+    {
+     "ingrediente_id": "ing:carota",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Carote"
+    },
+    {
+     "ingrediente_id": "ing:sedano",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sedano"
+    },
+    {
+     "ingrediente_id": "ing:olio_evo",
+     "quantita": 40,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Olio extravergine d'oliva"
+    },
+    {
+     "ingrediente_id": "ing:passata",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Passata di pomodoro"
+    },
+    {
+     "ingrediente_id": "ing:vino_rosso",
+     "quantita": 50,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Vino rosso"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Trita finemente cipolla, carota e sedano e falli soffriggere nell'olio a fuoco basso finché sono dorati.",
+    "Sfuma con il vino rosso, se lo usi, e lascialo evaporare.",
+    "Aggiungi la passata, sala e lascia cuocere scoperto a fuoco basso per 40-50 minuti, mescolando di tanto in tanto.",
+    "È un sugo «finto» perché, grazie al soffritto cotto a lungo, ha la ricchezza di un ragù pur essendo senza carne."
    ]
   }
  ]
