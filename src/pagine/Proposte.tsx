@@ -17,6 +17,7 @@ import { adattamentiBambini, composizione, equilibrio, notaComposizione, REGOLE_
 import type { Persona } from '../dominio/menu';
 import type { Rimedio } from '../dominio/senza';
 import { EtichettaRimedio } from './Senza';
+import { PRINCIPALI } from '../dominio/principale';
 
 /** Cosa serve per proporre: chi mangia, vincoli, gusti, casa, e i piatti già in menu vicino a quei giorni. */
 export function useContestoProposte(dati: DatiMenu, dal: string, al: string): ContestoProposte {
@@ -69,10 +70,21 @@ export function ProponiSettimana({ indice, dati, giorni, chiudi }: { indice: Ind
   const pasti = dati.categorie.filter((c) => c.attiva && RICETTE_PER_PASTO[c.valore]);
   const gia = useMemo(() => giaNelMenu(indice, dati, giorni), [indice, dati, giorni]);
   const [scarta, setScarta] = useState<Map<string, string[]>>(new Map());
-  const proposte = useMemo(() => {
-    const posti = da.flatMap((data) => pasti.filter((c) => !dati.portate.some((p) => p.data === data && p.categoria === c.valore)).map((c) => ({ data, categoria: c.valore })));
-    return proponi(indice, posti, contesto, new Map(), scarta, { piatti: gia });
-  }, [indice, dati, contesto, scarta, gia]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Filtri scelti a mano (cucina, ingrediente principale): valgono per tutti i pasti vuoti della settimana.
+  const [filtro, setFiltro] = useState<FiltroProposte>({});
+  const [filtriAperti, setFiltriAperti] = useState(false);
+  const filtriAttivi = [filtro.cucina, filtro.principale].filter(Boolean).length;
+  function cambiaFiltro(f: FiltroProposte) {
+    setFiltro(f);
+    setScarta(new Map());
+    setIndici({});
+    setTolte(new Set());
+  }
+  const posti = useMemo(
+    () => da.flatMap((data) => pasti.filter((c) => !dati.portate.some((p) => p.data === data && p.categoria === c.valore)).map((c) => ({ data, categoria: c.valore }))),
+    [da, pasti, dati.portate],
+  );
+  const proposte = useMemo(() => proponi(indice, posti, contesto, new Map(), scarta, { piatti: gia }, filtro), [indice, posti, contesto, scarta, gia, filtro]);
   const chiave = (p: { data: string; categoria: string }) => `${p.data}|${p.categoria}`;
   const [indici, setIndici] = useState<Record<string, number>>({});
   const [tolte, setTolte] = useState<Set<string>>(new Set());
@@ -121,13 +133,23 @@ export function ProponiSettimana({ indice, dati, giorni, chiudi }: { indice: Ind
   const giorniConPiatti = da.filter((d) => proposte.some((p) => p.data === d) || gia.some((p) => p.data === d));
   return (
     <Foglio titolo="Antonino ti propone la settimana" chiudi={chiudi}>
+      <div className="riga" style={{ gap: 8, marginBottom: 8 }}>
+        <button type="button" className="bottone piccolo" aria-pressed={filtriAttivi > 0} onClick={() => setFiltriAperti(true)}>
+          🔍 Filtri{filtriAttivi > 0 ? ` (${filtriAttivi})` : ''}
+        </button>
+        <ChipFiltriSettimana indice={indice} filtro={filtro} cambia={cambiaFiltro} />
+      </div>
       {proposte.length === 0 ? (
         <Fumetto>
           {!da.length
             ? 'Questa settimana è già passata.'
-            : dati.vincoli.length && !candidate(indice, 'cena', contesto).length
-              ? SENZA_PROPOSTE_CON_DUBBI
-              : 'I pasti di questa settimana sono già tutti nel menu.'}
+            : !posti.length
+              ? 'I pasti di questa settimana sono già tutti nel menu.'
+              : filtriAttivi > 0
+                ? 'Nessuna ricetta adatta a questi filtri: provane un altro o toglili con «🔍 Filtri».'
+                : dati.vincoli.length && !candidate(indice, 'cena', contesto).length
+                  ? SENZA_PROPOSTE_CON_DUBBI
+                  : 'Con queste regole non c’è niente da proporre.'}
         </Fumetto>
       ) : (
         <div className="settimana-antonino">
@@ -241,7 +263,50 @@ export function ProponiSettimana({ indice, dati, giorni, chiudi }: { indice: Ind
           </div>
         </div>
       )}
+      {filtriAperti && (
+        <Foglio titolo="Filtri" chiudi={() => setFiltriAperti(false)}>
+          <p className="sopratitolo">Cucina</p>
+          <div className="scelte" role="group" aria-label="Cucina">
+            {indice.catalogo.cucine.map((c) => (
+              <button key={c.id} type="button" aria-pressed={filtro.cucina === c.id} onClick={() => cambiaFiltro({ ...filtro, cucina: filtro.cucina === c.id ? null : c.id })}>
+                {c.bandiera} {c.nome}
+              </button>
+            ))}
+          </div>
+          <p className="sopratitolo">Ingrediente principale</p>
+          <div className="scelte" role="group" aria-label="Ingrediente principale">
+            {PRINCIPALI.map((p) => (
+              <button key={p.id} type="button" aria-pressed={filtro.principale === p.id} onClick={() => cambiaFiltro({ ...filtro, principale: filtro.principale === p.id ? null : p.id })}>
+                {p.emoji} {p.nome}
+              </button>
+            ))}
+          </div>
+          {filtriAttivi > 0 && (
+            <button type="button" className="bottone piccolo" onClick={() => cambiaFiltro({})}>
+              Azzera i filtri
+            </button>
+          )}
+        </Foglio>
+      )}
     </Foglio>
+  );
+}
+
+/** Le pillole dei filtri scelti per «Antonino ti propone la settimana» (cucina, ingrediente principale), toglibili con ✕. */
+function ChipFiltriSettimana({ indice, filtro, cambia }: { indice: Indice; filtro: FiltroProposte; cambia: (f: FiltroProposte) => void }) {
+  const voci: { chiave: string; etichetta: string; togli: () => void }[] = [];
+  const cucina = filtro.cucina && indice.catalogo.cucine.find((c) => c.id === filtro.cucina);
+  if (cucina) voci.push({ chiave: 'cucina', etichetta: `${cucina.bandiera} ${cucina.nome}`, togli: () => cambia({ ...filtro, cucina: null }) });
+  const principale = filtro.principale && PRINCIPALI.find((p) => p.id === filtro.principale);
+  if (principale) voci.push({ chiave: 'principale', etichetta: `${principale.emoji} ${principale.nome}`, togli: () => cambia({ ...filtro, principale: null }) });
+  return (
+    <>
+      {voci.map((v) => (
+        <button key={v.chiave} type="button" className="chip-scelto" onClick={v.togli} aria-label={`Togli il filtro ${v.etichetta}`}>
+          {v.etichetta} ✕
+        </button>
+      ))}
+    </>
   );
 }
 
