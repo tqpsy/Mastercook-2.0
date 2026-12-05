@@ -4539,6 +4539,1389 @@
     "Rimetti un minuto sul fuoco basso per asciugare l'impasto, poi trasferiscilo in una ciotola e lascialo intiepidire.",
     "Incorpora le uova una alla volta, mescolando bene dopo ognuna, finché l'impasto è lucido e liscio; formane dei bignè con un cucchiaio o un sac à poche e cuocili in forno caldo finché sono dorati e gonfi."
    ]
+  },
+  {
+   "id": "sys:pan_di_spagna",
+   "titolo": "Pan di Spagna",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 60,
+   "difficolta": 2,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 6,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 180,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 180,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    }
+   ],
+   "passi": [
+    "Monta le uova con lo zucchero per almeno 10 minuti, finché il composto triplica di volume e diventa chiaro e spumoso (versandone un filo, deve lasciare una scia che non si affonda subito).",
+    "Setaccia la farina e incorporala poco alla volta con una spatola, mescolando dal basso verso l'alto per non far smontare il composto.",
+    "Versa in una tortiera imburrata e infarinata (o foderata di carta forno) e cuoci in forno già caldo a 170-180°C per 30-35 minuti, senza aprire il forno nei primi 20 minuti.",
+    "Fai la prova stecchino, poi lascia raffreddare completamente prima di sformare e tagliare a strati."
+   ]
+  },
+  {
+   "id": "sys:pasta_frolla",
+   "titolo": "Pasta frolla",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro freddo a cubetti"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 2,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Nel metodo classico, sabbia la farina con il burro freddo a pezzetti finché il composto diventa simile a una sabbia grossa.",
+    "Aggiungi lo zucchero, i tuorli, la scorza di limone e il sale, e impasta velocemente finché è omogeneo, senza scaldarlo troppo con le mani.",
+    "Forma un panetto, avvolgilo nella pellicola e lascialo riposare in frigo almeno 30 minuti.",
+    "In alternativa puoi montare prima il burro con lo zucchero (frolla «montata», più friabile) o lavorare il burro a crema con le dita senza mai scaldarlo (frolla «sablée»): la frolla «ovis mollis» aggiunge invece un uovo sodo passato al setaccio, per una consistenza che si sbriciola in bocca."
+   ]
+  },
+  {
+   "id": "sys:pasta_margherita",
+   "titolo": "Pasta margherita",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 60,
+   "difficolta": 2,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:amido_mais",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Amido di mais"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro fuso"
+    },
+    {
+     "ingrediente_id": "ing:lievito_dolci",
+     "quantita": 8,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito per dolci"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Monta le uova con lo zucchero finché il composto è chiaro, gonfio e spumoso.",
+    "Incorpora la farina, l'amido di mais e il lievito setacciati insieme, poco alla volta, mescolando delicatamente dal basso verso l'alto.",
+    "Aggiungi il burro fuso e tiepido a filo, e la scorza di limone se la usi, mescolando sempre con delicatezza per non smontare il composto.",
+    "Versa in una tortiera imburrata e infarinata e cuoci in forno caldo a 170°C per 40-45 minuti; fai la prova stecchino prima di sfornare."
+   ]
+  },
+  {
+   "id": "sys:pasta_biscotto",
+   "titolo": "Pasta biscotto (génoise)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 50,
+   "difficolta": 2,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro fuso"
+    }
+   ],
+   "passi": [
+    "Monta le uova con lo zucchero a bagnomaria, scaldando leggermente senza superare i 40°C, finché il composto triplica di volume e diventa chiaro e spumoso.",
+    "Togli dal bagnomaria e continua a montare finché si intiepidisce.",
+    "Incorpora la farina setacciata poco alla volta, mescolando dal basso verso l'alto, poi il burro fuso tiepido, con la stessa delicatezza.",
+    "Versa in una tortiera o su una teglia foderata (per rotoli e bisquit) e cuoci in forno caldo a 180°C per 15-20 minuti se in teglia sottile, 30-35 minuti in tortiera."
+   ]
+  },
+  {
+   "id": "sys:brioche",
+   "titolo": "Brioche (pasta lievitata dolce)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 240,
+   "difficolta": 3,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro morbido"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:lievito_birra",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Lievito di birra"
+    },
+    {
+     "ingrediente_id": "ing:sale",
+     "quantita": 6,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Sale"
+    }
+   ],
+   "passi": [
+    "Sciogli il lievito nel latte tiepido con un cucchiaio di zucchero.",
+    "Impasta la farina con le uova, il resto dello zucchero e il latte con il lievito, finché ottieni un composto liscio.",
+    "Aggiungi il burro morbido a pezzetti poco alla volta, continuando a impastare finché è ben assorbito ed elastico, poi il sale.",
+    "Lascia lievitare coperto finché raddoppia (1-2 ore), poi forma le brioche, lasciale lievitare ancora 30-40 minuti e cuocile in forno caldo finché sono dorate: per un vero panettone serve invece un lievito madre e giorni di lievitazioni, ma questa versione rapida dà già una pasta soffice e profumata."
+   ]
+  },
+  {
+   "id": "sys:meringa_francese",
+   "titolo": "Meringa francese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 90,
+   "difficolta": 1,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albumi"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 240,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Monta gli albumi a neve ferma con le fruste.",
+    "Aggiungi lo zucchero poco alla volta, un cucchiaio alla volta, continuando a montare finché il composto è lucido, denso e lo zucchero è sciolto.",
+    "Forma dei mucchietti o delle meringhe con un cucchiaio o un sac à poche su una teglia foderata di carta forno.",
+    "Cuoci in forno a bassa temperatura (circa 90-100°C) per almeno 90 minuti, finché sono asciutte e si staccano facilmente dalla carta: è la meringa più semplice ma anche la meno stabile, da cuocere subito dopo averla montata."
+   ]
+  },
+  {
+   "id": "sys:meringa_italiana",
+   "titolo": "Meringa italiana",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 30,
+   "difficolta": 3,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albumi"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 240,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 60,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    }
+   ],
+   "passi": [
+    "Metti lo zucchero e l'acqua in un pentolino e porta a 121°C con un termometro da cucina (o finché, versandone una goccia in acqua fredda, forma una pallina morbida).",
+    "Quando lo sciroppo è quasi pronto, inizia a montare gli albumi a neve.",
+    "Versa lo sciroppo bollente a filo sugli albumi montati, continuando a montare a velocità alta, finché il composto si intiepidisce e diventa lucido e molto stabile.",
+    "È la meringa più stabile: cotta dallo sciroppo caldo, si può usare per farcire e decorare senza bisogno di cuocerla ulteriormente in forno, e anche come base per una crema al burro."
+   ]
+  },
+  {
+   "id": "sys:meringa_svizzera",
+   "titolo": "Meringa svizzera",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 40,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albumi"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 240,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Metti gli albumi e lo zucchero in una ciotola a bagnomaria, sopra l'acqua calda ma non bollente.",
+    "Mescola continuamente con una frusta finché lo zucchero è completamente sciolto e il composto è caldo al tatto (circa 60°C).",
+    "Togli dal bagnomaria e monta con le fruste elettriche finché il composto è denso, lucido e si è raffreddato.",
+    "È una meringa stabile a metà tra la francese e l'italiana, ottima per decorare e anche da passare un attimo al cannello per dorarla in superficie."
+   ]
+  },
+  {
+   "id": "sys:crema_pasticcera",
+   "titolo": "Crema pasticcera",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 25,
+   "difficolta": 1,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 40,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00 (o amido di mais)"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Scalda il latte con la scorza di limone, se la usi, senza farlo bollire.",
+    "In una ciotola sbatti i tuorli con lo zucchero finché sono chiari, poi incorpora la farina setacciata.",
+    "Versa il latte caldo a filo sul composto di uova, mescolando, poi rimetti tutto sul fuoco basso.",
+    "Cuoci mescolando continuamente finché si addensa, senza farla bollire a lungo; versala in una ciotola e copri con pellicola a contatto per farla raffreddare senza formare la pellicina."
+   ]
+  },
+  {
+   "id": "sys:crema_diplomatica",
+   "titolo": "Crema diplomatica (chantilly all'italiana)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 35,
+   "difficolta": 2,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 400,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:panna_montare",
+     "quantita": 300,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna fresca da montare"
+    },
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Zucchero a velo"
+    }
+   ],
+   "passi": [
+    "Prepara una crema pasticcera con latte, tuorli, zucchero e farina, come nella ricetta classica, e lasciala raffreddare completamente.",
+    "Monta la panna fresca, dolcificandola con lo zucchero a velo se la usi.",
+    "Incorpora la panna montata alla crema pasticcera freddissima, con una spatola, mescolando delicatamente dal basso verso l'alto per non farla smontare.",
+    "Usala per farcire bignè, torte e millefoglie: è più leggera e soffice della semplice crema pasticcera."
+   ]
+  },
+  {
+   "id": "sys:crema_chantilly",
+   "titolo": "Crema chantilly",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:panna_montare",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna fresca da montare"
+    },
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 50,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero a velo"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Metti la panna ben fredda in una ciotola fredda (anche il recipiente conta: più è freddo, meglio monta).",
+    "Monta con le fruste elettriche, aggiungendo lo zucchero a velo poco alla volta.",
+    "Continua a montare finché la panna è soda ma non separata (si vedono le righe delle fruste e si forma un «becco» quando le alzi).",
+    "Usala per farcire e decorare torte e dolci al cucchiaio, o per alleggerire altre creme."
+   ]
+  },
+  {
+   "id": "sys:crema_inglese",
+   "titolo": "Crema inglese",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Scalda il latte con la scorza di limone, se la usi, senza farlo bollire.",
+    "Sbatti i tuorli con lo zucchero finché sono chiari e spumosi.",
+    "Versa il latte caldo a filo sui tuorli, mescolando, poi rimetti sul fuoco basso.",
+    "Cuoci mescolando continuamente, senza mai far bollire, finché la crema vela il cucchiaio (circa 82-84°C): a differenza della pasticcera non contiene farina, resta fluida e si serve come salsa, anche fredda."
+   ]
+  },
+  {
+   "id": "sys:crema_al_burro",
+   "titolo": "Crema al burro",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 30,
+   "difficolta": 2,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro morbido"
+    },
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero a velo"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova intere"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Scorza di limone"
+    }
+   ],
+   "passi": [
+    "Metti le uova e lo zucchero a velo in una ciotola a bagnomaria e scaldali, mescolando, finché il composto è caldo al tatto (circa 60°C) e lo zucchero è sciolto: questo passaggio pastorizza le uova.",
+    "Togli dal bagnomaria e monta con le fruste finché il composto è chiaro, denso e si è raffreddato.",
+    "Aggiungi il burro morbido a pezzetti, poco alla volta, continuando a montare finché la crema è liscia, soffice e omogenea.",
+    "Usala per farcire e ricoprire torte; se dovesse separarsi, continua a montare: tornerà liscia."
+   ]
+  },
+  {
+   "id": "sys:crema_frangipane",
+   "titolo": "Crema frangipane",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": "dolci_forno",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro morbido"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:mandorle",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Mandorle (farina di mandorle)"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 2,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 20,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Farina 00"
+    }
+   ],
+   "passi": [
+    "Lavora il burro morbido con lo zucchero finché è cremoso.",
+    "Aggiungi le uova, una alla volta, mescolando bene dopo ognuna.",
+    "Incorpora le mandorle macinate (e la farina se la usi), mescolando solo il necessario per amalgamare.",
+    "Usala per farcire crostate e torte prima di infornarle: cuoce insieme alla base, gonfiandosi e dorandosi."
+   ]
+  },
+  {
+   "id": "sys:crema_chiboust",
+   "titolo": "Crema chiboust",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 45,
+   "difficolta": 3,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 400,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 230,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero (diviso tra crema e meringa)"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:gelatina",
+     "quantita": 6,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Colla di pesce"
+    },
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 120,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albumi (per la meringa)"
+    }
+   ],
+   "passi": [
+    "Prepara una crema pasticcera con il latte, i tuorli, 80 g di zucchero e la farina, come nella ricetta classica.",
+    "Ammolla la gelatina in acqua fredda, strizzala e sciogliila nella crema pasticcera ancora calda.",
+    "Prepara una meringa italiana con gli albumi e il resto dello zucchero (sciroppo portato a 121°C versato sugli albumi montati).",
+    "Incorpora la meringa italiana alla crema calda, con una spatola, mescolando delicatamente dal basso verso l'alto; fai rapprendere in frigo prima di usarla per farcire bignè e Saint-Honoré."
+   ]
+  },
+  {
+   "id": "sys:crema_mousseline",
+   "titolo": "Crema mousseline",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 30,
+   "difficolta": 2,
+   "conservazione": "dolci_crema",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:latte",
+     "quantita": 400,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Latte"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:farina",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Farina 00"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro morbido"
+    }
+   ],
+   "passi": [
+    "Prepara una crema pasticcera con il latte, i tuorli, lo zucchero e la farina, come nella ricetta classica, e lasciala raffreddare completamente.",
+    "Monta metà del burro morbido con le fruste finché è chiaro e spumoso.",
+    "Incorpora la crema pasticcera freddissima, un cucchiaio alla volta, continuando a montare.",
+    "Aggiungi il resto del burro morbido a pezzetti e monta ancora finché la crema è liscia, soffice e omogenea: si usa per farcire torte come il fraisier."
+   ]
+  },
+  {
+   "id": "sys:crema_mascarpone",
+   "titolo": "Crema al mascarpone",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:mascarpone",
+     "quantita": 500,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Mascarpone"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 4,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Tuorli (o uova intere pastorizzate)"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 100,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:panna_montare",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Panna fresca da montare"
+    }
+   ],
+   "passi": [
+    "Sbatti i tuorli con lo zucchero finché sono chiari e spumosi.",
+    "Incorpora il mascarpone, un cucchiaio alla volta, mescolando con una spatola finché il composto è liscio e omogeneo.",
+    "Se vuoi una crema più soffice, monta la panna e incorporala delicatamente a fine lavorazione.",
+    "Usala per farcire il tiramisù o altri dolci al cucchiaio; contenendo uova crude, consumala in giornata e tienila in frigo."
+   ]
+  },
+  {
+   "id": "sys:ganache",
+   "titolo": "Ganache",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:cioccolato",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cioccolato fondente (o al latte, con più cioccolato e meno panna)"
+    },
+    {
+     "ingrediente_id": "ing:panna",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Panna da cucina (o panna fresca)"
+    }
+   ],
+   "passi": [
+    "Spezzetta il cioccolato e mettilo in una ciotola.",
+    "Scalda la panna finché inizia a sobbollire, poi versala sul cioccolato.",
+    "Lascia riposare un minuto, poi mescola dal centro verso l'esterno finché il cioccolato è completamente sciolto e il composto è lucido e omogeneo.",
+    "Per una ganache al latte o bianca usa più cioccolato (al latte o bianco) e meno panna, perché sono più dolci e morbidi; lasciala intiepidire prima di usarla per farcire, glassare o montare come una panna."
+   ]
+  },
+  {
+   "id": "sys:lemon_curd",
+   "titolo": "Lemon curd",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 180,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Limoni (scorza e succo)"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:uova",
+     "quantita": 3,
+     "unita": "pz",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Uova intere (o tuorli, per una crema più densa)"
+    },
+    {
+     "ingrediente_id": "ing:burro",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Burro"
+    }
+   ],
+   "passi": [
+    "Grattugia la scorza dei limoni e spremine il succo.",
+    "In un pentolino mescola le uova con lo zucchero, poi aggiungi il succo e la scorza di limone.",
+    "Cuoci a fuoco basso, mescolando continuamente, finché il composto si addensa, senza farlo bollire.",
+    "Togli dal fuoco e incorpora il burro a pezzetti, mescolando finché è sciolto; versa in un vasetto e lascia raffreddare: si conserva in frigo qualche giorno."
+   ]
+  },
+  {
+   "id": "sys:bagna_dolci",
+   "titolo": "Bagna per dolci",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 200,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 80,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:caffe",
+     "quantita": 10,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Caffè (per un espresso, o più a piacere)"
+    }
+   ],
+   "passi": [
+    "Prepara un caffè (o usane uno già pronto) e sciogli lo zucchero mentre è ancora caldo.",
+    "Allunga con l'acqua fino alla quantità che ti serve e lascia raffreddare completamente prima di usarla.",
+    "Bagna leggermente gli strati di pan di Spagna o i savoiardi con un pennello o un cucchiaio, senza inzupparli troppo.",
+    "Se in casa c'è un liquore come rum o alchermes, se ne può aggiungere un cucchiaio alla bagna fredda, per un gusto più deciso."
+   ]
+  },
+  {
+   "id": "sys:caramello_secco",
+   "titolo": "Caramello a secco",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 10,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Versa lo zucchero in un pentolino antiaderente, a fuoco medio, senza aggiungere acqua.",
+    "Lascia sciogliere lo zucchero senza mescolarlo troppo, inclinando il pentolino se serve per farlo scogliere in modo uniforme.",
+    "Quando è completamente sciolto e ha un colore ambrato, togli subito dal fuoco: continua a scurirsi anche fuori dal fuoco.",
+    "Usalo subito, perché si solidifica in fretta mano a mano che si raffredda."
+   ]
+  },
+  {
+   "id": "sys:caramello_umido",
+   "titolo": "Caramello a umido",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 200,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 60,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    }
+   ],
+   "passi": [
+    "Metti lo zucchero e l'acqua in un pentolino e scalda a fuoco medio, senza mescolare.",
+    "Lascia bollire finché il liquido assume un colore ambrato, bagnando i bordi del pentolino con un pennello inumidito per evitare che si formino cristalli.",
+    "Togli dal fuoco appena ha il colore giusto: continua a scurirsi anche fuori dal fuoco.",
+    "È più facile da controllare del caramello a secco, perché l'acqua rallenta la cottura; usalo subito o versalo su una teglia per farlo solidificare."
+   ]
+  },
+  {
+   "id": "sys:ghiaccia_reale",
+   "titolo": "Ghiaccia reale",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 10,
+   "difficolta": 1,
+   "conservazione": "piatti_uova",
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 250,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero a velo"
+    },
+    {
+     "ingrediente_id": "ing:albumi",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Albume (circa 1)"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Succo di limone"
+    }
+   ],
+   "passi": [
+    "Setaccia bene lo zucchero a velo per evitare grumi.",
+    "Sbatti leggermente l'albume in una ciotola, poi incorpora lo zucchero a velo poco alla volta, mescolando con un cucchiaio o le fruste a bassa velocità.",
+    "Continua finché il composto è denso, lucido e bianco, e si stacca a nastro quando lo alzi col cucchiaio; se vuoi, aggiungi qualche goccia di limone per renderla più bianca e lucida.",
+    "Usala subito con un sac à poche per decorare biscotti e dolci, o copri la ciotola con un panno umido perché non secchi mentre lavori."
+   ]
+  },
+  {
+   "id": "sys:fondente_zucchero",
+   "titolo": "Fondente di zucchero",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 300,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 100,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua"
+    },
+    {
+     "ingrediente_id": "ing:limone",
+     "quantita": 5,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Succo di limone"
+    }
+   ],
+   "passi": [
+    "Metti lo zucchero e l'acqua in un pentolino e porta a bollore, senza mescolare, finché raggiunge circa 115°C (o finché, versandone una goccia in acqua fredda, forma una pallina morbida); qualche goccia di limone aiuta a evitare che cristallizzi.",
+    "Versa lo sciroppo su un piano di marmo o in una teglia bagnata e lascialo intiepidire, senza toccarlo, finché si forma una pellicina in superficie.",
+    "Lavoralo con una spatola, raccogliendolo e stendendolo più volte, finché diventa bianco, opaco e compatto.",
+    "Impastalo brevemente con le mani finché è liscio, poi conservalo avvolto nella pellicola: scaldandolo a bagnomaria torna liquido e lucido, pronto per glassare dolci e bignè."
+   ]
+  },
+  {
+   "id": "sys:gelatina_dolce",
+   "titolo": "Gelatina dolce (aspic)",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 6,
+   "minuti_totali": 15,
+   "difficolta": 1,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:gelatina",
+     "quantita": 12,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Colla di pesce"
+    },
+    {
+     "ingrediente_id": "ing:acqua",
+     "quantita": 500,
+     "unita": "ml",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Acqua (o succo di frutta)"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 60,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Ammolla la gelatina in acqua fredda per 10 minuti, poi strizzala bene.",
+    "Scalda il liquido che hai scelto (acqua, succo di frutta o un infuso) con lo zucchero, senza farlo bollire.",
+    "Sciogli la gelatina strizzata nel liquido caldo, mescolando finché è completamente sciolta.",
+    "Versa negli stampini e lascia rapprendere in frigo per almeno 3-4 ore prima di sformare."
+   ]
+  },
+  {
+   "id": "sys:pralinato",
+   "titolo": "Pralinato",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 20,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:nocciole",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Nocciole (o mandorle, anche miste)"
+    },
+    {
+     "ingrediente_id": "ing:zucchero",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Zucchero"
+    }
+   ],
+   "passi": [
+    "Tosta le nocciole in forno o in padella finché sono dorate e profumate.",
+    "Prepara un caramello a secco con lo zucchero, portandolo a un bel colore ambrato.",
+    "Versa le nocciole tostate nel caramello, mescola velocemente per ricoprirle, poi versa tutto su carta forno e lascia raffreddare completamente.",
+    "Rompi la lastra ottenuta e frullala, anche a lungo per un pralinato liquido tipo pasta, finché raggiunge la consistenza che preferisci, da granella grossa a crema."
+   ]
+  },
+  {
+   "id": "sys:gianduia",
+   "titolo": "Gianduia",
+   "categoria": "base",
+   "cucina": "italiana",
+   "provenienza": null,
+   "porzioni": 8,
+   "minuti_totali": 25,
+   "difficolta": 2,
+   "conservazione": null,
+   "mesi": null,
+   "allergeni_dichiarati": [],
+   "ingredienti": [
+    {
+     "ingrediente_id": "ing:nocciole",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Nocciole"
+    },
+    {
+     "ingrediente_id": "ing:cioccolato_latte",
+     "quantita": 150,
+     "unita": "g",
+     "qb": false,
+     "opzionale": false,
+     "testo": "Cioccolato al latte"
+    },
+    {
+     "ingrediente_id": "ing:zucchero_velo",
+     "quantita": 30,
+     "unita": "g",
+     "qb": false,
+     "opzionale": true,
+     "testo": "Zucchero a velo"
+    }
+   ],
+   "passi": [
+    "Tosta le nocciole in forno finché sono dorate, poi lasciale intiepidire e strofinale tra le mani (o in un panno) per togliere la pellicina.",
+    "Frullale a lungo, anche aggiungendo lo zucchero a velo, finché diventano una pasta liscia (ci vuole qualche minuto, prima saranno granulose).",
+    "Fondi il cioccolato al latte a bagnomaria o a basse potenze nel microonde.",
+    "Incorpora la pasta di nocciole al cioccolato fuso, mescolando finché il composto è omogeneo e lucido; versalo in uno stampo e lascialo raffreddare e solidificare."
+   ]
   }
  ]
 }
