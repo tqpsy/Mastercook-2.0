@@ -281,11 +281,15 @@ function ColonnaFiltriRicette({
       </div>
       <div>
         <p className="sopratitolo">Suggerisci</p>
-        <BottoniModo modo={modo} cambia={cambiaModo} casaVuota={casaVuota} />
+        <div className="scelte">
+          <BottoniModo modo={modo} cambia={cambiaModo} casaVuota={casaVuota} />
+        </div>
       </div>
       <div>
         <p className="sopratitolo">Ricette segnate</p>
-        <BottoniSegno segno={segno} cambia={cambiaSegno} />
+        <div className="scelte">
+          <BottoniSegno segno={segno} cambia={cambiaSegno} />
+        </div>
       </div>
       <div>
         <p className="sopratitolo">Altri filtri</p>
