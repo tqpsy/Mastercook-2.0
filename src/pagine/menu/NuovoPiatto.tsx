@@ -14,7 +14,7 @@ import { Icona, IconaLuogo } from '../../ui/Icona';
 import { avanziInCasa } from '../../dominio/avanzi';
 import { Foglio } from '../../ui/Foglio';
 import { formattaGiorno } from '../../dominio/unita';
-import { ICONA_ESITO, MarchiSegni, type PiattoAperto, RicettaDelPiatto, useIcone, useSegni } from '../Ricette';
+import { ICONA_ESITO, MarchiSegni, type PiattoAperto, RicettaDelPiatto, TEMPI, useIcone, useSegni } from '../Ricette';
 import { IconaCibo } from '../../ui/IconaCibo';
 import { type Rimedio, rimedio, type Senza } from '../../dominio/senza';
 import { AvvisoNonSiToglie, EtichettaRimedio, FoglioSenza } from '../Senza';
@@ -38,10 +38,17 @@ interface FiltroPiatto {
   scadenza: boolean;
   /** Solo ricette di questa cucina (italiana, cinese…). */
   cucina: string | null;
+  /** Solo le ricette della famiglia (non quelle di sistema di Mastercook). */
+  origine: 'tutte' | 'famiglia';
+  /** Al massimo questi minuti in tutto. */
+  minuti: number | null;
+  /** Anche le ricette archiviate. */
+  archiviate: boolean;
 }
-const SENZA_FILTRI: FiltroPiatto = { categoria: null, principale: null, ingrediente: null, segno: null, scadenza: false, cucina: null };
+const SENZA_FILTRI: FiltroPiatto = { categoria: null, principale: null, ingrediente: null, segno: null, scadenza: false, cucina: null, origine: 'tutte', minuti: null, archiviate: false };
 /** Quanti filtri del foglio «Filtri» sono attivi (l'ingrediente cercato non conta: ha già la sua pillola «Con…»). */
-const filtriAttivi = (f: FiltroPiatto) => [f.categoria, f.principale, f.segno, f.cucina].filter(Boolean).length + (f.scadenza ? 1 : 0);
+const filtriAttivi = (f: FiltroPiatto) =>
+  [f.categoria, f.principale, f.segno, f.cucina, f.minuti, f.origine !== 'tutte' ? f.origine : null].filter(Boolean).length + (f.scadenza ? 1 : 0) + (f.archiviate ? 1 : 0);
 const PER_PAGINA = 12;
 
 /** Cerca una ricetta per nome oppure scrivi il piatto a mano (per cambiare un piatto già nel menu). */
@@ -98,9 +105,9 @@ function RisultatiPiatto({
   const [aperta, setAperta] = useState<string | null>(null);
   const chi = persone ?? dati.persone;
   const segni = useSegni();
-  const filtrato = !!(filtro.categoria || filtro.principale || filtro.ingrediente || filtro.segno || filtro.scadenza || filtro.cucina);
+  const filtrato = !!(filtro.categoria || filtro.principale || filtro.ingrediente || filtro.segno || filtro.scadenza || filtro.cucina || filtro.minuti || filtro.origine !== 'tutte' || filtro.archiviate);
   const cerca = !!testo.trim() || filtrato;
-  const chiave = `${testo}|${filtro.categoria}|${filtro.principale}|${filtro.ingrediente}|${filtro.segno}|${filtro.scadenza}|${filtro.cucina}`;
+  const chiave = `${testo}|${filtro.categoria}|${filtro.principale}|${filtro.ingrediente}|${filtro.segno}|${filtro.scadenza}|${filtro.cucina}|${filtro.minuti}|${filtro.origine}|${filtro.archiviate}`;
   const [ultima, setUltima] = useState(chiave);
   if (ultima !== chiave) {
     setUltima(chiave);
@@ -113,10 +120,10 @@ function RisultatiPiatto({
             testo,
             categoria: filtro.categoria,
             cucina: filtro.cucina,
-            minuti: null,
+            minuti: filtro.minuti,
             inCasa: null,
-            origine: 'tutte',
-            archiviate: false,
+            origine: filtro.origine,
+            archiviate: filtro.archiviate,
           })
             .filter((r) => r.categoria !== 'base' || filtro.categoria === 'base')
             .filter((r) => haPrincipale(indice, r, filtro.principale) && usaIngrediente(indice, r, filtro.ingrediente))
@@ -269,6 +276,20 @@ function CorpoFiltri({
           </button>
         ))}
       </div>
+      <p className="sopratitolo">Altri filtri</p>
+      <div className="scelte" role="group" aria-label="Altri filtri">
+        <button type="button" aria-pressed={filtro.origine === 'famiglia'} onClick={() => cambia({ ...filtro, origine: filtro.origine === 'famiglia' ? 'tutte' : 'famiglia' })}>
+          👪 Della famiglia
+        </button>
+        {TEMPI.map((t) => (
+          <button key={t.valore} type="button" aria-pressed={filtro.minuti === t.valore} onClick={() => cambia({ ...filtro, minuti: filtro.minuti === t.valore ? null : t.valore })}>
+            ⏱️ {t.nome}
+          </button>
+        ))}
+        <button type="button" aria-pressed={filtro.archiviate} onClick={() => cambia({ ...filtro, archiviate: !filtro.archiviate })}>
+          🗄️ Anche archiviate
+        </button>
+      </div>
       <p className="sopratitolo">Solo</p>
       <div className="scelte" role="group" aria-label="Solo">
         {SEGNI.map((s) => (
@@ -388,6 +409,10 @@ function ChipFiltriAttivi({ indice, filtro, cambia }: { indice: Indice; filtro: 
   if (cucina) voci.push({ chiave: 'cucina', etichetta: `${cucina.bandiera} ${cucina.nome}`, togli: () => cambia({ ...filtro, cucina: null }) });
   const segno = filtro.segno && SEGNI.find((s) => s.id === filtro.segno);
   if (segno) voci.push({ chiave: 'segno', etichetta: `${segno.emoji} ${segno.filtro}`, togli: () => cambia({ ...filtro, segno: null }) });
+  if (filtro.origine === 'famiglia') voci.push({ chiave: 'origine', etichetta: '👪 Della famiglia', togli: () => cambia({ ...filtro, origine: 'tutte' }) });
+  const tempo = filtro.minuti && TEMPI.find((t) => t.valore === filtro.minuti);
+  if (tempo) voci.push({ chiave: 'minuti', etichetta: `⏱️ ${tempo.nome}`, togli: () => cambia({ ...filtro, minuti: null }) });
+  if (filtro.archiviate) voci.push({ chiave: 'archiviate', etichetta: '🗄️ Anche archiviate', togli: () => cambia({ ...filtro, archiviate: false }) });
   if (filtro.scadenza) voci.push({ chiave: 'scadenza', etichetta: '⏰ In scadenza', togli: () => cambia({ ...filtro, scadenza: false }) });
   if (!voci.length) return null;
   return (
