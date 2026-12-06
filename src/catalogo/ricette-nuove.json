@@ -3,55 +3,23 @@
   {
    "id": "sys:pizza_salsiccia_patate",
    "titolo": "Pizza bianca salsiccia e patate",
-   "categoria": "piatto_unico",
+   "categoria": "condimento",
    "cucina": "italiana",
    "provenienza": null,
    "porzioni": 4,
-   "minuti_totali": 180,
-   "difficolta": 2,
-   "conservazione": "pizza_torte_salate",
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
    "mesi": null,
    "allergeni_dichiarati": [],
    "ingredienti": [
     {
-     "ingrediente_id": "ing:farina",
-     "quantita": 500,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Farina 00"
-    },
-    {
-     "ingrediente_id": "ing:acqua",
-     "quantita": 300,
-     "unita": "ml",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Acqua"
-    },
-    {
-     "ingrediente_id": "ing:lievito_birra",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Lievito di birra"
-    },
-    {
      "ingrediente_id": "ing:olio_evo",
-     "quantita": 40,
+     "quantita": 20,
      "unita": "ml",
      "qb": false,
      "opzionale": false,
      "testo": "Olio extravergine d'oliva"
-    },
-    {
-     "ingrediente_id": "ing:sale",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Sale"
     },
     {
      "ingrediente_id": "ing:mozzarella",
@@ -87,66 +55,32 @@
     }
    ],
    "passi": [
-    "Sciogli il lievito nell'acqua, impasta con la farina, metà dell'olio e il sale per 10 minuti.",
-    "Lascia lievitare l'impasto coperto per almeno due ore.",
-    "Dividilo in due e stendilo in due teglie unte con un filo d'olio.",
+    "Stendi l'impasto in teglia unta con un filo d'olio.",
     "Sbuccia le patate e tagliale a fettine sottilissime; spella la salsiccia e sbriciolala.",
-    "Distribuisci la mozzarella a pezzetti, poi patate e salsiccia; condisci con l'olio rimasto, un pizzico di sale e il rosmarino.",
+    "Distribuisci la mozzarella a pezzetti, poi patate e salsiccia; condisci con l'olio rimasto e il rosmarino.",
     "Cuoci in forno a 250 °C per 15–20 minuti, finché le patate sono dorate."
    ]
   },
   {
    "id": "sys:pizza_wurstel_patatine",
    "titolo": "Pizza bianca würstel e patatine",
-   "categoria": "piatto_unico",
+   "categoria": "condimento",
    "cucina": "italiana",
    "provenienza": null,
    "porzioni": 4,
-   "minuti_totali": 180,
-   "difficolta": 2,
-   "conservazione": "pizza_torte_salate",
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
    "mesi": null,
    "allergeni_dichiarati": [],
    "ingredienti": [
     {
-     "ingrediente_id": "ing:farina",
-     "quantita": 500,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Farina 00"
-    },
-    {
-     "ingrediente_id": "ing:acqua",
-     "quantita": 300,
-     "unita": "ml",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Acqua"
-    },
-    {
-     "ingrediente_id": "ing:lievito_birra",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Lievito di birra"
-    },
-    {
      "ingrediente_id": "ing:olio_evo",
-     "quantita": 40,
+     "quantita": 20,
      "unita": "ml",
      "qb": false,
      "opzionale": false,
      "testo": "Olio extravergine d'oliva"
-    },
-    {
-     "ingrediente_id": "ing:sale",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Sale"
     },
     {
      "ingrediente_id": "ing:mozzarella",
@@ -174,9 +108,7 @@
     }
    ],
    "passi": [
-    "Sciogli il lievito nell'acqua, impasta con la farina, metà dell'olio e il sale per 10 minuti.",
-    "Lascia lievitare l'impasto coperto per almeno due ore.",
-    "Dividilo in due e stendilo in due teglie unte con un filo d'olio.",
+    "Stendi l'impasto in teglia unta con un filo d'olio.",
     "Cuoci le patatine in forno o in friggitrice ad aria come indicato sulla confezione, ma un paio di minuti in meno.",
     "Distribuisci la mozzarella a pezzetti e i würstel a rondelle, con l'olio rimasto.",
     "Cuoci in forno a 250 °C per 10 minuti, aggiungi le patatine e cuoci altri 5 minuti."
@@ -185,55 +117,23 @@
   {
    "id": "sys:pizza_funghi_salsiccia",
    "titolo": "Pizza bianca funghi e salsiccia",
-   "categoria": "piatto_unico",
+   "categoria": "condimento",
    "cucina": "italiana",
    "provenienza": null,
    "porzioni": 4,
-   "minuti_totali": 180,
-   "difficolta": 2,
-   "conservazione": "pizza_torte_salate",
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
    "mesi": null,
    "allergeni_dichiarati": [],
    "ingredienti": [
     {
-     "ingrediente_id": "ing:farina",
-     "quantita": 500,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Farina 00"
-    },
-    {
-     "ingrediente_id": "ing:acqua",
-     "quantita": 300,
-     "unita": "ml",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Acqua"
-    },
-    {
-     "ingrediente_id": "ing:lievito_birra",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Lievito di birra"
-    },
-    {
      "ingrediente_id": "ing:olio_evo",
-     "quantita": 40,
+     "quantita": 20,
      "unita": "ml",
      "qb": false,
      "opzionale": false,
      "testo": "Olio extravergine d'oliva"
-    },
-    {
-     "ingrediente_id": "ing:sale",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Sale"
     },
     {
      "ingrediente_id": "ing:mozzarella",
@@ -269,24 +169,22 @@
     }
    ],
    "passi": [
-    "Sciogli il lievito nell'acqua, impasta con la farina, metà dell'olio e il sale per 10 minuti.",
-    "Lascia lievitare l'impasto coperto per almeno due ore.",
-    "Dividilo in due e stendilo in due teglie unte con un filo d'olio.",
+    "Stendi l'impasto in teglia unta con un filo d'olio.",
     "Pulisci i funghi e tagliali a fettine; spella la salsiccia e sbriciolala.",
-    "Distribuisci la mozzarella a pezzetti, poi funghi e salsiccia; condisci con l'olio rimasto e un pizzico di sale.",
+    "Distribuisci la mozzarella a pezzetti, poi funghi e salsiccia, con l'olio rimasto.",
     "Cuoci in forno a 250 °C per 15 minuti e completa con il prezzemolo tritato."
    ]
   },
   {
    "id": "sys:pizza_zucchine",
    "titolo": "Pizza bianca con le zucchine",
-   "categoria": "piatto_unico",
+   "categoria": "condimento",
    "cucina": "italiana",
    "provenienza": null,
    "porzioni": 4,
-   "minuti_totali": 180,
-   "difficolta": 2,
-   "conservazione": "pizza_torte_salate",
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
    "mesi": [
     5,
     6,
@@ -297,44 +195,12 @@
    "allergeni_dichiarati": [],
    "ingredienti": [
     {
-     "ingrediente_id": "ing:farina",
-     "quantita": 500,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Farina 00"
-    },
-    {
-     "ingrediente_id": "ing:acqua",
-     "quantita": 300,
-     "unita": "ml",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Acqua"
-    },
-    {
-     "ingrediente_id": "ing:lievito_birra",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Lievito di birra"
-    },
-    {
      "ingrediente_id": "ing:olio_evo",
-     "quantita": 40,
+     "quantita": 20,
      "unita": "ml",
      "qb": false,
      "opzionale": false,
      "testo": "Olio extravergine d'oliva"
-    },
-    {
-     "ingrediente_id": "ing:sale",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Sale"
     },
     {
      "ingrediente_id": "ing:mozzarella",
@@ -362,24 +228,22 @@
     }
    ],
    "passi": [
-    "Sciogli il lievito nell'acqua, impasta con la farina, metà dell'olio e il sale per 10 minuti.",
-    "Lascia lievitare l'impasto coperto per almeno due ore.",
-    "Dividilo in due e stendilo in due teglie unte con un filo d'olio.",
+    "Stendi l'impasto in teglia unta con un filo d'olio.",
     "Lava le zucchine e tagliale a rondelle sottili.",
-    "Distribuisci la mozzarella a pezzetti e le zucchine; condisci con l'olio rimasto, un pizzico di sale e il parmigiano grattugiato.",
+    "Distribuisci la mozzarella a pezzetti e le zucchine, con l'olio rimasto e il parmigiano grattugiato.",
     "Cuoci in forno a 250 °C per 15 minuti."
    ]
   },
   {
    "id": "sys:pizza_zucchine_salsiccia",
    "titolo": "Pizza bianca zucchine e salsiccia",
-   "categoria": "piatto_unico",
+   "categoria": "condimento",
    "cucina": "italiana",
    "provenienza": null,
    "porzioni": 4,
-   "minuti_totali": 180,
-   "difficolta": 2,
-   "conservazione": "pizza_torte_salate",
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
    "mesi": [
     5,
     6,
@@ -390,44 +254,12 @@
    "allergeni_dichiarati": [],
    "ingredienti": [
     {
-     "ingrediente_id": "ing:farina",
-     "quantita": 500,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Farina 00"
-    },
-    {
-     "ingrediente_id": "ing:acqua",
-     "quantita": 300,
-     "unita": "ml",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Acqua"
-    },
-    {
-     "ingrediente_id": "ing:lievito_birra",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Lievito di birra"
-    },
-    {
      "ingrediente_id": "ing:olio_evo",
-     "quantita": 40,
+     "quantita": 20,
      "unita": "ml",
      "qb": false,
      "opzionale": false,
      "testo": "Olio extravergine d'oliva"
-    },
-    {
-     "ingrediente_id": "ing:sale",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Sale"
     },
     {
      "ingrediente_id": "ing:mozzarella",
@@ -455,24 +287,22 @@
     }
    ],
    "passi": [
-    "Sciogli il lievito nell'acqua, impasta con la farina, metà dell'olio e il sale per 10 minuti.",
-    "Lascia lievitare l'impasto coperto per almeno due ore.",
-    "Dividilo in due e stendilo in due teglie unte con un filo d'olio.",
+    "Stendi l'impasto in teglia unta con un filo d'olio.",
     "Lava le zucchine e tagliale a rondelle sottili; spella la salsiccia e sbriciolala.",
-    "Distribuisci la mozzarella a pezzetti, poi zucchine e salsiccia; condisci con l'olio rimasto e un pizzico di sale.",
+    "Distribuisci la mozzarella a pezzetti, poi zucchine e salsiccia, con l'olio rimasto.",
     "Cuoci in forno a 250 °C per 15 minuti."
    ]
   },
   {
    "id": "sys:pizza_zucchine_funghi",
    "titolo": "Pizza bianca zucchine e funghi",
-   "categoria": "piatto_unico",
+   "categoria": "condimento",
    "cucina": "italiana",
    "provenienza": null,
    "porzioni": 4,
-   "minuti_totali": 180,
-   "difficolta": 2,
-   "conservazione": "pizza_torte_salate",
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
    "mesi": [
     5,
     6,
@@ -483,44 +313,12 @@
    "allergeni_dichiarati": [],
    "ingredienti": [
     {
-     "ingrediente_id": "ing:farina",
-     "quantita": 500,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Farina 00"
-    },
-    {
-     "ingrediente_id": "ing:acqua",
-     "quantita": 300,
-     "unita": "ml",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Acqua"
-    },
-    {
-     "ingrediente_id": "ing:lievito_birra",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Lievito di birra"
-    },
-    {
      "ingrediente_id": "ing:olio_evo",
-     "quantita": 40,
+     "quantita": 20,
      "unita": "ml",
      "qb": false,
      "opzionale": false,
      "testo": "Olio extravergine d'oliva"
-    },
-    {
-     "ingrediente_id": "ing:sale",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Sale"
     },
     {
      "ingrediente_id": "ing:mozzarella",
@@ -548,24 +346,22 @@
     }
    ],
    "passi": [
-    "Sciogli il lievito nell'acqua, impasta con la farina, metà dell'olio e il sale per 10 minuti.",
-    "Lascia lievitare l'impasto coperto per almeno due ore.",
-    "Dividilo in due e stendilo in due teglie unte con un filo d'olio.",
+    "Stendi l'impasto in teglia unta con un filo d'olio.",
     "Lava le zucchine e tagliale a rondelle sottili; pulisci i funghi e tagliali a fettine.",
-    "Distribuisci la mozzarella a pezzetti, poi zucchine e funghi; condisci con l'olio rimasto e un pizzico di sale.",
+    "Distribuisci la mozzarella a pezzetti, poi zucchine e funghi, con l'olio rimasto.",
     "Cuoci in forno a 250 °C per 15 minuti."
    ]
   },
   {
    "id": "sys:pizza_zucca_salsiccia",
    "titolo": "Pizza bianca zucca e salsiccia",
-   "categoria": "piatto_unico",
+   "categoria": "condimento",
    "cucina": "italiana",
    "provenienza": null,
    "porzioni": 4,
-   "minuti_totali": 180,
-   "difficolta": 2,
-   "conservazione": "pizza_torte_salate",
+   "minuti_totali": 20,
+   "difficolta": 1,
+   "conservazione": null,
    "mesi": [
     9,
     10,
@@ -576,44 +372,12 @@
    "allergeni_dichiarati": [],
    "ingredienti": [
     {
-     "ingrediente_id": "ing:farina",
-     "quantita": 500,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Farina 00"
-    },
-    {
-     "ingrediente_id": "ing:acqua",
-     "quantita": 300,
-     "unita": "ml",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Acqua"
-    },
-    {
-     "ingrediente_id": "ing:lievito_birra",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Lievito di birra"
-    },
-    {
      "ingrediente_id": "ing:olio_evo",
-     "quantita": 40,
+     "quantita": 20,
      "unita": "ml",
      "qb": false,
      "opzionale": false,
      "testo": "Olio extravergine d'oliva"
-    },
-    {
-     "ingrediente_id": "ing:sale",
-     "quantita": 10,
-     "unita": "g",
-     "qb": false,
-     "opzionale": false,
-     "testo": "Sale"
     },
     {
      "ingrediente_id": "ing:mozzarella",
@@ -649,11 +413,9 @@
     }
    ],
    "passi": [
-    "Sciogli il lievito nell'acqua, impasta con la farina, metà dell'olio e il sale per 10 minuti.",
-    "Lascia lievitare l'impasto coperto per almeno due ore.",
-    "Dividilo in due e stendilo in due teglie unte con un filo d'olio.",
+    "Stendi l'impasto in teglia unta con un filo d'olio.",
     "Sbuccia la zucca, tagliala a fettine sottili; spella la salsiccia e sbriciolala.",
-    "Distribuisci la mozzarella a pezzetti, poi zucca e salsiccia; condisci con l'olio rimasto, un pizzico di sale e il rosmarino.",
+    "Distribuisci la mozzarella a pezzetti, poi zucca e salsiccia; condisci con l'olio rimasto e il rosmarino.",
     "Cuoci in forno a 250 °C per 15–20 minuti, finché la zucca è morbida."
    ]
   },
@@ -4012,7 +3774,7 @@
   {
    "id": "sys:pasta_pizza_focaccia",
    "titolo": "Pasta per pizza / focaccia",
-   "categoria": "base",
+   "categoria": "impasto",
    "cucina": "italiana",
    "provenienza": null,
    "porzioni": 4,

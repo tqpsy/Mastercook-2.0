@@ -6,6 +6,7 @@
  *   si fanno da tempo; la casa conta solo un poco.
  * In tutti e due i modi vale di più ciò che usa un ingrediente che scade presto.
  */
+import { CATEGORIE_COMPONENTE } from './basi';
 import { gustiPerPiatto, type Gusto, type Persona } from './menu';
 import { mancanti, type Indice, principali, type Ricetta } from './ricette';
 import { giorniTra, piuGiorni } from './scadenze';
@@ -82,7 +83,7 @@ export function suggerisci(indice: Indice, ricette: Ricetta[], c: ContestoSugger
   const urgenti = indice.estendi(c.urgenti.filter((id) => id !== 'ing:avanzo'));
   const esito: Suggerita[] = [];
   for (const r of ricette) {
-    if (r.categoria === 'base') continue;
+    if (CATEGORIE_COMPONENTE.has(r.categoria)) continue;
     const righe = principali(indice, r);
     if (!righe.length) continue;
     const manca = mancanti(indice, r, c.inCasa);

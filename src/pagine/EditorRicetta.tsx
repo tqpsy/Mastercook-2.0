@@ -3,7 +3,7 @@ import { IconaCibo } from '../ui/IconaCibo';
 import { iconaIngrediente } from '../dominio/iconeCibo';
 import { CATEGORIE, type Categoria } from '../catalogo/tipi';
 import { righeAttive, useFamiglia, useVista, type Vista } from '../dati/contesto';
-import { basiDisponibili, DOSI, righeEBasi, testoDosi, titoloBase } from '../dominio/basi';
+import { basiDisponibili, CATEGORIE_COMPONENTE, DOSI, righeEBasi, testoDosi, titoloBase } from '../dominio/basi';
 import type { Indice, Ingrediente, Ricetta, RigaRicetta } from '../dominio/ricette';
 import { leggiNumero, totaleScritta, type Unita, UNITA_BASE } from '../dominio/unita';
 import { CampoQuantita } from '../ui/CampoQuantita';
@@ -198,7 +198,7 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
       rimuovi: copia ? [] : (base?.ingredienti ?? []).filter((g) => !g.da_ricetta_id && !tenute.has(g.id)).map((g) => g.id),
     };
     const prima = new Map((copia ? [] : basiIniziali).map((b) => [b.ricetta_id, b.dosi]));
-    const tenuteBasi = categoria === 'base' ? [] : basi;
+    const tenuteBasi = categoria && CATEGORIE_COMPONENTE.has(categoria) ? [] : basi;
     dati.basi = {
       imposta: tenuteBasi.filter((b) => prima.get(b.ricetta_id) !== b.dosi),
       rimuovi: [...prima.keys()].filter((id) => !tenuteBasi.some((b) => b.ricetta_id === id)),
@@ -334,7 +334,7 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
           </button>
         )}
 
-        {categoria !== 'base' && (
+        {!(categoria && CATEGORIE_COMPONENTE.has(categoria)) && (
           <>
             <h3>Basi e salse fatte in casa</h3>
             {basi.length > 0 && (

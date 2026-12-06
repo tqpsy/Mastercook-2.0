@@ -1,12 +1,20 @@
 /**
- * Ricette collegate: una ricetta della famiglia può contenere una base (la besciamella fatta in casa…).
- * Il database copia gli ingredienti della base, per le dosi scelte, come righe della ricetta con
- * `da_ricetta_id`: spesa, consumi e allergie li leggono come gli altri. Qui si raggruppano per mostrarli.
+ * Ricette collegate: una ricetta della famiglia può contenere una base (la besciamella fatta in casa…)
+ * o un impasto (per la pizza, nella finestra «Pizzeria»). Il database copia gli ingredienti della base,
+ * per le dosi scelte, come righe della ricetta con `da_ricetta_id`: spesa, consumi e allergie li leggono
+ * come gli altri. Qui si raggruppano per mostrarli.
  */
+import type { Categoria } from '../catalogo/tipi';
 import type { Indice, Ricetta, RigaRicetta } from './ricette';
 
 /** Le dosi che si possono scegliere: mezza, una, una e mezza, due. */
 export const DOSI = [0.5, 1, 1.5, 2] as const;
+
+/** Categorie che non sono piatti: si usano solo dentro altre ricette o nella finestra «Pizzeria». */
+export const CATEGORIE_COMPONENTE: ReadonlySet<Categoria> = new Set(['base', 'impasto', 'condimento']);
+
+/** Categorie che si possono collegare come base di un'altra ricetta (non i condimenti: quelli si copiano, non si collegano). */
+const CATEGORIE_BASE_COLLEGABILE: ReadonlySet<Categoria> = new Set(['base', 'impasto']);
 
 export interface BaseCollegata {
   ricetta_id: string;
@@ -14,9 +22,11 @@ export interface BaseCollegata {
   righe: RigaRicetta[];
 }
 
-/** Le ricette «base» che si possono mettere dentro un'altra: non archiviate e senza basi a loro volta. */
+/** Le ricette «base»/«impasto» che si possono mettere dentro un'altra: non archiviate e senza basi a loro volta. */
 export function basiDisponibili(indice: Indice, esclusa?: string): Ricetta[] {
-  return indice.ricette.filter((r) => r.categoria === 'base' && !r.archiviata && r.id !== esclusa && !r.ingredienti.some((g) => g.da_ricetta_id));
+  return indice.ricette.filter(
+    (r) => CATEGORIE_BASE_COLLEGABILE.has(r.categoria) && !r.archiviata && r.id !== esclusa && !r.ingredienti.some((g) => g.da_ricetta_id),
+  );
 }
 
 /** Le righe scritte nella ricetta e quelle che vengono dalle basi, raggruppate per base. */

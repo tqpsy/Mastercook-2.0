@@ -80,6 +80,11 @@ describe('catalogo di sistema nel database', () => {
     const e3 = await u.applica(comando('modifica_ingrediente', famiglia, { id: 'ing:uova', versione_attesa: 1, campi: { nome: 'x' } }));
     expect(e3.dettaglio.motivo).toBe('ingrediente_di_sistema');
   });
+
+  it('la pizza surgelata non è più nel catalogo', async () => {
+    expect(CATALOGO.ingredienti.map((i) => i.id)).not.toContain('ing:pizza_surgelata');
+    expect(await banco.sql("select id from ingrediente where id = 'ing:pizza_surgelata'")).toHaveLength(0);
+  });
 });
 
 describe('ricette della famiglia', () => {
@@ -364,6 +369,15 @@ describe('ricette collegate: una base dentro la ricetta', () => {
     await u.applica(c);
     const dentro = await u.applica(comando('salva_ricetta', famiglia, { id: salsa.id, basi: { imposta: [{ ricetta_id: 'sys:besciamella', dosi: 1 }] } }));
     expect(dentro.dettaglio.motivo).toBe('base_non_valida');
+  });
+
+  it('un impasto (pizza, focaccia) si collega come una base, un condimento no', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const { id, c } = lasagna(famiglia, { imposta: [{ ricetta_id: 'sys:pasta_pizza_focaccia', dosi: 0.25 }] });
+    expect((await u.applica(c)).esito).toBe('applicato');
+    expect((await righeBase(id)).map((r) => r.ingrediente_id)).toEqual(['ing:acqua', 'ing:farina', 'ing:lievito_birra', 'ing:olio_evo', 'ing:sale']);
+    const conCondimento = lasagna(famiglia, { imposta: [{ ricetta_id: 'sys:pizza_margherita', dosi: 1 }] });
+    expect((await u.applica(conCondimento.c)).dettaglio.motivo).toBe('base_non_valida');
   });
 });
 

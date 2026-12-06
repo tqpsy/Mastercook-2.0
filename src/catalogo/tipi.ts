@@ -13,7 +13,7 @@ export const NOME_LUOGO: Record<Luogo, string> = { frigo: 'Frigo', freezer: 'Fre
 export type Classe = 'carne' | 'maiale' | 'pesce' | 'latticini' | 'uova' | 'miele' | 'alcol';
 export const CLASSI: Classe[] = ['carne', 'maiale', 'pesce', 'latticini', 'uova', 'miele', 'alcol'];
 
-export type Categoria = 'antipasto' | 'primo' | 'secondo' | 'contorno' | 'piatto_unico' | 'dolce' | 'colazione' | 'base';
+export type Categoria = 'antipasto' | 'primo' | 'secondo' | 'contorno' | 'piatto_unico' | 'dolce' | 'colazione' | 'base' | 'impasto' | 'condimento';
 export const CATEGORIE: { id: Categoria; nome: string; emoji: string }[] = [
   { id: 'antipasto', nome: 'Antipasto', emoji: '🥗' },
   { id: 'primo', nome: 'Primo', emoji: '🍝' },
@@ -24,6 +24,10 @@ export const CATEGORIE: { id: Categoria; nome: string; emoji: string }[] = [
   { id: 'colazione', nome: 'Colazione', emoji: '☕' },
   // Basi e salse (besciamella…): si usano dentro altre ricette, non si propongono nei pasti.
   { id: 'base', nome: 'Basi e salse', emoji: '🥣' },
+  // Impasti (pizza, focaccia…): come le basi, ma si scelgono nella finestra «Pizzeria».
+  { id: 'impasto', nome: 'Impasti', emoji: '🫓' },
+  // Condimenti per la pizza: solo il condimento, senza impasto; si combinano nella finestra «Pizzeria».
+  { id: 'condimento', nome: 'Condimenti pizza', emoji: '🍕' },
 ];
 
 export interface Reparto {

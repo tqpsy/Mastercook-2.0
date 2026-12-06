@@ -6,7 +6,7 @@ import { CATEGORIE, type Categoria, type Cucina } from '../catalogo/tipi';
 import { righeAttive, useFamiglia, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
 import { type Esito, type Motivo, NOME_ESITO, valutaPerFamiglia, type ValutazioneFamiglia, type Verifica, type Vincolo } from '../dominio/compatibilita';
-import { righeEBasi, testoDosi, titoloBase } from '../dominio/basi';
+import { CATEGORIE_COMPONENTE, righeEBasi, testoDosi, titoloBase } from '../dominio/basi';
 import { copertura, filtra, iconaRicetta, type Indice, type Ricetta, type RigaRicetta } from '../dominio/ricette';
 import { formatta, scala } from '../dominio/unita';
 import { Foglio } from '../ui/Foglio';
@@ -701,7 +701,7 @@ export function SchedaRicetta({
           .join(' · ')}
         {origine && ` · tratta da «${origine.titolo}»`}
       </p>
-      {modifica && r.categoria !== 'base' && (
+      {modifica && !CATEGORIE_COMPONENTE.has(r.categoria) && (
         <div className="segni-scheda" role="group" aria-label="Segna la ricetta">
           {SEGNI.map((x) => {
             const si = segnata(x.id);
@@ -766,7 +766,7 @@ export function SchedaRicetta({
         />
       )}
 
-      {dati && r.categoria !== 'base' && <AggiungiAlMenu dati={dati} ricettaId={r.id} />}
+      {dati && !CATEGORIE_COMPONENTE.has(r.categoria) && <AggiungiAlMenu dati={dati} ricettaId={r.id} />}
 
       <div className="riga spazio" style={{ margin: '12px 0' }}>
         <h3 style={{ margin: 0 }}>Ingredienti</h3>

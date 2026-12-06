@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { useFamiglia, useVista } from '../../dati/contesto';
 import { NOME_ESITO } from '../../dominio/compatibilita';
+import { CATEGORIE_COMPONENTE } from '../../dominio/basi';
 import { dataLunga, gustiPerPiatto, ID_OSPITI, ospitiDel, type Persona, valutaPortata } from '../../dominio/menu';
 import { CATEGORIE, type Categoria } from '../../catalogo/tipi';
 import { haPrincipale, PRINCIPALI, type Principale, usaIngrediente } from '../../dominio/principale';
@@ -24,6 +25,7 @@ import { useLotti } from '../../dati/lotti';
 import { ingredientiDaUsarePresto, oggi } from '../../dominio/scadenze';
 import { type ModoSuggerimento, suggerisci, ultimeVolte } from '../../dominio/suggerimenti';
 import { useLargo } from './gesti';
+import { Pizzeria } from './Pizzeria';
 
 type Scelta = { ricetta_id: string; testo: null } | { ricetta_id: null; testo: string };
 
@@ -131,7 +133,7 @@ function RisultatiPiatto({
             origine: filtro.origine,
             archiviate: filtro.archiviate,
           })
-            .filter((r) => r.categoria !== 'base' || filtro.categoria === 'base')
+            .filter((r) => !CATEGORIE_COMPONENTE.has(r.categoria) || filtro.categoria === r.categoria)
             .filter((r) => haPrincipale(indice, r, filtro.principale) && usaIngrediente(indice, r, filtro.ingrediente))
             .filter((r) => (filtro.segno === 'preferita' ? segni.preferite.has(r.id) : filtro.segno === 'ospiti' ? segni.perOspiti.has(r.id) : true))
             .filter((r) => !filtro.scadenza || (urgenti ?? []).some((id) => usaIngrediente(indice, r, id)))
@@ -565,6 +567,7 @@ export function NuovoPiatto({
   // Sul tablet: Cerca o Avanzi in casa stanno in due schede, invece di un avviso sempre aperto in cima.
   const [scheda, setScheda] = useState<'cerca' | 'avanzi'>('cerca');
   const [antoninoAperto, setAntoninoAperto] = useState(false);
+  const [pizzeriaAperta, setPizzeriaAperta] = useState(false);
   const [ricettaInAnteprima, setRicettaInAnteprima] = useState<Ricetta | null>(null);
   const icone = useIcone();
   const inCasa = useInCasa();
@@ -649,6 +652,9 @@ export function NuovoPiatto({
             {errore}
           </div>
         )}
+        <button type="button" className="bottone pieno" style={{ gridColumn: '1 / -1' }} onClick={() => setPizzeriaAperta(true)}>
+          🍕 Pizzeria: impasto, condimenti e quante pizze
+        </button>
         {largo ? (
           <>
             <ColonnaFiltri
@@ -834,6 +840,9 @@ export function NuovoPiatto({
           quando={quando}
           chiudi={() => setRicettaInAnteprima(null)}
         />
+      )}
+      {pizzeriaAperta && (
+        <Pizzeria indice={indice} data={data} categoria={categoria} ordineIniziale={quanti} chiudi={() => setPizzeriaAperta(false)} fatto={chiudi} />
       )}
     </Foglio>
   );
