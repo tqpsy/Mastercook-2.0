@@ -88,6 +88,50 @@ describe('scontrino importato prima della conferma del carrello', () => {
   });
 });
 
+describe('scontrino importato senza aver spuntato nulla nel carrello', () => {
+  it('la voce ancora «da comprare» si segna acquistata lo stesso', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const voce = randomUUID();
+    await u.applica(comando('aggiungi_voce', famiglia, { id: voce, ingrediente_id: 'ing:latte', quantita: 1000, unita: 'ml' }));
+    const s = await u.applica(
+      comando('importa_scontrino', famiglia, {
+        id: randomUUID(),
+        acquisto_id: randomUUID(),
+        negozio: 'Super',
+        data: oggi(),
+        ora: '18:30',
+        totale: 1.29,
+        righe: [{ id: randomUUID(), descrizione: 'LATTE INTERO 1L', prezzo: 1.29, nuova: { id: randomUUID(), lotto_id: randomUUID(), ingrediente_id: 'ing:latte', quantita: 1000, unita: 'ml' } }],
+      }),
+    );
+    expect(s.esito).toBe('applicato');
+    expect((await banco.sql('select stato from voce_spesa where id = $1', [voce]))[0].stato).toBe('acquistata');
+  });
+
+  it('con una voce nel carrello e una ancora da comprare per lo stesso ingrediente, vince quella nel carrello', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const nelCarrello = randomUUID();
+    const daComprare = randomUUID();
+    await u.applica(comando('aggiungi_voce', famiglia, { id: nelCarrello, ingrediente_id: 'ing:latte', quantita: 1000, unita: 'ml' }));
+    await u.applica(comando('imposta_stato_voce', famiglia, { id: nelCarrello, stato: 'nel_carrello' }));
+    await u.applica(comando('aggiungi_voce', famiglia, { id: daComprare, ingrediente_id: 'ing:latte', quantita: 1000, unita: 'ml' }));
+    const s = await u.applica(
+      comando('importa_scontrino', famiglia, {
+        id: randomUUID(),
+        acquisto_id: randomUUID(),
+        negozio: 'Super',
+        data: oggi(),
+        ora: '18:30',
+        totale: 1.29,
+        righe: [{ id: randomUUID(), descrizione: 'LATTE INTERO 1L', prezzo: 1.29, nuova: { id: randomUUID(), lotto_id: randomUUID(), ingrediente_id: 'ing:latte', quantita: 1000, unita: 'ml' } }],
+      }),
+    );
+    expect(s.esito).toBe('applicato');
+    expect((await banco.sql('select stato from voce_spesa where id = $1', [nelCarrello]))[0].stato).toBe('acquistata');
+    expect((await banco.sql('select stato from voce_spesa where id = $1', [daComprare]))[0].stato).toBe('da_acquistare');
+  });
+});
+
 describe('ospiti segnati da due telefoni', () => {
   it('chi li segna senza aver visto quelli dell’altro riceve un conflitto: l’allergia resta', async () => {
     const { u, famiglia } = await famigliaCon();

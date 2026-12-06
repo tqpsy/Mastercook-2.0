@@ -195,6 +195,20 @@ describe('fabbisogno e lista', () => {
     expect((await voci(famiglia)).find((v) => v.id === guanciale.id)?.npn).toBe(false);
   });
 
+  it('togliere dalla lista una voce dal menu: resta tolta anche se il menu la richiede ancora', async () => {
+    const { u, famiglia } = await famigliaCon();
+    await piatto(u, famiglia, 'sys:carbonara', 4);
+    await ricalcola(u, famiglia);
+    const guanciale = (await voci(famiglia)).find((v) => v.cosa === 'ing:guanciale')!;
+    await u.applica(comando('imposta_stato_voce', famiglia, { id: guanciale.id, stato: 'rimossa' }));
+    for (let i = 0; i < 3; i++) await ricalcola(u, famiglia);
+    expect((await voci(famiglia)).filter((v) => v.cosa === 'ing:guanciale')).toEqual([{ ...guanciale, stato: 'rimossa' }]);
+    // Più guanciale nel menu (un'altra carbonara): la voce tolta resta tolta.
+    await piatto(u, famiglia, 'sys:carbonara', 4, '2026-11-05');
+    await ricalcola(u, famiglia);
+    expect((await voci(famiglia)).filter((v) => v.cosa === 'ing:guanciale')).toEqual([{ ...guanciale, stato: 'rimossa' }]);
+  });
+
   it('T-SPE-5 una voce a mano resta dopo qualsiasi ricalcolo e conta come già in lista', async () => {
     const { u, famiglia } = await famigliaCon();
     await piatto(u, famiglia, 'sys:carbonara', 4);
