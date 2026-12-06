@@ -98,6 +98,13 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
     chiudi();
   }
 
+  /** Non era mai stato davvero questo alimento (un errore dello scontrino, della foto del frigo o di chi l’ha aggiunto a mano): esce dalla casa. */
+  async function eliminaErrore() {
+    if (!window.confirm(`Eliminare «${l.nome ?? ing?.nome ?? 'questo prodotto'}»? Non è mai stato davvero in casa: uscirà dalla dispensa per sempre.`)) return;
+    for (const x of g.lotti) await esegui('elimina_lotto', { lotto_id: x.id, quantita_vista: x.quantita });
+    chiudi();
+  }
+
   function apri(a: Azione) {
     setAzione(a);
     setErrore(null);
@@ -375,6 +382,9 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
                   Correggi gli allergeni
                 </button>
               )}
+              <button className="bottone pericolo" onClick={eliminaErrore}>
+                Elimina (non è un alimento)
+              </button>
             </div>
           </details>
         </>

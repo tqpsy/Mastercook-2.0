@@ -2,6 +2,10 @@
  * Dopo l'acquisto: riattivare un acquisto annullato e cambiare l'alimento di una riga (richiesta del 10/11/2026).
  * Annullare toglie le quantità dalla casa e lo scontrino non si può importare due volte: se l'annullo è un errore,
  * si torna indietro. E se la lettura ha abbinato una riga all'ingrediente sbagliato, si corregge senza rifare tutto.
+ *
+ * Un errore trovato più tardi, non solo mentre si importa lo scontrino (richiesta del 06/12/2026, dopo aver trovato
+ * dei sacchi dell'immondizia segnati in casa come latte di avena): `segna_riga_non_alimento` ed `elimina_lotto`
+ * tolgono dalla casa per sempre un lotto che non era mai stato davvero quell'alimento.
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -37,6 +41,16 @@ function scontrino(famiglia: string, righe: Record<string, unknown>[]) {
 
 async function casa(famiglia: string) {
   return banco.sql<{ ingrediente_id: string; q: number }>(`select ingrediente_id, quantita::float as q from lotto where famiglia_id = $1 order by ingrediente_id collate "C"`, [famiglia]);
+}
+
+/** Come la vede l'app (`useLotti`): niente lotti eliminati, chiusi o a zero. */
+async function casaAttiva(famiglia: string) {
+  return banco.sql<{ ingrediente_id: string; q: number }>(
+    `select ingrediente_id, quantita::float as q from lotto
+      where famiglia_id = $1 and eliminato_il is null and chiuso_il is null and quantita > 0
+      order by ingrediente_id collate "C"`,
+    [famiglia],
+  );
 }
 
 describe('riattivare un acquisto annullato', () => {
@@ -217,5 +231,76 @@ describe('cambiare l’alimento di una riga', () => {
     expect((await prova({ ingrediente_id: 'ing:pasta' })).esito).toBe('applicato');
     // Un altro telefono vedeva ancora «nessun alimento»: la riga ora ne ha uno, è un conflitto.
     expect((await prova({ ingrediente_id: 'ing:riso', ingrediente_visto: '' })).esito).toBe('conflitto');
+  });
+});
+
+describe('un errore trovato dopo: segnare «non è un alimento» o eliminare il lotto', () => {
+  it('segna_riga_non_alimento toglie il lotto dalla casa per sempre e la riga torna «non un alimento»', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const sacchi = nuova('ing:bevanda_avena', 1000, 'ml');
+    const c = scontrino(famiglia, [
+      { descrizione: 'SACCHI IMMONDIZIA 110X140', prezzo: 1.5, nuova: sacchi },
+      { descrizione: 'LATTE INTERO 1L', prezzo: 1.29, nuova: nuova('ing:latte', 1000, 'ml') },
+    ]);
+    await u.applica(c);
+    expect(await casa(famiglia)).toEqual([
+      { ingrediente_id: 'ing:bevanda_avena', q: 1000 },
+      { ingrediente_id: 'ing:latte', q: 1000 },
+    ]);
+
+    const r = await u.applica(comando('segna_riga_non_alimento', famiglia, { id: sacchi.id, ingrediente_visto: 'ing:bevanda_avena' }));
+    expect(r).toMatchObject({ esito: 'applicato', dettaglio: { prima: 'ing:bevanda_avena' } });
+    expect(await casaAttiva(famiglia)).toEqual([{ ingrediente_id: 'ing:latte', q: 1000 }]);
+    const [a] = await banco.sql<{ ingrediente_id: string | null; quantita: string | null; nome: string | null; lotto_id: string | null }>(
+      'select ingrediente_id, quantita::text, nome, lotto_id::text from acquisto_riga where id = $1',
+      [sacchi.id],
+    );
+    expect(a).toEqual({ ingrediente_id: null, quantita: null, nome: 'SACCHI IMMONDIZIA 110X140', lotto_id: null });
+    const [l] = await banco.sql<{ eliminato: boolean }>('select eliminato_il is not null as eliminato from lotto where id = $1', [sacchi.lotto_id]);
+    expect(l.eliminato).toBe(true);
+
+    // Ripetuto (anche da un altro telefono): niente da fare, non un conflitto.
+    expect((await u.applica(comando('segna_riga_non_alimento', famiglia, { id: sacchi.id })))).toMatchObject({ esito: 'applicato', dettaglio: {} });
+  });
+
+  it('segna_riga_non_alimento: acquisto annullato o alimento cambiato nel frattempo', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const sacchi = nuova('ing:bevanda_avena', 1000, 'ml');
+    const c = scontrino(famiglia, [{ descrizione: 'SACCHI IMMONDIZIA', prezzo: 1.5, nuova: sacchi }]);
+    await u.applica(c);
+    expect((await u.applica(comando('segna_riga_non_alimento', famiglia, { id: sacchi.id, ingrediente_visto: 'ing:latte' })))).toMatchObject({ esito: 'conflitto' });
+    await u.applica(comando('annulla_acquisto', famiglia, { id: c.dati.acquisto_id }));
+    expect((await u.applica(comando('segna_riga_non_alimento', famiglia, { id: sacchi.id })))).toMatchObject({ esito: 'rifiutato' });
+    expect((await u.applica(comando('segna_riga_non_alimento', famiglia, { id: randomUUID() })))).toMatchObject({ esito: 'rifiutato' });
+  });
+
+  it('elimina_lotto toglie dalla casa qualunque lotto, e rimette «non un alimento» la riga d’acquisto che l’aveva creato', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const sacchi = nuova('ing:bevanda_avena', 1000, 'ml');
+    const c = scontrino(famiglia, [{ descrizione: 'SACCHI IMMONDIZIA', prezzo: 1.5, nuova: sacchi }]);
+    await u.applica(c);
+
+    const r = await u.applica(comando('elimina_lotto', famiglia, { lotto_id: sacchi.lotto_id, quantita_vista: 1000 }));
+    expect(r.esito).toBe('applicato');
+    expect(await casaAttiva(famiglia)).toEqual([]);
+    const [a] = await banco.sql<{ ingrediente_id: string | null; lotto_id: string | null }>('select ingrediente_id, lotto_id::text from acquisto_riga where id = $1', [sacchi.id]);
+    expect(a).toEqual({ ingrediente_id: null, lotto_id: null });
+
+    // Ripetuto (anche da un altro telefono): già eliminato, niente da fare (non un conflitto sulla quantità vecchia).
+    expect((await u.applica(comando('elimina_lotto', famiglia, { lotto_id: sacchi.lotto_id, quantita_vista: 1000 })))).toMatchObject({ esito: 'applicato', dettaglio: {} });
+
+    // Un lotto aggiunto a mano (niente scontrino) si elimina lo stesso; una quantità vista non più giusta è un conflitto.
+    const manuale = randomUUID();
+    await u.applica(comando('aggiungi_lotto', famiglia, { id: manuale, ingrediente_id: 'ing:pasta', quantita: 500, unita: 'g', luogo: 'dispensa', tipo_data: 'sconosciuta' }));
+    expect((await u.applica(comando('elimina_lotto', famiglia, { lotto_id: manuale, quantita_vista: 400 }))).esito).toBe('conflitto');
+    expect((await u.applica(comando('elimina_lotto', famiglia, { lotto_id: manuale, quantita_vista: 500 }))).esito).toBe('applicato');
+    expect(await casaAttiva(famiglia)).toEqual([]);
+
+    // Lotto di un'altra famiglia o che non c'è: rifiutato.
+    const altro = await famigliaCon();
+    const altroLotto = randomUUID();
+    await altro.u.applica(comando('aggiungi_lotto', altro.famiglia, { id: altroLotto, ingrediente_id: 'ing:pasta', quantita: 200, unita: 'g', luogo: 'dispensa', tipo_data: 'sconosciuta' }));
+    expect((await u.applica(comando('elimina_lotto', famiglia, { lotto_id: altroLotto, quantita_vista: 200 }))).esito).toBe('rifiutato');
+    expect((await u.applica(comando('elimina_lotto', famiglia, { lotto_id: randomUUID(), quantita_vista: 1 }))).esito).toBe('rifiutato');
   });
 });
