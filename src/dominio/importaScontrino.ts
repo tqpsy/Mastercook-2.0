@@ -9,7 +9,7 @@ import type { ControlloLettura } from './doppiaLettura';
 import type { Indice, Ingrediente } from './ricette';
 import { eFresco, type Luogo, stima } from './scadenze';
 import { abbinaRighe, quantitaProposta, type RigaDaAbbinare, type RigaLetta, type ScontrinoLetto, suggerisciIngrediente, unisciDescrizioni, unisciRipetute } from './scontrini';
-import { leggiNumero, quantitaDa, type Unita, UNITA_BASE } from './unita';
+import { leggiNumero, leggiQuante, quantitaDa, type Unita, UNITA_BASE } from './unita';
 
 /** Cosa fare di una riga: dare il prezzo a una riga già confermata, metterla in casa, solo spesa, o niente. */
 export type Azione = `abbina:${string}` | 'casa' | 'altro' | 'ignora';
@@ -23,7 +23,7 @@ export interface RigaInRevisione {
   ing: Ingrediente | null;
   numero: string;
   unita: Unita;
-  /** Quante confezioni (3 vasetti di yogurt): vuoto o «1» per una sola. */
+  /** I pezzi comprati (3 vasetti di yogurt): vuoto o «1» per uno solo. Allo scontrino si scrive solo questo; la misura si scrive dopo. */
   quante?: string;
   luogo: Luogo;
   cerca: boolean;
@@ -86,8 +86,10 @@ export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[]
       euro: riga.senzaPrezzo ? '' : testoEuro(riga.prezzo),
       azione: abbinate[i] ? `abbina:${abbinate[i]}` : p.ing ? 'casa' : 'altro',
       ing: p.ing,
-      numero: p.numero,
+      // Allo scontrino interessano i pezzi comprati («2 x 0,99»); la misura (g, ml) si scrive dopo, in «Da completare».
+      numero: '',
       unita: p.unita,
+      quante: String(riga.pezzi ?? 1),
       luogo: p.luogo,
       cerca: false,
       auto: true,
@@ -164,8 +166,7 @@ export type ComandoImporta = {
 
 export type EsitoImportazione =
   | { errore: string }
-  /** `mancanti`: i prodotti che entrano in casa senza quantità (si scrive dopo, in «Da completare»). */
-  | { errore?: undefined; comando: ComandoImporta; mancanti: string[] };
+  | { errore?: undefined; comando: ComandoImporta };
 
 /**
  * Costruisce il comando di importazione dalla bozza, o dice cosa non va (con la frase da mostrare). `nuovoId` dà gli id
@@ -176,7 +177,6 @@ export function costruisciImportazione(b: BozzaImportazione, nuovoId: () => stri
   if (b.ora && !/^[0-2]\d:[0-5]\d$/.test(b.ora)) return { errore: 'L’ora si scrive come 18:30.' };
   const totale = b.totale.trim() ? leggiNumero(b.totale) : null;
   if (b.totale.trim() && totale === null) return { errore: 'Il totale non è un numero.' };
-  const mancanti: string[] = [];
   const pronte: Record<string, unknown>[] = [];
   for (const r of b.righe) {
     const prezzo = r.euro.trim() ? leggiNumero(r.euro) : null;
@@ -194,9 +194,11 @@ export function costruisciImportazione(b: BozzaImportazione, nuovoId: () => stri
     else {
       if (!r.ing) return { errore: `Scegli cos’è «${r.descrizione}», oppure segnalo come «solo spesa».` };
       if (!r.numero.trim()) {
-        // Senza quantità la riga entra nello scontrino «da completare»: in casa arriva quando si scrive quanto (Casa).
-        mancanti.push(r.ing.nome);
-        pronte.push({ ...base, nuova: { id: nuovoId(), ingrediente_id: r.ing.id, luogo: r.luogo } });
+        // Senza misura la riga entra nello scontrino «da completare» con i pezzi comprati: in casa arriva quando si
+        // scrive quanto (Casa), e il codice a barre riempie la misura.
+        const pezzi = leggiQuante(r.quante ?? '');
+        if (pezzi === null || !Number.isInteger(pezzi) || pezzi > 999) return { errore: `${r.ing.nome}: scrivi quanti pezzi hai comprato (un numero intero).` };
+        pronte.push({ ...base, nuova: { id: nuovoId(), ingrediente_id: r.ing.id, luogo: r.luogo, pezzi } });
         continue;
       }
       const scritta = { numero: r.numero, unita: r.unita, quante: r.quante ?? '1' };
@@ -221,7 +223,6 @@ export function costruisciImportazione(b: BozzaImportazione, nuovoId: () => stri
   }
   if (!pronte.length) return { errore: 'Non ci sono righe da importare.' };
   return {
-    mancanti,
     comando: {
       id: nuovoId(),
       acquisto_id: nuovoId(),

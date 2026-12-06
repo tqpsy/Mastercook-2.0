@@ -10,7 +10,6 @@ import { type Azione, costruisciImportazione, righeDaLettura, riabbina, type Rig
 import { formattaEuro, formattaGiorno, leggiNumero, UNITA_BASE } from '../dominio/unita';
 import { confrontaLetture, type ControlloLettura } from '../dominio/doppiaLettura';
 import { type ScontrinoNoto, trovaDoppione } from '../dominio/doppioni';
-import { CampoQuantita } from '../ui/CampoQuantita';
 import { CercaIngrediente } from '../ui/CercaIngrediente';
 import { Foglio } from '../ui/Foglio';
 import { leggiTestoDaFoto } from '../ui/ocr';
@@ -71,7 +70,6 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
   /** Si sta importando: un secondo tocco non deve accodare un secondo comando. */
   const [importando, setImportando] = useState(false);
   /** Le righe che vanno in casa senza quantità: si possono scrivere ora o saltare e completarle dopo in Casa. */
-  const [senzaQuantita, setSenzaQuantita] = useState<string[] | null>(null);
   const daAbbinare = useDaAbbinare(indice);
   const candidate = daAbbinare(data);
 
@@ -153,7 +151,6 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
   }
 
   const cambia = (i: number, x: Partial<RigaInRevisione>) => {
-    setSenzaQuantita(null);
     // Chi corregge il nome o il prezzo di una riga segnalata l'ha guardata.
     setRighe(righe.map((r, j) => (j === i ? { ...r, ...x, auto: r.auto && !('azione' in x || 'ing' in x), ...('euro' in x || 'descrizione' in x ? { controllata: true } : {}) } : r)));
   };
@@ -175,14 +172,12 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
   const bloccato = daControllare > 0 || (dataIncerta !== null && !dataConfermata) || sembraDoppio;
   const motivoBlocco = [daControllare ? (daControllare === 1 ? 'la riga segnalata' : `le ${daControllare} righe segnalate`) : '', dataIncerta !== null && !dataConfermata ? 'la data' : '', sembraDoppio ? 'se è già stato importato' : ''].filter(Boolean).join(' e ');
 
-  async function importa(saltaQuantita = false) {
+  async function importa() {
     if (importando) return;
-    setSenzaQuantita(null);
     if (bloccato) return setErrore(`Prima di importare controlla ${motivoBlocco}.`);
     const esito = costruisciImportazione({ negozio, data, ora, totale, qr, testo, righe }, () => crypto.randomUUID());
     if (esito.errore !== undefined) return setErrore(esito.errore);
     setErrore(null);
-    if (esito.mancanti.length && !saltaQuantita) return setSenzaQuantita(esito.mancanti);
     setImportando(true);
     try {
       await esegui('importa_scontrino', esito.comando);
@@ -399,14 +394,17 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
                   <button className="bottone piccolo" onClick={() => cambia(i, { cerca: true })} aria-label={`Cambia l’ingrediente di ${r.descrizione}`}>
                     <IconaCibo valore={iconaIngrediente(r.ing)} /> {r.ing.nome}
                   </button>
-                  <CampoQuantita
-                    compatto
-                    nome={r.descrizione}
-                    scritta={{ numero: r.numero, unita: r.unita, quante: r.quante ?? '1' }}
-                    cambia={(x) => cambia(i, x)}
-                    dimensione={r.ing.dimensione}
-                    pesoPz={r.ing.peso_pz}
-                  />
+                  <label className="riga" style={{ gap: 6 }}>
+                    <span className="tenue">Pezzi</span>
+                    <input
+                      className="dato quante"
+                      inputMode="numeric"
+                      aria-label={`Pezzi di ${r.descrizione}`}
+                      value={r.quante ?? '1'}
+                      onChange={(e) => cambia(i, { quante: e.target.value })}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  </label>
                   <select className="dato" aria-label={`Dove va ${r.descrizione}`} value={r.luogo} onChange={(e) => cambia(i, { luogo: e.target.value as Luogo })} style={{ width: 'auto' }}>
                     {LUOGHI.map((l) => (
                       <option key={l} value={l}>
@@ -437,28 +435,10 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
           {errore}
         </div>
       )}
-      {senzaQuantita ? (
-        <div className="avviso attenzione" role="alert">
-          <p style={{ margin: 0 }}>
-            Manca la quantità di {elencoNomi(senzaQuantita)}. Scrivila qui sopra, oppure salta: lo scontrino entra lo stesso e la quantità la metti dopo in Casa, alla voce «Da completare».
-          </p>
-          <div className="riga" style={{ flexWrap: 'wrap', marginTop: 8 }}>
-            <button className="bottone primario" onClick={() => importa(true)}>
-              Salta, la metto dopo
-            </button>
-            <button className="bottone" onClick={() => setSenzaQuantita(null)}>
-              La scrivo ora
-            </button>
-          </div>
-        </div>
-      ) : (
-        <>
-          {bloccato && <p className="tenue">Prima di importare controlla {motivoBlocco}.</p>}
-          <button className="bottone primario pieno" onClick={() => importa()} disabled={bloccato || importando}>
-            Importa lo scontrino
-          </button>
-        </>
-      )}
+      {bloccato && <p className="tenue">Prima di importare controlla {motivoBlocco}.</p>}
+      <button className="bottone primario pieno" onClick={importa} disabled={bloccato || importando}>
+        Importa lo scontrino
+      </button>
     </Foglio>
   );
 }

@@ -152,6 +152,28 @@ describe('scontrini', () => {
     expect((await casa(famiglia)).map((x) => x.q)).toEqual([0, 0]);
   });
 
+  it('i pezzi scritti allo scontrino restano sulla riga da completare, con un limite', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const riga = randomUUID();
+    const c = scontrino(famiglia, [
+      { descrizione: '3 YOGURT BIANCO 125G', prezzo: 1.5, nuova: { id: riga, lotto_id: randomUUID(), ingrediente_id: 'ing:yogurt', luogo: 'frigo', pezzi: 3 } },
+      { descrizione: 'SHOPPER', prezzo: 0.1, nuova: { id: randomUUID() } },
+    ]);
+    expect(await u.applica(c)).toMatchObject({ esito: 'applicato', dettaglio: { nuove: 2, da_completare: 1 } });
+    expect(await casa(famiglia)).toEqual([]);
+    const [r] = await banco.sql('select pezzi, quantita, lotto_id from acquisto_riga where id = $1', [riga]);
+    expect(r).toEqual({ pezzi: 3, quantita: null, lotto_id: null });
+    // Una riga senza pezzi (telefono con l'app vecchia) resta valida.
+    const senza = randomUUID();
+    await u.applica(scontrino(famiglia, [{ descrizione: 'ZUCCHINE', prezzo: 1.8, nuova: { id: senza, lotto_id: randomUUID(), ingrediente_id: 'ing:zucchina', luogo: 'frigo' } }], { totale: 1.8 }));
+    expect((await banco.sql('select pezzi from acquisto_riga where id = $1', [senza]))[0]).toEqual({ pezzi: null });
+    // Zero pezzi o troppi pezzi non sono validi.
+    for (const pezzi of [0, 1000]) {
+      const cattiva = scontrino(famiglia, [{ descrizione: 'LATTE', prezzo: 1, nuova: { id: randomUUID(), ingrediente_id: 'ing:latte', pezzi } }], { totale: 1 + pezzi });
+      expect((await u.applica(cattiva)).esito).not.toBe('applicato');
+    }
+  });
+
   it('una riga da completare entra anche a occhio: pezzi e livello, la riga resta senza quantità e senza prezzo per grammo', async () => {
     const { u, famiglia } = await famigliaCon();
     const riga = randomUUID();
