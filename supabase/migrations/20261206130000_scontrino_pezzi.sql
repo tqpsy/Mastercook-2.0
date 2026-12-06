@@ -1,7 +1,7 @@
--- Pezzi comprati, scritti allo scontrino (richiesta di Luca del 6/12/2026): quando si controlla lo scontrino interessa
--- quanti pezzi di ogni prodotto si sono comprati, non quanti grammi o millilitri. La misura (500 g, 1 l) si scrive dopo,
--- in Casa › Da completare, dove il codice a barre la riempie da solo. I pezzi stanno nella riga dell'acquisto finché la
--- riga è da completare; completando, Da completare li propone come «quante confezioni».
+-- Pezzi comprati, scritti allo scontrino (richiesta di Luca del 6/12/2026): quando lo scontrino dice già la misura
+-- (bilancia, formato come «1 L») si entra in casa come prima, senza niente da completare. Quando non la dice, i pezzi
+-- letti («2 x 0,99») non si perdono più: restano sulla riga, e in Casa › Da completare si propongono come «quante
+-- confezioni», dove il codice a barre riempie la misura da solo.
 --
 -- Il comando importa_scontrino accetta `nuova.pezzi` (intero da 1 a 999) accanto a quantità e unità. Un telefono con
 -- l'app vecchia non lo manda e la riga resta senza pezzi: non serve alzare compatibilita.versione_minima_app.

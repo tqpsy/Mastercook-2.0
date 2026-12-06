@@ -54,9 +54,15 @@ describe('proponiRighe e righeDaLettura', () => {
     expect(new Set(righe.map((r) => r.id)).size).toBe(3);
   });
 
-  it('i pezzi comprati sono la quantità proposta; la misura non si propone', () => {
+  it('con una misura già letta (formato), i pezzi comprati moltiplicano il totale come sempre', () => {
     const [r] = proponiRighe([{ id: 'a', riga: { descrizione: 'LATTE INTERO 1L', prezzo: 2.58, pezzi: 2, formato: { quantita: 1000, unita: 'ml' } } }], [], indice);
-    expect(r).toMatchObject({ azione: 'casa', quante: '2', numero: '' });
+    expect(r).toMatchObject({ azione: 'casa', numero: '2000', unita: 'ml' });
+  });
+
+  it('senza una misura letta, i pezzi comprati («2 x 0,99») non si perdono: restano come «quante», pronti per quando si scrive la misura', () => {
+    const [r] = proponiRighe([{ id: 'a', riga: { descrizione: 'POMODORINI', prezzo: 1.8, pezzi: 3 } }], [], indice);
+    expect(r.ing?.id).toBe(ing('ing:pomodorini').id);
+    expect(r).toMatchObject({ azione: 'casa', numero: '', quante: '3' });
   });
 
   it('una riga già spuntata prende il prezzo e non entra in casa', () => {
@@ -118,16 +124,15 @@ describe('costruisciImportazione', () => {
     return { negozio: ' Rossi ', data: '2026-11-03', ora: '18:30', totale: '3,19', qr: null, testo, righe: righeDaLettura(s, confrontaLetture(s, null), [], indice, nuovoId), ...extra };
   };
 
-  it('costruisce il comando: in casa solo i pezzi (la misura si scrive dopo), solo spesa senza lotto', () => {
+  it('costruisce il comando: lotti con quantità e stima di scadenza, solo spesa senza lotto', () => {
     const e = costruisciImportazione(bozza(), nuovoId);
     if (e.errore !== undefined) throw new Error(e.errore);
     expect(e.comando).toMatchObject({ negozio: 'Rossi', data: '2026-11-03', ora: '18:30', totale: 3.19, qr: null });
-    const [latte, zucchine, shopper] = e.comando.righe as { prezzo: number; nuova: Record<string, unknown> }[];
-    expect(latte.nuova).toMatchObject({ ingrediente_id: 'ing:latte', pezzi: 1 });
-    expect(latte.nuova).not.toHaveProperty('quantita');
-    expect(latte.nuova).not.toHaveProperty('lotto_id');
+    const [latte, , shopper] = e.comando.righe as { prezzo: number; nuova: Record<string, unknown> }[];
+    expect(latte.nuova).toMatchObject({ ingrediente_id: 'ing:latte', quantita: 1000, unita: 'ml', tipo_data: 'sconosciuta' });
+    expect(latte.nuova.lotto_id).toBeTruthy();
+    expect(latte.nuova).not.toHaveProperty('pezzi');
     expect(latte.prezzo).toBe(1.29);
-    expect(zucchine.nuova).toMatchObject({ pezzi: 1 });
     expect(shopper.nuova).toHaveProperty('id');
     expect(shopper.nuova).not.toHaveProperty('lotto_id');
     expect(shopper.nuova).not.toHaveProperty('pezzi');
@@ -142,11 +147,21 @@ describe('costruisciImportazione', () => {
     expect(nuova.data_limite).toMatch(/^2026-11-/);
   });
 
-  it('la riga in casa senza misura entra «da completare» con i pezzi comprati', () => {
+  it('la riga in casa senza quantità entra «da completare» e si segnala', () => {
     const e = costruisciImportazione(bozza('COOP\nZUCCHINE   1,80\nTOTALE   1,80'), nuovoId);
     if (e.errore !== undefined) throw new Error(e.errore);
+    expect(e.mancanti).toEqual([expect.stringMatching(/zucchin/i)]);
+    expect((e.comando.righe[0].nuova as Record<string, unknown>).lotto_id).toBeUndefined();
+  });
+
+  it('senza quantità ma con i pezzi letti sullo scontrino («3 x 0,60»): non si perdono, restano sulla riga «da completare»', () => {
+    const riga = { ...rigaVuota('a'), azione: 'casa' as const, ing: ing('ing:pomodorini'), quante: '3' };
+    const e = costruisciImportazione(bozza(TESTO, { righe: [riga] }), nuovoId);
+    if (e.errore !== undefined) throw new Error(e.errore);
+    expect(e.mancanti).toEqual([expect.stringMatching(/pomodorini/i)]);
     const nuova = e.comando.righe[0].nuova as Record<string, unknown>;
-    expect(nuova).toMatchObject({ pezzi: 1 });
+    expect(nuova).toMatchObject({ pezzi: 3 });
+    expect(nuova).not.toHaveProperty('quantita');
     expect(nuova.lotto_id).toBeUndefined();
   });
 
@@ -160,12 +175,12 @@ describe('costruisciImportazione', () => {
     }
   });
 
-  it('più confezioni uguali: una riga sola con i pezzi sommati', () => {
+  it('più confezioni uguali: il lotto ricorda quanto contiene una confezione', () => {
     const b = bozza('IPER\nYOGURT BIANCO 125G   0,50\nYOGURT BIANCO 125G   0,50\nTOTALE   1,00');
     expect(b.righe).toHaveLength(1);
     const e = costruisciImportazione(b, nuovoId);
     if (e.errore !== undefined) throw new Error(e.errore);
-    expect((e.comando.righe[0] as { nuova: Record<string, unknown> }).nuova).toMatchObject({ pezzi: 2 });
+    expect((e.comando.righe[0] as { nuova: Record<string, unknown> }).nuova).toMatchObject({ quantita: 250, confezione: 125 });
   });
 
   it('due righe sulla stessa riga già comprata diventano una, con i prezzi sommati', () => {

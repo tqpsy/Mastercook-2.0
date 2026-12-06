@@ -49,7 +49,7 @@ test('scontrino: la riga del carrello prende il prezzo, il resto entra in casa u
   await expect(foglio.getByLabel('Totale €')).toHaveValue('3,09');
   await expect(foglio.getByLabel('Cosa fare di LATTE INTERO 1L')).toHaveValue(/^abbina:/);
   await expect(foglio.getByLabel('Cosa fare di BANANE')).toHaveValue('casa');
-  await expect(foglio.getByLabel('Pezzi di BANANE')).toHaveValue('1');
+  await expect(foglio.getByLabel('Quantità di BANANE')).toHaveValue('856');
   await foglio.getByLabel('Cosa fare di SHOPPER').selectOption('ignora');
   await foglio.getByRole('button', { name: 'Importa lo scontrino' }).click();
   await expect(page.getByRole('region', { name: 'Acquisti recenti' })).toContainText('Banane');
@@ -62,8 +62,7 @@ test('scontrino: la riga del carrello prende il prezzo, il resto entra in casa u
     [luca.id],
   );
   expect(righe).toEqual([
-    // Le banane entrano «da completare»: ci sono i pezzi, la misura si scrive dopo e per ora non c'è un lotto.
-    { cosa: 'ing:banana', prezzo: '1.70', fonte: 'scontrino', origine: null, q: null },
+    { cosa: 'ing:banana', prezzo: '1.70', fonte: 'scontrino', origine: 'scontrino', q: '856' },
     { cosa: 'ing:latte', prezzo: '1.29', fonte: 'carrello', origine: 'acquisto', q: '1000' },
   ]);
 
@@ -91,7 +90,7 @@ test('scontrino: la riga del carrello prende il prezzo, il resto entra in casa u
   await page.getByRole('button', { name: 'Importa lo scontrino' }).click();
   await expect.poll(async () => (await sql<{ n: number }>(`select count(*)::int as n from comando where tipo = 'importa_scontrino' and famiglia_id = ${famigliaDi}`, [luca.id]))[0].n).toBe(2);
   await salvato(page);
-  expect((await sql<{ n: number }>(`select count(*)::int as n from lotto where famiglia_id = ${famigliaDi}`, [luca.id]))[0].n).toBe(1);
+  expect((await sql<{ n: number }>(`select count(*)::int as n from lotto where famiglia_id = ${famigliaDi}`, [luca.id]))[0].n).toBe(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -132,7 +131,7 @@ test('spesa con le spunte e poi lo scontrino: due confezioni uguali, niente dopp
   expect((await sql<{ n: number }>(`select count(*)::int as n from lotto where famiglia_id = ${famigliaDi}`, [luca.id]))[0].n).toBe(1);
 });
 
-test('scontrino scritto a mano: il macinato di pollo resta pollo, e la carne esce dalla lista quando si scrive quanta è', async ({ browser }, info) => {
+test('scontrino scritto a mano: ciò che entra in casa esce subito dalla lista, il macinato di pollo resta pollo', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Macinato');
@@ -155,67 +154,42 @@ test('scontrino scritto a mano: il macinato di pollo resta pollo, e la carne esc
   await expect(foglio.getByRole('button', { name: 'Cambia l’ingrediente di MACINATO 500G' })).toContainText('Carne macinata');
   await foglio.getByRole('button', { name: 'Importa lo scontrino' }).click();
 
-  // Allo scontrino ci sono solo i pezzi: la misura si scrive dopo, in Casa.
-  await expect(page.getByRole('button', { name: /^Apri Carne macinata/ })).toBeVisible();
-  await salvato(page);
-  expect(await sql(`select count(*)::int as n from lotto where famiglia_id = ${famigliaDi}`, [luca.id])).toEqual([{ n: 0 }]);
-  expect(await sql(`select ingrediente_id as ing, pezzi from acquisto_riga where famiglia_id = ${famigliaDi} order by ingrediente_id collate "C"`, [luca.id])).toEqual([
-    { ing: 'ing:carne_macinata', pezzi: 1 },
-    { ing: 'ing:macinato_pollo', pezzi: 1 },
-  ]);
-
-  await page.getByRole('button', { name: 'Casa', exact: true }).click();
-  const daCompletare = page.getByRole('region', { name: 'Da completare' });
-  await daCompletare.getByRole('button', { name: 'Scrivi la quantità di Carne macinata' }).click();
-  const quanto = page.getByRole('dialog', { name: 'Quanto carne macinata?' });
-  await quanto.getByLabel('Quantità').fill('500');
-  await quanto.getByRole('button', { name: 'Metti in casa' }).click();
-  await salvato(page);
-
-  // Senza chiudere e riaprire la lista: la carne messa in casa copre le polpette.
-  await page.getByRole('button', { name: 'Spesa', exact: true }).click();
+  // Senza chiudere e riaprire la lista: il macinato comprato copre le polpette.
   await expect(page.getByRole('button', { name: /^Apri Carne macinata/ })).toHaveCount(0);
+  await salvato(page);
   const lotti = await sql<{ ing: string; q: string }>(
     `select ingrediente_id as ing, quantita::text as q from lotto where famiglia_id = ${famigliaDi} order by ingrediente_id collate "C"`,
     [luca.id],
   );
-  expect(lotti).toEqual([{ ing: 'ing:carne_macinata', q: '500' }]);
+  expect(lotti).toEqual([
+    { ing: 'ing:carne_macinata', q: '500' },
+    { ing: 'ing:macinato_pollo', q: '400' },
+  ]);
 });
 
-test('scontrino: allo scontrino si scrivono i pezzi, la misura si scrive dopo in Casa', async ({ browser }, info) => {
+test('scontrino senza quantità: si salta, entra lo stesso e la quantità si scrive dopo in Casa', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
-  await creaFamiglia(page, 'Casa Pezzi');
+  await creaFamiglia(page, 'Casa Senza Quantità');
   await page.getByRole('button', { name: 'Spesa', exact: true }).click();
   await page.getByRole('button', { name: 'Aggiungi uno scontrino' }).click();
-  await page.getByLabel('Oppure incolla il testo dello scontrino').fill('SUPERMERCATO ROSSI\nZUCCHINE 1,80\n2 LATTE INTERO 1L 2,58\nTOTALE 4,38');
+  await page.getByLabel('Oppure incolla il testo dello scontrino').fill('SUPERMERCATO ROSSI\nZUCCHINE 1,80\nLATTE INTERO 1L 1,29\nTOTALE 3,09');
   await page.getByRole('button', { name: 'Leggi le righe' }).click();
   const foglio = page.getByRole('dialog', { name: 'Controlla lo scontrino' });
-  // Niente grammi o millilitri: solo quanti pezzi si sono comprati.
-  await expect(foglio.getByLabel('Quantità di ZUCCHINE')).toHaveCount(0);
-  await expect(foglio.getByLabel('Pezzi di ZUCCHINE')).toHaveValue('1');
-  await expect(foglio.getByLabel('Pezzi di LATTE INTERO 1L')).toHaveValue('2');
+  await expect(foglio.getByLabel('Quantità di ZUCCHINE')).toHaveValue('');
   await foglio.getByRole('button', { name: 'Importa lo scontrino' }).click();
-  await expect(foglio).toHaveCount(0);
+  await expect(foglio.getByRole('alert')).toContainText('Manca la misura di zucchine');
+  await foglio.getByRole('button', { name: 'Salta, la metto dopo' }).click();
   await expect(page.getByRole('region', { name: 'Acquisti recenti' })).toContainText('Zucchine');
   await salvato(page);
-  expect(await sql(`select count(*)::int as n from lotto where famiglia_id = ${famigliaDi}`, [luca.id])).toEqual([{ n: 0 }]);
+  expect(await sql(`select ingrediente_id from lotto where famiglia_id = ${famigliaDi}`, [luca.id])).toEqual([{ ingrediente_id: 'ing:latte' }]);
 
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
   const daCompletare = page.getByRole('region', { name: 'Da completare' });
-  // Il latte: due pezzi, e ne scrivo la misura (o la scansiono): 2 × 1 l.
-  await daCompletare.getByRole('button', { name: 'Scrivi la quantità di Latte' }).click();
-  const latte = page.getByRole('dialog', { name: 'Quanto latte?' });
-  await expect(latte.getByLabel('Quante confezioni')).toHaveValue('2');
-  await latte.getByLabel('Quanto ne contiene una confezione').fill('1');
-  await latte.getByLabel('Unità').selectOption('l');
-  await latte.getByRole('button', { name: 'Metti in casa' }).click();
-
   await daCompletare.getByRole('button', { name: 'Scrivi la quantità di Zucchine' }).click();
   const quanto = page.getByRole('dialog', { name: 'Quanto zucchine?' });
-  // Le zucchine si contano: si propongono a pezzi (200 g l'una), con i pezzi dello scontrino.
+  // Le zucchine si contano: si propongono a pezzi (200 g l'una) e non serve pesarle.
   await expect(quanto.getByLabel('Unità')).toHaveValue('pz');
-  await expect(quanto.getByLabel('Quantità')).toHaveValue('1');
   await quanto.getByLabel('Quantità').fill('3');
   await expect(quanto).toContainText('In tutto circa 600 g');
   await quanto.getByRole('button', { name: 'Metti in casa' }).click();
@@ -226,10 +200,51 @@ test('scontrino: allo scontrino si scrivono i pezzi, la misura si scrive dopo in
     [luca.id],
   );
   expect(lotti).toEqual([
-    { ing: 'ing:latte', q: '2000', origine: 'scontrino' },
+    { ing: 'ing:latte', q: '1000', origine: 'scontrino' },
     { ing: 'ing:zucchina', q: '600', origine: 'scontrino' },
   ]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('scontrino: i pezzi letti («2 x …») non si perdono anche quando la misura non si sa, pronti in «Da completare»', async ({ browser }, info) => {
+  const luca = await nuovoUtente('Luca');
+  const { page } = await apri(browser, luca, info.project.use);
+  await creaFamiglia(page, 'Casa Pezzi');
+  await page.getByRole('button', { name: 'Spesa', exact: true }).click();
+  await page.getByRole('button', { name: 'Aggiungi uno scontrino' }).click();
+  // «2 LATTE INTERO 1L»: la misura si sa già (1 l a confezione) e va dritto in casa, come sempre.
+  // «2 PROSCIUTTO COTTO»: niente grammi né formato sullo scontrino, ma si sa che sono 2 confezioni.
+  await page.getByLabel('Oppure incolla il testo dello scontrino').fill('SUPERMERCATO ROSSI\n2 LATTE INTERO 1L 2,58\n2 PROSCIUTTO COTTO 6,00\nTOTALE 8,58');
+  await page.getByRole('button', { name: 'Leggi le righe' }).click();
+  const foglio = page.getByRole('dialog', { name: 'Controlla lo scontrino' });
+  await expect(foglio.getByLabel('Quantità di LATTE INTERO 1L')).toHaveValue('2000');
+  // I 2 pezzi letti sono già nelle «confezioni»: il campo numero diventa «ognuna da» e resta da scrivere.
+  await expect(foglio.getByLabel('Quante confezioni di PROSCIUTTO COTTO')).toHaveValue('2');
+  await expect(foglio.getByLabel('Quanto ne contiene una confezione di PROSCIUTTO COTTO')).toHaveValue('');
+  await foglio.getByRole('button', { name: 'Importa lo scontrino' }).click();
+  await expect(foglio.getByRole('alert')).toContainText('Manca la misura di prosciutto cotto');
+  await foglio.getByRole('button', { name: 'Salta, la metto dopo' }).click();
+  await salvato(page);
+  await expect
+    .poll(() => sql(`select ingrediente_id as ing, pezzi from acquisto_riga where famiglia_id = ${famigliaDi} and ingrediente_id = 'ing:prosciutto_cotto'`, [luca.id]))
+    .toEqual([{ ing: 'ing:prosciutto_cotto', pezzi: 2 }]);
+
+  await page.getByRole('button', { name: 'Casa', exact: true }).click();
+  const daCompletare = page.getByRole('region', { name: 'Da completare' });
+  await daCompletare.getByRole('button', { name: 'Scrivi la quantità di Prosciutto cotto' }).click();
+  const quanto = page.getByRole('dialog', { name: 'Quanto prosciutto cotto?' });
+  // I 2 pezzi letti sullo scontrino sono già lì: non si devono ricontare.
+  await expect(quanto.getByLabel('Quante confezioni')).toHaveValue('2');
+  await quanto.getByLabel('Ognuna da').fill('150');
+  await quanto.getByRole('button', { name: 'Metti in casa' }).click();
+  await expect(daCompletare).toHaveCount(0);
+  await salvato(page);
+  await expect
+    .poll(() => sql<{ ing: string; q: string }>(`select ingrediente_id as ing, quantita::text as q from lotto where famiglia_id = ${famigliaDi} order by ingrediente_id collate "C"`, [luca.id]))
+    .toEqual([
+      { ing: 'ing:latte', q: '2000' },
+      { ing: 'ing:prosciutto_cotto', q: '300' },
+    ]);
 });
 
 test('codice a barre: la prima volta si sceglie (con Open Food Facts), poi si riconosce in casa e al supermercato', async ({ browser }, info) => {

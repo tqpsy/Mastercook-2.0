@@ -86,10 +86,11 @@ export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[]
       euro: riga.senzaPrezzo ? '' : testoEuro(riga.prezzo),
       azione: abbinate[i] ? `abbina:${abbinate[i]}` : p.ing ? 'casa' : 'altro',
       ing: p.ing,
-      // Allo scontrino interessano i pezzi comprati («2 x 0,99»); la misura (g, ml) si scrive dopo, in «Da completare».
-      numero: '',
+      numero: p.numero,
       unita: p.unita,
-      quante: String(riga.pezzi ?? 1),
+      // Se la misura non si sa (niente bilancia, niente formato): almeno i pezzi letti («2 x 0,99») non si perdono,
+      // e chi scrive la misura dopo (qui o in «Da completare») non deve riconsiderare quante confezioni erano.
+      quante: p.numero ? undefined : String(riga.pezzi ?? 1),
       luogo: p.luogo,
       cerca: false,
       auto: true,
@@ -166,7 +167,8 @@ export type ComandoImporta = {
 
 export type EsitoImportazione =
   | { errore: string }
-  | { errore?: undefined; comando: ComandoImporta };
+  /** `mancanti`: i prodotti che entrano in casa senza una misura (si scrive dopo, in «Da completare»); i pezzi comprati, se noti, restano sulla riga. */
+  | { errore?: undefined; comando: ComandoImporta; mancanti: string[] };
 
 /**
  * Costruisce il comando di importazione dalla bozza, o dice cosa non va (con la frase da mostrare). `nuovoId` dà gli id
@@ -177,6 +179,7 @@ export function costruisciImportazione(b: BozzaImportazione, nuovoId: () => stri
   if (b.ora && !/^[0-2]\d:[0-5]\d$/.test(b.ora)) return { errore: 'L’ora si scrive come 18:30.' };
   const totale = b.totale.trim() ? leggiNumero(b.totale) : null;
   if (b.totale.trim() && totale === null) return { errore: 'Il totale non è un numero.' };
+  const mancanti: string[] = [];
   const pronte: Record<string, unknown>[] = [];
   for (const r of b.righe) {
     const prezzo = r.euro.trim() ? leggiNumero(r.euro) : null;
@@ -198,6 +201,7 @@ export function costruisciImportazione(b: BozzaImportazione, nuovoId: () => stri
         // scrive quanto (Casa), e il codice a barre riempie la misura.
         const pezzi = leggiQuante(r.quante ?? '');
         if (pezzi === null || !Number.isInteger(pezzi) || pezzi > 999) return { errore: `${r.ing.nome}: scrivi quanti pezzi hai comprato (un numero intero).` };
+        mancanti.push(r.ing.nome);
         pronte.push({ ...base, nuova: { id: nuovoId(), ingrediente_id: r.ing.id, luogo: r.luogo, pezzi } });
         continue;
       }
@@ -223,6 +227,7 @@ export function costruisciImportazione(b: BozzaImportazione, nuovoId: () => stri
   }
   if (!pronte.length) return { errore: 'Non ci sono righe da importare.' };
   return {
+    mancanti,
     comando: {
       id: nuovoId(),
       acquisto_id: nuovoId(),
