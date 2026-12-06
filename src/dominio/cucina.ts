@@ -7,11 +7,30 @@ export interface DaServire {
   quantita: string;
 }
 
-/** I minuti scritti nel passaggio («cuoci per 8 minuti», «10-12 min»): il primo numero, per il timer. */
+/**
+ * I minuti scritti nel passaggio, per il timer: «cuoci per 8 minuti», «10-12 min», ma anche
+ * «1 ora», «2 ore», «mezz'ora», «un'ora e mezza», «1 ora e 15 minuti». Vince la prima occorrenza
+ * nel testo; il testo del passaggio mostrato all'utente non cambia, solo la durata del timer.
+ */
 export function minutiNelTesto(testo: string): number | null {
-  const m = testo.match(/(\d+)(?:\s*[-–]\s*\d+)?\s*(?:minut|min\b)/i);
-  const n = m ? Number(m[1]) : NaN;
-  return n > 0 && n <= 600 ? n : null;
+  const resto = (m: RegExpMatchArray, minIdx: number, mezzaIdx: number, quartoIdx: number) =>
+    m[minIdx] ? Number(m[minIdx]) : m[mezzaIdx] ? 30 : m[quartoIdx] ? 15 : 0;
+
+  const prove: [RegExp, (m: RegExpMatchArray) => number][] = [
+    [/(\d+)\s*(?:ore|ora)\b(?:\s*e\s*(?:(\d+)\s*(?:minuti|min\b)|(mezza)|(un\s*quarto)))?/i, (m) => Number(m[1]) * 60 + resto(m, 2, 3, 4)],
+    [/\bun['’]?\s*ora\b(?:\s*e\s*(?:(\d+)\s*(?:minuti|min\b)|(mezza)|(un\s*quarto)))?/i, (m) => 60 + resto(m, 1, 2, 3)],
+    [/mezz(?:a\s+ora|['’]ora)\b/i, () => 30],
+    [/(\d+)(?:\s*[-–]\s*\d+)?\s*(?:minut|min\b)/i, (m) => Number(m[1])],
+  ];
+
+  let migliore: { indice: number; minuti: number } | null = null;
+  for (const [re, calcola] of prove) {
+    const m = testo.match(re);
+    if (!m || m.index === undefined) continue;
+    const minuti = calcola(m);
+    if (minuti > 0 && minuti <= 600 && (migliore === null || m.index < migliore.indice)) migliore = { indice: m.index, minuti };
+  }
+  return migliore?.minuti ?? null;
 }
 
 const LETTERA = 'a-zàèéìíòóù';

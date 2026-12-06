@@ -8,6 +8,13 @@ describe('modalità cucina', () => {
     expect(minutiNelTesto('Rosola il guanciale finché è croccante.')).toBeNull();
     expect(minutiNelTesto('Aggiungi 2 uova')).toBeNull();
   });
+  it('capisce anche le ore, non solo i minuti', () => {
+    expect(minutiNelTesto('Cuoci in forno per 2 ore.')).toBe(120);
+    expect(minutiNelTesto('Lascia riposare per 1 ora e mezza.')).toBe(90);
+    expect(minutiNelTesto("Lievita per un'ora e mezza in un luogo tiepido.")).toBe(90);
+    expect(minutiNelTesto("Fai riposare mezz'ora prima di servire.")).toBe(30);
+    expect(minutiNelTesto('Cuoci per 1 ora e 15 minuti a fuoco basso.')).toBe(75);
+  });
   it('mostra solo gli ingredienti nominati nel passaggio', () => {
     const ingredienti = [
       { nome: 'Guanciale', parole: ['guanciale'], quantita: '150 g' },
