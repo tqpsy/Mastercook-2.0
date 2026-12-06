@@ -221,6 +221,19 @@ export function useCommensali() {
   }, [membro, vincolo_alimentare, ricetta_verificata]);
 }
 
+/** I tasti di categoria, uguali sul telefono (sopra l'elenco) e sul tablet (in colonna). */
+function PulsantiCategoria({ categoria, cambia }: { categoria: Categoria | null; cambia: (c: Categoria | null) => void }) {
+  return (
+    <div className="scelte" role="group" aria-label="Categoria">
+      {CATEGORIE.map((c) => (
+        <button key={c.id} aria-pressed={categoria === c.id} onClick={() => cambia(categoria === c.id ? null : c.id)}>
+          {c.emoji} {c.nome}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * La colonna dei filtri del tablet: lo stesso corpo del telefono (categoria, suggerisci, segnate, altri filtri),
  * ma sempre a vista in una colonna fissa a sinistra, senza la tendina «Altri filtri» da aprire. Lo stesso schema
@@ -272,13 +285,7 @@ function ColonnaFiltriRicette({
   return (
     <div className="colonna-filtri">
       <p className="sopratitolo">Categoria</p>
-      <div className="scelte" role="group" aria-label="Categoria">
-        {CATEGORIE.map((c) => (
-          <button key={c.id} aria-pressed={categoria === c.id} onClick={() => cambiaCategoria(categoria === c.id ? null : c.id)}>
-            {c.emoji} {c.nome}
-          </button>
-        ))}
-      </div>
+      <PulsantiCategoria categoria={categoria} cambia={cambiaCategoria} />
       <div>
         <p className="sopratitolo">Suggerisci</p>
         <div className="scelte">
@@ -430,12 +437,8 @@ export function Ricette() {
           />
           {!largo && (
             <>
-              <div className="scelte" role="group" aria-label="Categoria" style={{ marginBottom: 8 }}>
-                {CATEGORIE.map((c) => (
-                  <button key={c.id} aria-pressed={categoria === c.id} onClick={() => setCategoria(categoria === c.id ? null : c.id)}>
-                    {c.emoji} {c.nome}
-                  </button>
-                ))}
+              <div style={{ marginBottom: 8 }}>
+                <PulsantiCategoria categoria={categoria} cambia={(c) => (setCategoria(c), setQuante(PAGINA))} />
               </div>
               <div className="scelte compatte suggerisci" style={{ marginTop: 10, marginBottom: 8 }}>
                 <BottoniModo modo={modo} cambia={(m) => (setModo(m), setQuante(PAGINA))} casaVuota={!inCasa.size} />
@@ -470,8 +473,12 @@ export function Ricette() {
               </details>
             </>
           )}
+          {modo && (
+            <p className="tenue" aria-live="polite" style={{ marginBottom: 2 }}>
+              ✨ {MODI.find((m) => m.id === modo)!.nome}: {MODI.find((m) => m.id === modo)!.spiega}.
+            </p>
+          )}
           <p className="tenue" aria-live="polite">
-            {modo && `✨ ${MODI.find((m) => m.id === modo)!.nome}: ${MODI.find((m) => m.id === modo)!.spiega}. `}
             {trovate.length === 1 ? '1 ricetta' : `${trovate.length} ricette`}
             {conVincoli && ' · ✅ adatta a tutti · ❔ da verificare · ⛔ non adatta a qualcuno'}
           </p>
@@ -543,6 +550,8 @@ function VoceRicetta({
   const cat = CATEGORIE.find((c) => c.id === r.categoria);
   const cucina = r.cucina !== 'italiana' ? indice.catalogo.cucine.find((c) => c.id === r.cucina) : undefined;
   const cop = inCasa.size ? copertura(indice, r, inCasa) : null;
+  // Stato della ricetta (modificata, della famiglia, archiviata): un'etichetta a parte, non mescolata ai dati.
+  const origine = !r.di_sistema ? (indice.sostituite.get(r.derivata_da ?? '')?.id === r.id ? 'modificata da voi' : 'della famiglia') : null;
   return (
     <li>
       <button className="voce" onClick={apri} aria-label={`Apri ${r.titolo}`}>
@@ -554,10 +563,16 @@ function VoceRicetta({
           <MarchiSegni id={r.id} segni={segni} />
           {r.in_attesa && <span className="etichetta attesa" style={{ marginLeft: 8 }}>in invio</span>}
           <span className="tenue" style={{ display: 'block' }}>
-            {[cat?.nome, cucina && `${cucina.bandiera} ${cucina.nome}`, minutiDi(r) && `${minutiDi(r)} min`, !r.di_sistema && (indice.sostituite.get(r.derivata_da ?? '')?.id === r.id ? 'modificata da voi' : 'della famiglia'), r.archiviata && 'archiviata', cop && cop.totali > 0 && `${cop.presenti}/${cop.totali} in casa`]
+            {[cat?.nome, cucina && `${cucina.bandiera} ${cucina.nome}`, minutiDi(r) && `${minutiDi(r)} min`, cop && cop.totali > 0 && `${cop.presenti}/${cop.totali} in casa`]
               .filter(Boolean)
               .join(' · ')}
           </span>
+          {(origine || r.archiviata) && (
+            <span style={{ display: 'block', marginTop: 4 }}>
+              {origine && <span className="etichetta">{origine}</span>}
+              {r.archiviata && <span className="etichetta" style={{ marginLeft: origine ? 6 : 0 }}>archiviata</span>}
+            </span>
+          )}
           {perche && (
             <span className="perche" style={{ display: 'block' }}>
               ✨ {perche}
@@ -689,13 +704,12 @@ export function SchedaRicetta({
     <Foglio titolo={r.titolo} chiudi={chiudi}>
       {sopra}
       <Foto percorso={r.foto} alt={`Foto di ${r.titolo}`} />
+      {modifica && (
+        <button className="bottone piccolo" onClick={() => setCambiaIcona(true)} aria-label={`Cambia icona: ${r.titolo}`} style={{ marginBottom: 8 }}>
+          <IconaCibo valore={iconaRicetta(indice, r, iconaScelta)} /> Cambia icona
+        </button>
+      )}
       <p className="tenue">
-        {modifica && (
-          <button className="bottone piccolo" onClick={() => setCambiaIcona(true)} aria-label={`Cambia icona: ${r.titolo}`} style={{ marginRight: 8 }}>
-            <IconaCibo valore={iconaRicetta(indice, r, iconaScelta)} /> Cambia icona
-          </button>
-        )}
-
         {[CATEGORIE.find((c) => c.id === r.categoria)?.nome, minutiDi(r) && `${minutiDi(r)} min`, r.difficolta && ['facile', 'media', 'impegnativa'][r.difficolta - 1], r.di_sistema ? 'ricetta di Mastercook' : 'ricetta della famiglia']
           .filter(Boolean)
           .join(' · ')}
@@ -868,7 +882,7 @@ export function SchedaRicetta({
                     <button className="bottone" onClick={() => archivia(!r.archiviata)}>
                       {r.archiviata ? 'Riporta tra le ricette' : 'Archivia'}
                     </button>
-                    <button className="bottone pericolo" onClick={elimina}>
+                    <button className="bottone pericolo" onClick={elimina} style={{ marginLeft: 'auto' }}>
                       Elimina
                     </button>
                   </>

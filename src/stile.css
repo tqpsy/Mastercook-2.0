@@ -485,6 +485,22 @@ p {
   content-visibility: auto;
   contain-intrinsic-size: auto 73px;
 }
+/* Trascinare per riordinare (EditorRicetta: ingredienti, passaggi), vedi src/ui/trascina.ts. */
+.maniglia-trascina {
+  touch-action: none;
+  cursor: grab;
+}
+.maniglia-trascina:active {
+  cursor: grabbing;
+}
+.riga-trascinata {
+  position: relative;
+  z-index: 2;
+  background: var(--superficie);
+  border-radius: var(--raggio);
+  border-bottom-color: transparent;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
 
 .emoji {
   font-size: 1.8rem;

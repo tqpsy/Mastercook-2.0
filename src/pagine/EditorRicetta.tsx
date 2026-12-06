@@ -1,4 +1,5 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { Icona } from '../ui/Icona';
 import { IconaCibo } from '../ui/IconaCibo';
 import { iconaIngrediente } from '../dominio/iconeCibo';
 import { CATEGORIE, type Categoria } from '../catalogo/tipi';
@@ -13,6 +14,7 @@ import { Foto, riduciFoto } from '../ui/Foto';
 import { portateDaSpostare } from '../dominio/modificate';
 import { oggi } from '../dominio/scadenze';
 import { segniDa } from '../dominio/suggerimenti';
+import { useTrascinaOrdina } from '../ui/trascina';
 
 /** `sostituisce`: «Modifica» su una ricetta di Mastercook, la copia ne prende il posto per la famiglia. */
 export type Bozza = { tipo: 'nuova' } | { tipo: 'copia'; da: Ricetta; sostituisce?: boolean } | { tipo: 'modifica'; ricetta: Ricetta };
@@ -105,16 +107,25 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
   const disponibili = basiDisponibili(indice, bozza.tipo === 'modifica' ? bozza.ricetta.id : undefined).filter((b) => !basi.some((x) => x.ricetta_id === b.id));
   const [nuovaBase, setNuovaBase] = useState<{ ricetta_id: string; dosi: number } | null>(null);
   const cambiaDosi = (id: string, dosi: number) => setBasi(basi.map((x) => (x.ricetta_id === id ? { ...x, dosi } : x)));
-  const [errori, setErrori] = useState<string[]>([]);
 
   const cambiaRiga = (chiave: string, campi: Partial<RigaBozza>) => setRighe((rs) => rs.map((r) => (r.chiave === chiave ? { ...r, ...campi } : r)));
-  const sposta = <T,>(xs: T[], i: number, d: number) => {
-    const j = i + d;
-    if (j < 0 || j >= xs.length) return xs;
-    const copiaXs = [...xs];
-    [copiaXs[i], copiaXs[j]] = [copiaXs[j], copiaXs[i]];
-    return copiaXs;
-  };
+  const trascinaRighe = useTrascinaOrdina(righe, setRighe);
+  const trascinaPassi = useTrascinaOrdina(passi, setPassi);
+
+  // Per chiedere conferma se si chiude il foglio con modifiche non salvate (foto esclusa: conta solo il percorso).
+  const iniziale = useRef<string | undefined>(undefined);
+  if (iniziale.current === undefined) iniziale.current = JSON.stringify({ titolo, descrizione, categoria, cucina, provenienza, porzioni, minuti, righe, passi, basi, foto: foto.percorso });
+  function chiediChiusura() {
+    const attuale = JSON.stringify({ titolo, descrizione, categoria, cucina, provenienza, porzioni, minuti, righe, passi, basi, foto: foto.percorso });
+    if (attuale !== iniziale.current && !window.confirm('Chiudere senza salvare? Le modifiche andranno perse.')) return;
+    chiudi();
+  }
+  const [errori, setErrori] = useState<string[]>([]);
+  const erroriRef = useRef<HTMLDivElement>(null);
+  // Chi preme «Salva» più in basso non vede subito gli errori: si risale fino a farli leggere.
+  useEffect(() => {
+    if (errori.length) erroriRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [errori]);
 
   async function scegliFoto(f: File | undefined) {
     if (!f) return;
@@ -125,6 +136,13 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
     } catch {
       setErrori(['Questa immagine non si riesce a leggere: prova con un’altra.']);
     }
+  }
+
+  /** Il passaggio si allarga con il testo, invece di far scorrere una casella piccola. */
+  function ridimensiona(el: HTMLTextAreaElement | null) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
   }
 
   function aggiungiIngrediente(i: Ingrediente) {
@@ -220,12 +238,19 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
   }
 
   return (
-    <Foglio titolo={bozza.tipo === 'modifica' || sostituisce ? 'Modifica ricetta' : 'Nuova ricetta'} chiudi={() => chiudi()}>
+    <Foglio titolo={bozza.tipo === 'modifica' || sostituisce ? 'Modifica ricetta' : 'Nuova ricetta'} chiudi={chiediChiusura}>
       <form onSubmit={salva} noValidate>
         {sostituisce && (
           <p className="avviso info">
             Le modifiche valgono solo per la vostra famiglia: la ricetta di Mastercook resta com’è e potete tornarci quando volete.
           </p>
+        )}
+        {errori.length > 0 && (
+          <div className="avviso errore" role="alert" ref={erroriRef}>
+            {errori.map((x) => (
+              <div key={x}>{x}</div>
+            ))}
+          </div>
         )}
         <label className="campo">
           <span>Titolo</span>
@@ -251,6 +276,9 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
             <input inputMode="numeric" value={minuti} onChange={(e) => setMinuti(e.target.value)} placeholder="es. 30" />
           </label>
         </div>
+        <p className="tenue" style={{ marginTop: -8 }}>
+          Porzioni da 1 a 50; minuti in numero intero.
+        </p>
         <label className="campo">
           <span>Cucina</span>
           <select value={cucina} onChange={(e) => setCucina(e.target.value)}>
@@ -279,18 +307,23 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
         </div>
 
         <h3>Ingredienti</h3>
+        {righe.length > 1 && (
+          <p className="tenue" style={{ marginTop: -6, marginBottom: 8 }}>
+            Trascina <Icona nome="trascina" grandezza={14} /> per cambiare l’ordine.
+          </p>
+        )}
         <ul className="elenco">
           {righe.map((r, i) => {
             const ing = indice.ingrediente(r.ingrediente_id);
             return (
-              <li key={r.chiave}>
+              <li key={r.chiave} ref={trascinaRighe.registraRiga(i)} className={trascinaRighe.classeRiga(i)} style={trascinaRighe.stileRiga(i)}>
                 <div className="riga spazio">
                   <strong>
                     <IconaCibo valore={iconaIngrediente(ing)} /> {ing?.nome ?? 'Ingrediente sconosciuto'}
                   </strong>
                   <span className="riga">
-                    <button type="button" className="bottone piccolo" onClick={() => setRighe(sposta(righe, i, -1))} aria-label={`Sposta su ${ing?.nome}`} disabled={i === 0}>
-                      ↑
+                    <button type="button" className="bottone piccolo maniglia-trascina" {...trascinaRighe.maniglia(i, ing?.nome ?? 'ingrediente')}>
+                      <Icona nome="trascina" grandezza={16} />
                     </button>
                     <button type="button" className="bottone piccolo pericolo" onClick={() => setRighe(righe.filter((x) => x.chiave !== r.chiave))} aria-label={`Togli ${ing?.nome}`}>
                       ✕
@@ -314,14 +347,16 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
                     <input type="checkbox" checked={r.opzionale} onChange={(e) => cambiaRiga(r.chiave, { opzionale: e.target.checked })} /> facoltativo
                   </label>
                 </div>
-                <input
-                  aria-label={`Nota per ${ing?.nome}`}
-                  value={r.testo}
-                  onChange={(e) => cambiaRiga(r.chiave, { testo: e.target.value })}
-                  placeholder="Come appare nella ricetta (facoltativo): «2 uova grandi»"
-                  maxLength={200}
-                  style={{ width: '100%', marginTop: 6 }}
-                />
+                <label className="campo" style={{ marginTop: 6 }}>
+                  <span className="tenue">Come appare nella ricetta (facoltativo)</span>
+                  <input
+                    aria-label={`Nota per ${ing?.nome}`}
+                    value={r.testo}
+                    onChange={(e) => cambiaRiga(r.chiave, { testo: e.target.value })}
+                    placeholder="es. «2 uova grandi»"
+                    maxLength={200}
+                  />
+                </label>
               </li>
             );
           })}
@@ -395,23 +430,31 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
         )}
 
         <h3>Preparazione</h3>
+        {passi.length > 1 && (
+          <p className="tenue" style={{ marginTop: -6, marginBottom: 8 }}>
+            Trascina <Icona nome="trascina" grandezza={14} /> per cambiare l’ordine.
+          </p>
+        )}
         {passi.map((p, i) => (
-          <div key={p.chiave} className="riga" style={{ alignItems: 'flex-start', marginBottom: 8 }}>
+          <div
+            key={p.chiave}
+            ref={trascinaPassi.registraRiga(i)}
+            className={['riga', trascinaPassi.classeRiga(i)].filter(Boolean).join(' ')}
+            style={{ alignItems: 'flex-start', marginBottom: 8, ...trascinaPassi.stileRiga(i) }}
+          >
             <span style={{ paddingTop: 10 }}>{i + 1}.</span>
             <textarea
               aria-label={`Passaggio ${i + 1}`}
               className="cresce"
+              ref={ridimensiona}
               rows={2}
               maxLength={2000}
               value={p.testo}
-              onChange={(e) => setPassi(passi.map((x) => (x.chiave === p.chiave ? { ...x, testo: e.target.value } : x)))}
+              onChange={(e) => (setPassi(passi.map((x) => (x.chiave === p.chiave ? { ...x, testo: e.target.value } : x))), ridimensiona(e.target))}
             />
             <span className="riga" style={{ paddingTop: 4 }}>
-              <button type="button" className="bottone piccolo" onClick={() => setPassi(sposta(passi, i, -1))} aria-label={`Sposta su il passaggio ${i + 1}`} disabled={i === 0}>
-                ↑
-              </button>
-              <button type="button" className="bottone piccolo" onClick={() => setPassi(sposta(passi, i, 1))} aria-label={`Sposta giù il passaggio ${i + 1}`} disabled={i === passi.length - 1}>
-                ↓
+              <button type="button" className="bottone piccolo maniglia-trascina" {...trascinaPassi.maniglia(i, `il passaggio ${i + 1}`)}>
+                <Icona nome="trascina" grandezza={16} />
               </button>
               <button type="button" className="bottone piccolo pericolo" onClick={() => setPassi(passi.filter((x) => x.chiave !== p.chiave))} aria-label={`Togli il passaggio ${i + 1}`}>
                 ✕
@@ -423,7 +466,7 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
           + Passaggio
         </button>
 
-        <details style={{ marginTop: 12 }}>
+        <details style={{ marginTop: 12 }} open={!!(base?.descrizione || base?.provenienza)}>
           <summary>Descrizione e provenienza</summary>
           <label className="campo">
             <span>Descrizione</span>
@@ -435,13 +478,6 @@ export function EditorRicetta({ indice, bozza, chiudi }: { indice: Indice; bozza
           </label>
         </details>
 
-        {errori.length > 0 && (
-          <div className="avviso errore" role="alert">
-            {errori.map((x) => (
-              <div key={x}>{x}</div>
-            ))}
-          </div>
-        )}
         <button type="submit" className="bottone primario pieno" style={{ marginTop: 12 }}>
           Salva ricetta
         </button>
