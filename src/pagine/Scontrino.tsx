@@ -440,7 +440,7 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
       {senzaQuantita ? (
         <div className="avviso attenzione" role="alert">
           <p style={{ margin: 0 }}>
-            Manca la quantità di {elencoNomi(senzaQuantita)}. Scrivila qui sopra, oppure salta: lo scontrino entra lo stesso e la quantità la metti dopo in Casa, alla voce «Da completare».
+            Manca la misura di {elencoNomi(senzaQuantita)}. Scrivila qui sopra, oppure salta: lo scontrino entra lo stesso con i pezzi comprati, e la misura la metti dopo in Casa, alla voce «Da completare».
           </p>
           <div className="riga" style={{ flexWrap: 'wrap', marginTop: 8 }}>
             <button className="bottone primario" onClick={() => importa(true)}>

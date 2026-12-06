@@ -25,6 +25,8 @@ interface RigaDaCompletare {
   ing: Ingrediente;
   data: string;
   negozio: string | null;
+  /** I pezzi comprati, scritti allo scontrino: diventano «quante confezioni» (1 se non si sa). */
+  pezzi: number;
 }
 
 /**
@@ -43,7 +45,7 @@ export function DaCompletare({ indice }: { indice: Indice }) {
     if (r.eliminato_il || r.lotto_id || r.quantita != null || !a || !ing) continue;
     const data = String(a.data).slice(0, 10);
     if (giorniTra(data, giorno) > 30) continue;
-    elenco.push({ id: r.id, ing, data, negozio: (a.negozio as string | null) ?? null });
+    elenco.push({ id: r.id, ing, data, negozio: (a.negozio as string | null) ?? null, pezzi: Number(r.pezzi) >= 1 ? Number(r.pezzi) : 1 });
   }
   if (!elenco.length) return null;
   elenco.sort((x, y) => y.data.localeCompare(x.data) || x.ing.nome.localeCompare(y.ing.nome, 'it'));
@@ -63,7 +65,7 @@ export function DaCompletare({ indice }: { indice: Indice }) {
                 <IconaCibo valore={iconaIngrediente(r.ing)} />
               </span>
               <span className="cresce">
-                <strong>{r.ing.nome}</strong>
+                <strong>{r.pezzi > 1 ? `${r.ing.nome} × ${r.pezzi}` : r.ing.nome}</strong>
                 <span className="tenue" style={{ display: 'block' }}>
                   {[`comprato ${dataBreve(r.data)}`, r.negozio].filter(Boolean).join(' · ')}
                 </span>
@@ -81,7 +83,12 @@ export function DaCompletare({ indice }: { indice: Indice }) {
 function CompletaRiga({ riga, chiudi }: { riga: RigaDaCompletare; chiudi: () => void }) {
   const { esegui } = useFamiglia();
   const { ing } = riga;
-  const [scritta, setScritta] = useState<Scritta>(() => scrittaVuota(ing.dimensione !== 'pezzi' && ing.peso_pz ? 'pz' : UNITA_BASE[ing.dimensione]));
+  // Le zucchine si contano: i pezzi comprati sono già la quantità. Il resto (yogurt, latte): i pezzi sono le confezioni e
+  // si scrive, o si scansiona, quanto ne contiene una.
+  const siContaAPezzi = ing.dimensione !== 'pezzi' && !!ing.peso_pz;
+  const [scritta, setScritta] = useState<Scritta>(() =>
+    siContaAPezzi ? { ...scrittaVuota('pz'), numero: String(riga.pezzi) } : { ...scrittaVuota(UNITA_BASE[ing.dimensione]), quante: String(riga.pezzi) },
+  );
   const cambiaScritta = (x: Partial<Scritta>) => setScritta((s) => ({ ...s, ...x }));
   const [luogo, setLuogo] = useState<Luogo>(ing.luogo);
   const [errore, setErrore] = useState<string | null>(null);
@@ -90,7 +97,7 @@ function CompletaRiga({ riga, chiudi }: { riga: RigaDaCompletare; chiudi: () => 
   const proposta = eFresco(ing) ? stima(ing, luogo, riga.data) : null;
   // Il formaggio comprato senza pesarlo: pezzi e quanto ne resta, come in «Aggiungi».
   const [aOcchio, setAOcchio] = useState(false);
-  const [occhio, setOcchio] = useState<{ pezzi: number; livello: Livello }>({ pezzi: 1, livello: 'tanto' });
+  const [occhio, setOcchio] = useState<{ pezzi: number; livello: Livello }>({ pezzi: riga.pezzi, livello: 'tanto' });
   const conOcchio = aOcchio && puoAOcchio(ing);
   // Codice a barre e foto della data: riempiono da soli la quantità e la scadenza.
   const prodotti = useProdotti();
@@ -107,7 +114,7 @@ function CompletaRiga({ riga, chiudi }: { riga: RigaDaCompletare; chiudi: () => 
     const formato = p?.quantita && p.unita ? { quantita: p.quantita, unita: p.unita } : esterno?.formato;
     if (formato && formato.unita === UNITA_BASE[ing.dimensione]) {
       setAOcchio(false);
-      cambiaScritta({ numero: String(formato.quantita).replace('.', ','), unita: formato.unita, quante: '1' });
+      cambiaScritta({ numero: String(formato.quantita).replace('.', ','), unita: formato.unita, quante: String(riga.pezzi) });
     }
   }
 

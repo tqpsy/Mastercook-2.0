@@ -408,6 +408,7 @@ const EFFETTI: Record<string, Effetto> = {
         unita: x.unita ?? null,
         prezzo: x.prezzo ?? null,
         lotto_id: conIngrediente ? x.lotto_id : null,
+        pezzi: conIngrediente ? null : (x.pezzi ?? null),
         versione: 1,
       }))(righe, r, famiglia);
       if (r.voce_id) {
