@@ -17,7 +17,7 @@ export function minutiNelTesto(testo: string): number | null {
     m[minIdx] ? Number(m[minIdx]) : m[mezzaIdx] ? 30 : m[quartoIdx] ? 15 : 0;
 
   const prove: [RegExp, (m: RegExpMatchArray) => number][] = [
-    [/(\d+)\s*(?:ore|ora)\b(?:\s*e\s*(?:(\d+)\s*(?:minuti|min\b)|(mezza)|(un\s*quarto)))?/i, (m) => Number(m[1]) * 60 + resto(m, 2, 3, 4)],
+    [/(\d+)(?:\s*[-–]\s*\d+)?\s*(?:ore|ora)\b(?:\s*e\s*(?:(\d+)\s*(?:minuti|min\b)|(mezza)|(un\s*quarto)))?/i, (m) => Number(m[1]) * 60 + resto(m, 2, 3, 4)],
     [/\bun['’]?\s*ora\b(?:\s*e\s*(?:(\d+)\s*(?:minuti|min\b)|(mezza)|(un\s*quarto)))?/i, (m) => 60 + resto(m, 1, 2, 3)],
     [/mezz(?:a\s+ora|['’]ora)\b/i, () => 30],
     [/(\d+)(?:\s*[-–]\s*\d+)?\s*(?:minut|min\b)/i, (m) => Number(m[1])],

@@ -14,6 +14,8 @@ describe('modalità cucina', () => {
     expect(minutiNelTesto("Lievita per un'ora e mezza in un luogo tiepido.")).toBe(90);
     expect(minutiNelTesto("Fai riposare mezz'ora prima di servire.")).toBe(30);
     expect(minutiNelTesto('Cuoci per 1 ora e 15 minuti a fuoco basso.')).toBe(75);
+    expect(minutiNelTesto('Lascia sobbollire scoperto per 3-4 ore, schiumando spesso.')).toBe(180);
+    expect(minutiNelTesto('Lascia lievitare coperto finché raddoppia (1-2 ore), poi forma le brioche.')).toBe(60);
   });
   it('mostra solo gli ingredienti nominati nel passaggio', () => {
     const ingredienti = [
