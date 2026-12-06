@@ -166,7 +166,7 @@ Migrazione `20261031000000_scontrini.sql`. Tabelle `scontrino`, `scontrino_riga`
 
 | Tipo | Dati |
 |---|---|
-| `importa_scontrino` | `id`, `acquisto_id`, `data`, `negozio?`, `ora?`, `totale?`, `qr?`, `testo?`, `righe: [{id, descrizione, prezzo?, abbina?: acquisto_riga_id, nuova?: {id, ingrediente_id?, quantita?, unita?, lotto_id?, luogo?, date…}}]` → `{abbinate, nuove}` oppure `{gia_importato}` |
+| `importa_scontrino` | `id`, `acquisto_id`, `data`, `negozio?`, `ora?`, `totale?`, `qr?`, `testo?`, `righe: [{id, descrizione, prezzo?, abbina?: acquisto_riga_id, nuova?: {id, ingrediente_id?, quantita?, unita?, pezzi?, lotto_id?, luogo?, date…}}]` → `{abbinate, nuove}` oppure `{gia_importato}` |
 | `salva_prodotto` | `id`, `codice` (8–14 cifre), `ingrediente_id`, `nome?`, `quantita?`, `unita?` → `{}` oppure `{aggiornato: id}` |
 
 - Lo scontrino si legge sul telefono (foto con Tesseract, o testo incollato: `src/dominio/scontrini.ts`) e una
