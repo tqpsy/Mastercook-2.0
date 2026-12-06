@@ -8,6 +8,12 @@ import { apri, creaFamiglia, nuovoUtente, sql } from './aiuti';
 const famigliaDi = '(select famiglia_id from utente_famiglia where utente_id = $1)';
 const salvato = (page: Page) => expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
 
+// «Da completare» (Casa) mostra solo gli acquisti degli ultimi 30 giorni: una data fissa scade, va presa da oggi.
+function dataOggi() {
+  const [a, m, g] = new Date().toLocaleDateString('sv-SE').split('-');
+  return `${g}-${m}-${a}`;
+}
+
 function scontrino(data: string) {
   const [a, m, g] = data.split('-');
   return `SUPERMERCATO ROSSI
@@ -327,7 +333,7 @@ test('dopo la conferma: si cambia l’alimento di una riga guardando il testo le
   await creaFamiglia(page, 'Casa Correzioni');
   await page.getByRole('button', { name: 'Spesa', exact: true }).click();
   await page.getByRole('button', { name: 'Aggiungi uno scontrino' }).click();
-  await page.getByLabel('Oppure incolla il testo dello scontrino').fill('SUPERMERCATO ROSSI\nDESCRIZIONE   Prezzo\nLATTE INTERO 1L   1,29\nTOTALE   1,29\n05-11-2026 18:30');
+  await page.getByLabel('Oppure incolla il testo dello scontrino').fill(`SUPERMERCATO ROSSI\nDESCRIZIONE   Prezzo\nLATTE INTERO 1L   1,29\nTOTALE   1,29\n${dataOggi()} 18:30`);
   await page.getByRole('button', { name: 'Leggi le righe' }).click();
   await page.getByRole('dialog', { name: 'Controlla lo scontrino' }).getByRole('button', { name: 'Importa lo scontrino' }).click();
   await expect(page.getByRole('region', { name: 'Acquisti recenti' })).toContainText('Latte');
@@ -372,7 +378,7 @@ test('una riga segnata «non è un alimento» per errore si riporta tra gli alim
   await creaFamiglia(page, 'Casa Spatzle');
   await page.getByRole('button', { name: 'Spesa', exact: true }).click();
   await page.getByRole('button', { name: 'Aggiungi uno scontrino' }).click();
-  await page.getByLabel('Oppure incolla il testo dello scontrino').fill('SUPERMERCATO ROSSI\nDESCRIZIONE   Prezzo\nIPERAL SPATZLE   1,99\nTOTALE   1,99\n05-11-2026 18:30');
+  await page.getByLabel('Oppure incolla il testo dello scontrino').fill(`SUPERMERCATO ROSSI\nDESCRIZIONE   Prezzo\nIPERAL SPATZLE   1,99\nTOTALE   1,99\n${dataOggi()} 18:30`);
   await page.getByRole('button', { name: 'Leggi le righe' }).click();
   await page.getByRole('dialog', { name: 'Controlla lo scontrino' }).getByRole('button', { name: 'Importa lo scontrino' }).click();
   await expect(page.getByRole('region', { name: 'Acquisti recenti' })).toContainText('IPERAL SPATZLE');
