@@ -17144,7 +17144,7 @@
    "allergeni_dichiarati": [],
    "ingredienti": [
     {
-     "ingrediente_id": "ing:vitello",
+     "ingrediente_id": "ing:ossobuco",
      "quantita": 1000,
      "unita": "g",
      "qb": false,
