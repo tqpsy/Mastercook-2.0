@@ -628,6 +628,30 @@ const EFFETTI: Record<string, Effetto> = {
     righe.acquisto_riga = (righe.acquisto_riga ?? []).map((r) => (r === riga ? { ...r, ingrediente_id: d.ingrediente_id, in_attesa: true } : r));
     if (riga.lotto_id) righe.lotto = (righe.lotto ?? []).map((l) => (l.id === riga.lotto_id ? { ...l, ingrediente_id: d.ingrediente_id, in_attesa: true } : l));
   },
+  // L'alimento sbagliato era proprio sbagliato (non è cibo): il lotto esce dalla casa e la riga torna «non un alimento».
+  segna_riga_non_alimento: (righe, d) => {
+    const riga = (righe.acquisto_riga ?? []).find((r) => r.id === d.id);
+    if (!riga || !riga.ingrediente_id) return;
+    if ((righe.acquisto ?? []).find((a) => a.id === riga.acquisto_id)?.stato === 'annullato') return;
+    if (riga.lotto_id) {
+      cambiaQuantita(righe, String(riga.lotto_id), () => 0);
+      righe.lotto = (righe.lotto ?? []).map((l) => (l.id === riga.lotto_id ? { ...l, eliminato_il: 'in_attesa', in_attesa: true } : l));
+    }
+    const nome = riga.nome ?? descrizioneLetta(righe, riga.id);
+    righe.acquisto_riga = (righe.acquisto_riga ?? []).map((r) => (r === riga ? { ...r, ingrediente_id: null, nome, quantita: null, unita: null, lotto_id: null, in_attesa: true } : r));
+  },
+  // Un lotto nato per errore (a mano, da scontrino o da foto del frigo): esce dalla casa per sempre, non si corregge a zero.
+  elimina_lotto: (righe, d) => {
+    const lotto = (righe.lotto ?? []).find((r) => r.id === d.lotto_id);
+    if (!lotto || lotto.eliminato_il) return;
+    cambiaQuantita(righe, lotto.id, () => 0);
+    righe.lotto = (righe.lotto ?? []).map((l) => (l.id === d.lotto_id ? { ...l, eliminato_il: 'in_attesa', in_attesa: true } : l));
+    righe.acquisto_riga = (righe.acquisto_riga ?? []).map((r) =>
+      r.lotto_id === d.lotto_id && !r.eliminato_il
+        ? { ...r, ingrediente_id: null, nome: r.nome ?? descrizioneLetta(righe, r.id), quantita: null, unita: null, lotto_id: null, in_attesa: true }
+        : r,
+    );
+  },
   completa_riga_acquisto: (righe, d, famiglia) => {
     const riga = (righe.acquisto_riga ?? []).find((r) => r.id === d.id);
     if (!riga || riga.lotto_id || !riga.ingrediente_id) return;
@@ -676,6 +700,12 @@ function cambiaQuantita(righe: Righe, id: string, nuova: (q: number) => number) 
     const q = Math.max(0, nuova(Number(r.quantita)));
     return { ...r, quantita: q, chiuso_il: q === 0 ? 'in_attesa' : null, in_attesa: true };
   });
+}
+
+/** Il testo letto sullo scontrino per una riga d'acquisto, se viene da uno scontrino. */
+function descrizioneLetta(righe: Righe, rigaId: string): string | null {
+  const s = (righe.scontrino_riga ?? []).find((r) => r.acquisto_riga_id === rigaId && !r.eliminato_il);
+  return s ? String(s.descrizione) : null;
 }
 
 /**

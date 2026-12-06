@@ -17,11 +17,12 @@ export function parole(descrizione: string): string[] {
 }
 
 /**
- * Ciò che sullo scontrino non è un alimento né una scorta di casa: sacchetti del banco e shopper, abiti, spazzolino e collutorio.
+ * Ciò che sullo scontrino non è un alimento né una scorta di casa: sacchetti del banco e shopper, sacchi della
+ * spazzatura, abiti, spazzolino e collutorio.
  * Mai un ingrediente: il prefisso di una parola («dent» come dentice, «sacchetto» come ghiaccio) li farebbe entrare in casa.
  */
 const NON_ALIMENTO =
-  /\b(SHOPPER|SACCHETTO DI CONFEZ\w*|NS SACCHETTO|SACCH\.? ?ORTOFR\w*|SACCHETTO COMPOST\w*|GONNA|CARDIGAN|MAGLIA|MAGLIETTA|CAMICIA|CAMICETTA|PANTALON\w*|GIACCA|CALZINI|COLLANT|MENTADENT|COLLUTORIO|DENTIFRICIO|TESTINE|SALVASLIP)\b/;
+  /\b(SHOPPER|SACCHETTO DI CONFEZ\w*|NS SACCHETTO|SACCH\.? ?ORTOFR\w*|SACCHETTO COMPOST\w*|IMMONDIZIA|SPAZZATURA|GONNA|CARDIGAN|MAGLIA|MAGLIETTA|CAMICIA|CAMICETTA|PANTALON\w*|GIACCA|CALZINI|COLLANT|MENTADENT|COLLUTORIO|DENTIFRICIO|TESTINE|SALVASLIP)\b/;
 
 /** L'ingrediente più probabile per una descrizione dello scontrino, o undefined se non c'è un buon candidato. */
 export function suggerisciIngrediente(descrizione: string, indice: Indice): Ingrediente | undefined {

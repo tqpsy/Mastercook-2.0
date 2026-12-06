@@ -292,7 +292,7 @@ describe('ingredienti e abbinamenti', () => {
   });
 
   it('sacchetti, shopper e abiti non sono ingredienti (niente ghiaccio, vino rosso o cernia)', () => {
-    for (const d of ['SACCHETTO DI CONFEZ.', 'NS SACCHETTO COMPOST', 'SACCH.ORTOFR.BIOGRAD', 'SHOPPER COMPOSTABILE', 'GONNA MIDI NERO S-0487526', 'CARDIGAN NAVY S-0469699', 'MENTADENT DENT KIDS', 'PRIMIA TESTINE X4'])
+    for (const d of ['SACCHETTO DI CONFEZ.', 'NS SACCHETTO COMPOST', 'SACCH.ORTOFR.BIOGRAD', 'SHOPPER COMPOSTABILE', 'SACCHI IMMONDIZIA 110X140', 'SACCHETTI SPAZZATURA 30L', 'GONNA MIDI NERO S-0487526', 'CARDIGAN NAVY S-0469699', 'MENTADENT DENT KIDS', 'PRIMIA TESTINE X4'])
       expect(suggerisciIngrediente(d, indice), d).toBeUndefined();
     expect(suggerisciIngrediente('SACCHETTI FREEZER', indice)).toBeDefined();
     expect(suggerisciIngrediente('DENTICE FILETTO', indice)?.id).toBe('ing:cernia'); // «dentice» è un sinonimo di cernia nel catalogo

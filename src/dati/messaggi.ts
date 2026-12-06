@@ -109,6 +109,8 @@ const AZIONI: Record<string, string> = {
   annulla_acquisto: 'Annullare un acquisto',
   riattiva_acquisto: 'Riattivare un acquisto',
   cambia_ingrediente_riga: 'Cambiare l’alimento di una cosa comprata',
+  segna_riga_non_alimento: 'Segnare che non è un alimento',
+  elimina_lotto: 'Eliminare un prodotto sbagliato',
   correggi_riga_acquisto: 'Correggere un acquisto',
   completa_riga_acquisto: 'Scrivere la quantità di una cosa comprata',
   importa_scontrino: 'Aggiungere uno scontrino',

@@ -847,6 +847,14 @@ function RigaComprata({ indice, riga: r, modificabile, letta }: { indice: Indice
     setCambia(false);
   }
 
+  /** L'alimento era sbagliato e non si tratta di un altro alimento: non è cibo, esce dalla casa. */
+  async function segnaNonAlimento() {
+    if (!window.confirm(`«${nome}» non è un alimento: uscirà dalla dispensa.`)) return;
+    setErrore(null);
+    await esegui('segna_riga_non_alimento', { id: r.id, ingrediente_visto: r.ingrediente_id });
+    setCambia(false);
+  }
+
   return (
     <li>
       <form onSubmit={salva} className="riga" style={{ flexWrap: 'wrap' }}>
@@ -872,16 +880,23 @@ function RigaComprata({ indice, riga: r, modificabile, letta }: { indice: Indice
         (cambia ? (
           <div style={{ marginTop: 6 }}>
             <CercaIngrediente indice={indice} etichetta={letta ? `Cos’è «${letta}»?` : 'Che cosa hai comprato?'} autoFocus scegli={scegli} />
-            <button
-              type="button"
-              className="bottone piccolo"
-              onClick={() => {
-                setCambia(false);
-                setErrore(null);
-              }}
-            >
-              Lascia {nome}
-            </button>
+            <div className="riga" style={{ flexWrap: 'wrap', marginTop: 6 }}>
+              <button
+                type="button"
+                className="bottone piccolo"
+                onClick={() => {
+                  setCambia(false);
+                  setErrore(null);
+                }}
+              >
+                Lascia {nome}
+              </button>
+              {r.ingrediente_id && (
+                <button type="button" className="bottone pericolo piccolo" onClick={segnaNonAlimento}>
+                  Non è un alimento
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <button type="button" className="bottone piccolo" style={{ marginTop: 6 }} onClick={() => setCambia(true)} aria-label={r.ingrediente_id ? `Cambia l’alimento di ${nome}` : `${nome} è un alimento`}>

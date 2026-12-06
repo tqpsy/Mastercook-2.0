@@ -154,6 +154,27 @@ describe('anteprima della coda', () => {
     expect(vistaConAnteprima(base, [voce('cambia_ingrediente_riga', { id: 'r1', ingrediente_id: 'ing:panna' })]).acquisto_riga?.map((r) => r.ingrediente_id)).toEqual(['ing:latte']);
   });
 
+  it('un errore trovato dopo: segnare «non è un alimento» o eliminare il lotto lo toglie dalla casa per sempre', () => {
+    const base = {
+      acquisto: [{ id: 'a1', famiglia_id: F, seq: 1, data: '2026-12-06', fonte: 'scontrino', stato: 'confermato' }],
+      acquisto_riga: [{ id: 'r1', famiglia_id: F, seq: 2, acquisto_id: 'a1', ingrediente_id: 'ing:latte_avena', quantita: 1000, unita: 'g', lotto_id: 'l1' }],
+      lotto: [{ id: 'l1', famiglia_id: F, seq: 3, ingrediente_id: 'ing:latte_avena', quantita: 1000, unita: 'g', livello: null, luogo: 'dispensa', chiuso_il: null }],
+      scontrino_riga: [{ id: 's1', famiglia_id: F, seq: 4, scontrino_id: 'sc1', descrizione: 'SACCHI IMMONDIZIA 110X140', acquisto_riga_id: 'r1' }],
+    };
+    const v = vistaConAnteprima(base, [voce('segna_riga_non_alimento', { id: 'r1' })]);
+    expect(v.acquisto_riga?.[0]).toMatchObject({ ingrediente_id: null, nome: 'SACCHI IMMONDIZIA 110X140', quantita: null, unita: null, lotto_id: null });
+    expect(v.lotto?.[0]).toMatchObject({ quantita: 0, chiuso_il: 'in_attesa', eliminato_il: 'in_attesa' });
+    expect(attive(v.lotto)).toEqual([]);
+
+    const v2 = vistaConAnteprima(base, [voce('elimina_lotto', { lotto_id: 'l1', quantita_vista: 1000 })]);
+    expect(v2.acquisto_riga?.[0]).toMatchObject({ ingrediente_id: null, nome: 'SACCHI IMMONDIZIA 110X140', lotto_id: null });
+    expect(attive(v2.lotto)).toEqual([]);
+
+    // Un acquisto annullato non si corregge; un lotto già eliminato non si ritocca.
+    const annullato = { ...base, acquisto: [{ ...base.acquisto[0], stato: 'annullato' }] };
+    expect(vistaConAnteprima(annullato, [voce('segna_riga_non_alimento', { id: 'r1' })]).acquisto_riga?.[0].ingrediente_id).toBe('ing:latte_avena');
+  });
+
   it('ricette: una ricetta nuova compare con righe e passaggi; le modifiche riga per riga si vedono', () => {
     const v = vistaConAnteprima({}, [
       voce('salva_ricetta', {
