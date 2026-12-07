@@ -155,6 +155,10 @@ La lista è un'intenzione, l'acquisto confermato è un fatto, la casa è lo stat
   carrello, resta segnata `non_piu_necessaria` e decide la persona (T-SPE-3).
 - **Stati**: da comprare → nel carrello (preso in negozio, da confermare) → acquistata; oppure rimossa. Il carrello
   è lo stato «acquistato da confermare» di Fase 0: nessuno dei due tocca la casa.
+- Una derivata tolta a mano (`imposta_stato_voce` → `rimossa`) resta tolta anche se il menu la richiede ancora: il
+  ricalcolo non ne crea un'altra per lo stesso ingrediente e unità finché quella rimane `rimossa`. È diverso dal caso
+  del menu che non la richiede più (sopra): lì decide la persona guardando `non_piu_necessaria`, qui la persona ha
+  già deciso.
 - **Solo `conferma_acquisto` crea lotti con origine `acquisto`** (T-ACQ-1). Lo stesso acquisto confermato due volte,
   anche con un comando diverso, carica una volta (T-ACQ-3). Una riga senza ingrediente (detersivo) non va in casa.
 - **Annullare** scrive movimenti `annullo` opposti; se una parte è già stata usata si toglie solo quel che resta e lo
@@ -340,9 +344,11 @@ prima della correzione. Le funzioni dei comandi di prima restano (`*_base`); que
 
 - **Spesa una volta sola.** `conferma_acquisto` salta le righe di voci già acquistate e le restituisce in
   `gia_acquistate` (due telefoni che confermano lo stesso carrello). `importa_scontrino`, per uno scontrino di questi
-  giorni (±3), segna acquistata la voce nel carrello dello stesso ingrediente, o di uno più generico («porcini» per
-  «funghi»), nella stessa unità, così la conferma del carrello dopo lo scontrino non ricarica. Se due persone hanno
-  davvero comprato la stessa voce, la seconda si aggiunge a mano in Casa.
+  giorni (±3), segna acquistata la voce nel carrello o ancora da comprare dello stesso ingrediente, o di uno più
+  generico («porcini» per «funghi»), nella stessa unità (a parità di ingrediente vince quella nel carrello, spuntata
+  apposta durante la spesa), così la conferma del carrello dopo lo scontrino non ricarica, e chi fa la spesa senza
+  spuntare niente nell'app vede comunque sparire le voci dalla lista quando fotografa lo scontrino. Se due persone
+  hanno davvero comprato la stessa voce, la seconda si aggiunge a mano in Casa.
 - **Stesso scontrino, con o senza QR.** Con data e totale, lo stesso negozio, giorno, ora e totale è lo stesso
   scontrino se uno dei due non ha il QR (`gia_importato`); due QR diversi restano due scontrini. Una lettura diversa di ora o totale resta
   uno scontrino diverso: si rimedia con «Annulla acquisto».
