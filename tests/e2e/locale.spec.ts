@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi } from '../../src/dominio/scadenze';
-import { apri, nuovoUtente, sql } from './aiuti';
+import { apri, nuovoUtente, sql, vaiAScheda } from './aiuti';
 
 test('solo su questo telefono: i dati restano qui e il server non ne sa nulla', async ({ browser }, info) => {
   test.setTimeout(180_000);
@@ -32,7 +32,7 @@ test('solo su questo telefono: i dati restano qui e il server non ne sa nulla', 
   await page.reload();
   await expect(page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toBeVisible({ timeout: 60_000 });
 
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await vaiAScheda(page, 'Impostazioni');
   await page.getByRole('heading', { name: 'Famiglia', exact: true }).click();
   await expect(page.getByText(/stanno solo su questo telefono: non escono da qui/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Inviti' })).toHaveCount(0);
