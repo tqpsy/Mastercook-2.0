@@ -6,7 +6,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi, piuGiorni } from '../../src/dominio/scadenze';
-import { apri, creaFamiglia, nuovoUtente, scegliGiorno, sql } from './aiuti';
+import { apri, apriOggi, creaFamiglia, nuovoUtente, scegliGiorno, sql } from './aiuti';
 
 const famigliaDi = '(select famiglia_id from utente_famiglia where utente_id = $1)';
 const salvato = (page: Page) => expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
@@ -43,7 +43,7 @@ test('cucinato oggi: ingredienti tolti subito, in frigo con il ripiano, poi mang
       [luca.id],
     );
 
-  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  await apriOggi(page);
   await page.getByRole('region', { name: 'Cena' }).getByRole('button', { name: /^Dettagli di cena/ }).click();
   await page.getByRole('dialog', { name: 'Cena di oggi' }).getByRole('button', { name: `Cucinato: ${CARBONARA}` }).click();
   const foglio = page.getByRole('dialog', { name: 'Cucinato' });

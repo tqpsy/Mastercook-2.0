@@ -52,6 +52,8 @@ export async function creaFamiglia(page: Page, nome = 'Casa Prova') {
   await page.getByRole('button', { name: 'Crea la famiglia' }).click();
   // Si apre sul Calendario: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible();
+  // Il Calendario si apre già col foglio di oggi: si richiude, così i test trovano la griglia libera.
+  await page.getByRole('dialog', { name: dataLunga(oggi()) }).getByRole('button', { name: 'Chiudi' }).click();
 }
 
 /** Uno scorrimento col dito sull'elemento: `avanti` = dito verso sinistra (giorno o settimana dopo), `indietro` = verso destra. */
@@ -70,8 +72,12 @@ export async function scorri(elemento: Locator, verso: 'avanti' | 'indietro') {
   }, verso);
 }
 
-/** Menu: scorre la griglia della settimana (settimana dopo o prima, finché serve) finché non mostra `data`. */
+/** Menu: scorre la griglia della settimana (settimana dopo o prima, finché serve) finché non mostra `data`.
+ * Il Calendario apre da solo il foglio di oggi: se è ancora aperto (es. dopo una ricarica) lo si chiude,
+ * altrimenti il suo sfondo blocca i tocchi sulla griglia sottostante. */
 export async function vaiAllaSettimanaDi(page: Page, data: string) {
+  const foglioOggi = page.getByRole('dialog', { name: dataLunga(oggi()) });
+  if (await foglioOggi.count()) await foglioOggi.getByRole('button', { name: 'Chiudi' }).click();
   const giorno = page.getByRole('button', { name: `Apri ${dataLunga(data)}` });
   const griglia = page.getByRole('region', { name: 'Settimana' });
   // La direzione si decide guardando il lunedì già visibile, non «oggi»: altrimenti tornare a oggi dopo essere
@@ -89,6 +95,12 @@ export async function vaiAllaSettimanaDi(page: Page, data: string) {
 export async function scegliGiorno(page: Page, data: string) {
   await vaiAllaSettimanaDi(page, data);
   await page.getByRole('button', { name: `Apri ${dataLunga(data)}` }).click();
+}
+
+/** Torna al Calendario e apre il foglio di oggi: saluto, pasto in evidenza, Mangiato/Cambia, spesa del giorno. */
+export async function apriOggi(page: Page) {
+  await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
 }
 
 /** Apre una sezione delle Impostazioni (sono chiuse all'inizio); se è già aperta la lascia com'è. */
