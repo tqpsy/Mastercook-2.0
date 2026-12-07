@@ -161,7 +161,7 @@ test('colazione fissa: ogni giorno da oggi, cambiata da un giorno in poi, poi fe
     [luca.id, dopodomani],
   );
   await scegliGiorno(page, dopodomani);
-  const fogliaDopodomani = page.getByRole('dialog', { name: dataLunga(dopodomani) });
+  const fogliaDopodomani = page.getByRole('dialog', { name: dataLunga(dopodomani), exact: true });
   await fogliaDopodomani.getByRole('button', { name: 'Apri Latte e caffè' }).click();
   const scheda = page.getByRole('dialog', { name: 'Latte e caffè' });
   await expect(scheda).toContainText(dataLunga(dopodomani));
@@ -214,7 +214,7 @@ test('torta che dura più giorni: avanzo domani, la conferma la mette in casa', 
   await page.getByRole('button', { name: 'Chiudi' }).click();
   if (lunedi(domani) === lunedi(oggi())) {
     await scegliGiorno(page, domani);
-    const fogliaDomani = page.getByRole('dialog', { name: dataLunga(domani) });
+    const fogliaDomani = page.getByRole('dialog', { name: dataLunga(domani), exact: true });
     await expect(fogliaDomani.getByRole('button', { name: 'Apri Torta di mele' })).toContainText('avanzo');
     await fogliaDomani.getByRole('button', { name: 'Chiudi' }).click();
   }

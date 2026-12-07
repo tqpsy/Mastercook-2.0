@@ -39,7 +39,7 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await spiegazione.getByRole('button', { name: 'Ho capito, continua' }).click();
   // Si apre sul Calendario, con oggi già aperto: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(a.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
-  await a.getByRole('dialog', { name: dataLunga(oggi()) }).getByRole('button', { name: 'Chiudi' }).click();
+  await a.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
 
   // La prima copia si salva da sola, nella cartella Mastercook.
   await expect.poll(() => drive.copie().length, { timeout: 30_000 }).toBe(1);
@@ -58,7 +58,7 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await b.getByRole('dialog', { name: 'Il tuo Google Drive' }).getByRole('button', { name: 'Ho capito, continua' }).click();
   await b.getByRole('list', { name: 'Famiglie sul Drive' }).getByRole('button', { name: 'Usa questa' }).click();
   await expect(b.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
-  await b.getByRole('dialog', { name: dataLunga(oggi()) }).getByRole('button', { name: 'Chiudi' }).click();
+  await b.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
   await expect(b.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toBeVisible();
 
   // Il primo telefono salva di nuovo; il secondo, che ha una copia vecchia, non sovrascrive: chiede.

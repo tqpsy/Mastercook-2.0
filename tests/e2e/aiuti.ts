@@ -53,7 +53,7 @@ export async function creaFamiglia(page: Page, nome = 'Casa Prova') {
   // Si apre sul Calendario: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible();
   // Il Calendario si apre già col foglio di oggi: si richiude, così i test trovano la griglia libera.
-  await page.getByRole('dialog', { name: dataLunga(oggi()) }).getByRole('button', { name: 'Chiudi' }).click();
+  await page.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
 }
 
 /** Uno scorrimento col dito sull'elemento: `avanti` = dito verso sinistra (giorno o settimana dopo), `indietro` = verso destra. */
@@ -75,7 +75,9 @@ export async function scorri(elemento: Locator, verso: 'avanti' | 'indietro') {
 /** Il Calendario apre da solo il foglio di oggi (anche dopo un ricarico): se è ancora aperto lo si chiude,
  * altrimenti il suo sfondo blocca i tocchi sulla griglia o sulla barra sottostanti. */
 async function chiudiFoglioOggiSeAperto(page: Page) {
-  const foglio = page.getByRole('dialog', { name: dataLunga(oggi()) });
+  // `exact` evita di scambiare il foglio del giorno per un altro foglio il cui titolo lo contiene
+  // (es. «Cena di lunedì 7 dicembre», aperto da «+ Aggiungi»).
+  const foglio = page.getByRole('dialog', { name: dataLunga(oggi()), exact: true });
   if (await foglio.count()) await foglio.getByRole('button', { name: 'Chiudi' }).click();
 }
 

@@ -161,7 +161,7 @@ test('l’avanzo di ieri, in casa, si mette nel menu di domani da «Aggiungi»',
   // Domani a cena: in «Aggiungi» c'è l'avanzo in casa, un tocco e il pasto lo prende.
   // Si chiude il foglio di oggi (resta aperto dalla conferma appena fatta): la griglia sotto è coperta finché è aperto.
   const domani = piuGiorni(oggi(), 1);
-  await page.getByRole('dialog', { name: dataLunga(oggi()) }).getByRole('button', { name: 'Chiudi' }).click();
+  await page.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
   await vaiAllaSettimanaDi(page, domani);
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(domani)}` }).click();
   const foglioAvanzi = page.getByRole('dialog', { name: `Cena di ${dataLunga(domani)}` });

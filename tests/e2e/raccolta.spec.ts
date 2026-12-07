@@ -42,7 +42,7 @@ test('aggiungo regole con la procedura guidata e Oggi mi ricorda cosa portare fu
   await expect(page.getByText('vetro stasera, per domani')).toBeVisible();
 
   // Tolgo la regola dell'organico: resta solo il vetro di domani.
-  await page.getByRole('dialog', { name: dataLunga(oggi()) }).getByRole('button', { name: 'Chiudi' }).click();
+  await page.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await apriSezione(page, 'Raccolta differenziata');
   await sezione.getByRole('listitem').filter({ hasText: 'Organico' }).getByRole('button', { name: 'Togli' }).click();
