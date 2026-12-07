@@ -58,6 +58,7 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await b.getByRole('dialog', { name: 'Il tuo Google Drive' }).getByRole('button', { name: 'Ho capito, continua' }).click();
   await b.getByRole('list', { name: 'Famiglie sul Drive' }).getByRole('button', { name: 'Usa questa' }).click();
   await expect(b.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
+  await b.getByRole('dialog', { name: dataLunga(oggi()) }).getByRole('button', { name: 'Chiudi' }).click();
   await expect(b.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toBeVisible();
 
   // Il primo telefono salva di nuovo; il secondo, che ha una copia vecchia, non sovrascrive: chiede.

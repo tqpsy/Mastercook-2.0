@@ -82,8 +82,8 @@ test('cucinato 3 giorni prima: l’avviso consiglia il freezer', async ({ browse
        from utente_famiglia where utente_id = $1`,
     [luca.id, giorno],
   );
+  // Il ricarico riparte sul Calendario, con oggi già aperto: scegliGiorno chiude quel foglio da sola.
   await page.reload();
-  await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await scegliGiorno(page, giorno);
   await page.getByRole('dialog', { name: dataLunga(giorno) }).getByRole('button', { name: `Apri ${CARBONARA}` }).click();
   await page.getByRole('dialog', { name: CARBONARA }).getByRole('button', { name: `Cucinato: ${CARBONARA}` }).click();
