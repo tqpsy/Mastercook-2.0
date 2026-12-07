@@ -14,8 +14,9 @@ test('solo su questo telefono: i dati restano qui e il server non ne sa nulla', 
   await page.getByLabel('Nome della famiglia').fill(nome);
   await page.getByRole('radio', { name: /Solo su questo telefono/ }).check();
   await page.getByRole('button', { name: 'Crea la famiglia' }).click();
-  // Si apre sul Calendario: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
+  // Si apre sul Calendario, con oggi già aperto: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
+  await page.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
 
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');

@@ -81,6 +81,22 @@ async function chiudiFoglioOggiSeAperto(page: Page) {
   if (await foglio.count()) await foglio.getByRole('button', { name: 'Chiudi' }).click();
 }
 
+/** Tocca una scheda della barra. Dopo un ricarico il Calendario riparte da capo e apre da solo il foglio di
+ * oggi appena i dati finiscono di caricare: se compare proprio mentre si tocca (il suo sfondo coprirebbe
+ * anche la barra), si chiude e si ritenta, invece di restare bloccati. */
+export async function vaiAScheda(page: Page, nome: string) {
+  const bottone = page.getByRole('button', { name: nome, exact: true });
+  for (let tentativo = 0; tentativo < 10; tentativo++) {
+    try {
+      await bottone.click({ timeout: 1000 });
+      return;
+    } catch {
+      await chiudiFoglioOggiSeAperto(page);
+    }
+  }
+  await bottone.click();
+}
+
 /** Menu: scorre la griglia della settimana (settimana dopo o prima, finché serve) finché non mostra `data`. */
 export async function vaiAllaSettimanaDi(page: Page, data: string) {
   const giorno = page.getByRole('button', { name: `Apri ${dataLunga(data)}` });
@@ -107,8 +123,7 @@ export async function scegliGiorno(page: Page, data: string) {
 
 /** Torna al Calendario e apre il foglio di oggi: saluto, pasto in evidenza, Mangiato/Cambia, spesa del giorno. */
 export async function apriOggi(page: Page) {
-  await chiudiFoglioOggiSeAperto(page);
-  await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await vaiAScheda(page, 'Calendario');
   await scegliGiorno(page, oggi());
 }
 
@@ -120,7 +135,7 @@ export async function apriSezione(page: Page, titolo: string) {
 
 /** Famiglia sta dentro Impostazioni (la barra in basso ha cinque schede). */
 export async function vaiAFamiglia(page: Page) {
-  await page.getByRole('button', { name: 'Impostazioni' }).click();
+  await vaiAScheda(page, 'Impostazioni');
   await apriSezione(page, 'Famiglia');
   await page.getByRole('button', { name: /^Famiglia/ }).click();
 }

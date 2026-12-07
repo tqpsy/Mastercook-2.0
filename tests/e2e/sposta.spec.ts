@@ -2,7 +2,7 @@
  * «Sposta» sul flusso reale: dal frigo alla dispensa, tutto o una parte.
  */
 import { expect, test } from '@playwright/test';
-import { apri, creaFamiglia, nuovoUtente, scriviData, sql } from './aiuti';
+import { apri, creaFamiglia, nuovoUtente, scriviData, sql, vaiAScheda } from './aiuti';
 
 const fra = (giorni: number) => new Date(Date.now() + giorni * 86_400_000).toISOString().slice(0, 10);
 
@@ -48,10 +48,10 @@ test('sposta solo sul telefono: dal freezer alla dispensa', async ({ browser }, 
   await page.getByLabel('Nome della famiglia').fill('Casa Locale');
   await page.getByRole('radio', { name: /Solo su questo telefono/ }).check();
   await page.getByRole('button', { name: 'Crea la famiglia' }).click();
-  // Si apre sul Calendario: la barra delle schede conferma che la famiglia locale (PGlite, può metterci un po')
-  // è pronta (il nome si vede solo nella barra laterale, sul tablet).
+  // Si apre sul Calendario, con oggi già aperto: la barra delle schede conferma che la famiglia locale
+  // (PGlite, può metterci un po') è pronta (il nome si vede solo nella barra laterale, sul tablet).
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
-  await page.getByRole('button', { name: 'Casa', exact: true }).click();
+  await vaiAScheda(page, 'Casa');
 
   await page.getByRole('button', { name: '+ Aggiungi' }).click();
   const nuovo = page.getByRole('dialog', { name: 'Aggiungi in casa' });

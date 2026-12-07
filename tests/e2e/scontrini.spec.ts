@@ -3,7 +3,7 @@
  * (la foto passa dallo stesso controllo); il codice si scrive a mano, come quando la fotocamera manca.
  */
 import { expect, type Page, test } from '@playwright/test';
-import { apri, creaFamiglia, nuovoUtente, sql } from './aiuti';
+import { apri, creaFamiglia, nuovoUtente, sql, vaiAScheda } from './aiuti';
 
 const famigliaDi = '(select famiglia_id from utente_famiglia where utente_id = $1)';
 const salvato = (page: Page) => expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
@@ -148,7 +148,7 @@ test('scontrino scritto a mano: ciò che entra in casa esce subito dalla lista, 
     [luca.id],
   );
   await page.reload();
-  await page.getByRole('button', { name: 'Spesa', exact: true }).click();
+  await vaiAScheda(page, 'Spesa');
   await expect(page.getByRole('button', { name: /^Apri Carne macinata/ })).toBeVisible();
   await salvato(page);
 
