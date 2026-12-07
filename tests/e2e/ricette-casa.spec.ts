@@ -283,7 +283,7 @@ test('foto: si aggiunge anche senza rete, parte prima della ricetta e non si sos
 
   // Su un altro dispositivo la foto arriva dal deposito.
   const { page: tablet } = await apri(browser, luca, info.project.use);
-  await tablet.getByRole('button', { name: 'Ricette' }).click();
+  await vaiAScheda(tablet, 'Ricette');
   await tablet.getByLabel('Cerca', { exact: true }).fill('bruschetta');
   await tablet.getByRole('button', { name: `Apri ${titolo} con pomodoro` }).click();
   await expect(tablet.getByRole('img', { name: `Foto di ${titolo} con pomodoro` })).toBeVisible();
