@@ -72,17 +72,23 @@ export async function scorri(elemento: Locator, verso: 'avanti' | 'indietro') {
   }, verso);
 }
 
-/** Menu: scorre la griglia della settimana (settimana dopo o prima, finché serve) finché non mostra `data`.
- * Il Calendario apre da solo il foglio di oggi: se è ancora aperto (es. dopo una ricarica) lo si chiude,
- * altrimenti il suo sfondo blocca i tocchi sulla griglia sottostante. */
+/** Il Calendario apre da solo il foglio di oggi (anche dopo un ricarico): se è ancora aperto lo si chiude,
+ * altrimenti il suo sfondo blocca i tocchi sulla griglia o sulla barra sottostanti. */
+async function chiudiFoglioOggiSeAperto(page: Page) {
+  const foglio = page.getByRole('dialog', { name: dataLunga(oggi()) });
+  if (await foglio.count()) await foglio.getByRole('button', { name: 'Chiudi' }).click();
+}
+
+/** Menu: scorre la griglia della settimana (settimana dopo o prima, finché serve) finché non mostra `data`. */
 export async function vaiAllaSettimanaDi(page: Page, data: string) {
-  const foglioOggi = page.getByRole('dialog', { name: dataLunga(oggi()) });
-  if (await foglioOggi.count()) await foglioOggi.getByRole('button', { name: 'Chiudi' }).click();
   const giorno = page.getByRole('button', { name: `Apri ${dataLunga(data)}` });
   const griglia = page.getByRole('region', { name: 'Settimana' });
   // La direzione si decide guardando il lunedì già visibile, non «oggi»: altrimenti tornare a oggi dopo essere
   // andati avanti (o viceversa) sbaglia verso e scorre all'infinito nella direzione opposta.
+  // Si aspetta che la griglia sia pronta (dopo un ricarico può volerci un momento) prima di controllare
+  // il foglio di oggi: altrimenti il controllo arriva troppo presto e lo perde.
   const visibile = await griglia.locator('[data-giorno]').first().getAttribute('data-giorno');
+  await chiudiFoglioOggiSeAperto(page);
   const verso: 'avanti' | 'indietro' = data < (visibile ?? oggi()) ? 'indietro' : 'avanti';
   for (let i = 0; i < 8 && !(await giorno.count()); i++) {
     // Sul telefono la griglia scorre lei i giorni: si cambia settimana solo quando è già al bordo (vedi useScorrimento).
@@ -99,6 +105,7 @@ export async function scegliGiorno(page: Page, data: string) {
 
 /** Torna al Calendario e apre il foglio di oggi: saluto, pasto in evidenza, Mangiato/Cambia, spesa del giorno. */
 export async function apriOggi(page: Page) {
+  await chiudiFoglioOggiSeAperto(page);
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await scegliGiorno(page, oggi());
 }
