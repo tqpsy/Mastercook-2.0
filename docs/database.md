@@ -195,6 +195,12 @@ Migrazione `20261208090000_memoria_scontrini.sql`: tabella `descrizione_nota`.
 - Le righe **nuove** formano un acquisto con fonte `scontrino`; quelle con un ingrediente creano un lotto con origine
   `scontrino` e un movimento di carico (T-ACQ-2). Annullare quell'acquisto funziona come per gli altri.
 - Le righe né abbinate né nuove (sacchetti, righe sbagliate) restano solo sullo scontrino.
+- **La voce della lista si segna acquistata** (`cmd_importa_scontrino`, dopo `cmd_importa_scontrino_base`): per ogni
+  riga con un ingrediente entrato in casa, nel carrello o ancora da comprare, a parità di ingrediente vince quella
+  nel carrello. Vale anche per una riga «da completare» (la misura non si sa ancora: ortaggi al kg, un vasetto senza
+  formato letto): l'unità non si confronta se manca da una delle due parti, altrimenti una riga senza unità non
+  abbinerebbe mai una voce che ne ha una, anche se è lo stesso alimento comprato. Solo per uno scontrino di questi
+  giorni (meno di 4 giorni da oggi): uno vecchio non è la spesa di oggi.
 - **Memoria delle correzioni** (`descrizione_nota`, una riga per famiglia per `chiave`): ogni riga nuova con un
   ingrediente (confermato o corretto a mano nella revisione) ricorda, per il testo letto sullo scontrino
   (`chiave`, calcolata da `src/dominio/scontrini-prodotti.ts#chiaveMemoria`: le stesse parole con cui l'app
