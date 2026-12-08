@@ -125,6 +125,16 @@ describe('lettura dello scontrino', () => {
   });
 });
 
+describe('un prodotto chiamato «TOTAL» non è il totale dello scontrino', () => {
+  it('«FAGE TOTAL 5% G450» è un prodotto: le righe continuano dopo, e il totale resta quello vero', () => {
+    const s = leggiScontrino(
+      ['IPERAL SUPERMERCATI SPA', 'DESCRIZIONE', 'MORETTI BIRRA CL66   1,09 C', 'FAGE TOTAL 5% G450   3,49 B', 'SHOPPER BIO SELF   0,20 C', 'ARTICOLI   3', 'T0TALE COMPLESSIVO   4,78'].join('\n'),
+    );
+    expect(s.righe.map((r) => r.descrizione)).toEqual(['MORETTI BIRRA CL66', 'FAGE TOTAL G450', 'SHOPPER BIO SELF']);
+    expect(s).toMatchObject({ totale: 4.78, quadra: true });
+  });
+});
+
 describe('riepilogo «Too Good To Go» a zero', () => {
   it('la riga a 0,00 del riepilogo non è un prodotto, anche letta male; una riga vera a 0,00 resta', () => {
     const s = leggiScontrino('IPER\nDESCRIZIONE\nCARTAMICA DIGITALE   0,00 C\nBARBABIETOLE   0,99 A\nTOO GOOD TO GO   -0,99\n1OO GOCOTOGO3   0,00 E\nTOTALE COMPLESSIVO   0,00');
