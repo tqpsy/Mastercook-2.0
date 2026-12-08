@@ -40,7 +40,7 @@ import { Ripristino } from '../ui/Ripristino';
 import { TestoPrivacy } from './Privacy';
 import { leggiTema, scegliTema, type Tema } from '../ui/tema';
 import { apriSempreInModalitaSchermo, impostaApriSempreInModalitaSchermo } from '../ui/schermoAvvio';
-import { COSTRUITA_IL, cercaAggiornamento, type EsitoAggiornamento } from '../ui/aggiornamento';
+import { COSTRUITA_IL, VERSIONE_PACCHETTO, cercaAggiornamento, type EsitoAggiornamento } from '../ui/aggiornamento';
 
 export function Impostazioni({
   email,
@@ -1524,7 +1524,7 @@ function Aggiornamento() {
   return (
     <div style={{ marginBottom: 14 }}>
       <p className="tenue" style={{ marginTop: 0, marginBottom: 6 }}>
-        Versione dell’app {VERSIONE_APP}
+        Versione dell’app {VERSIONE_PACCHETTO || VERSIONE_APP}
         {data && ` · del ${data}`}
       </p>
       <button className="bottone pieno" onClick={aggiorna} disabled={cerco}>
