@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import catalogo from '../catalogo/catalogo.json';
 import type { Catalogo } from '../catalogo/tipi';
 import { Indice } from './ricette';
-import { abbinaRighe, daOpenFoodFacts, formatoDaDescrizione, leggiScontrino, pulisciLinea, quantitaProposta, type RigaRipetibile, suggerisciIngrediente, unisciDescrizioni, unisciRipetute } from './scontrini';
+import { abbinaRighe, chiaveMemoria, daOpenFoodFacts, formatoDaDescrizione, leggiScontrino, pulisciLinea, quantitaProposta, type RigaRipetibile, suggerisciIngrediente, unisciDescrizioni, unisciRipetute } from './scontrini';
 
 const indice = new Indice(catalogo as Catalogo);
 
@@ -11,7 +11,7 @@ describe('interfaccia pubblica di scontrini.ts', () => {
   it('espone ciò che servono agli altri file, anche dopo la divisione per responsabilità (righe, testata, prodotti, abbinamenti)', async () => {
     const tutto = await import('./scontrini');
     expect(Object.keys(tutto).sort()).toEqual(
-      ['DA_SALTARE', 'FINE_RIGHE', 'IMPORTO', 'INTESTAZIONE_RIGHE', 'PEZZI', 'SCONTO', 'abbinaRighe', 'centesimi', 'daOpenFoodFacts', 'eFineRighe', 'eIntestazione', 'fineRighe', 'formatoDaDescrizione', 'leggiLettura', 'leggiScontrino', 'numero', 'pulisciLinea', 'quantitaProposta', 'suggerisciIngrediente', 'unisciDescrizioni', 'unisciRipetute'].sort(),
+      ['DA_SALTARE', 'FINE_RIGHE', 'IMPORTO', 'INTESTAZIONE_RIGHE', 'PEZZI', 'SCONTO', 'abbinaRighe', 'centesimi', 'chiaveMemoria', 'daOpenFoodFacts', 'eFineRighe', 'eIntestazione', 'fineRighe', 'formatoDaDescrizione', 'leggiLettura', 'leggiScontrino', 'numero', 'pulisciLinea', 'quantitaProposta', 'suggerisciIngrediente', 'unisciDescrizioni', 'unisciRipetute'].sort(),
     );
   });
 });
@@ -247,8 +247,9 @@ describe('ingredienti e abbinamenti', () => {
       { id: 'r-pollo', ingrediente_id: 'ing:petto_pollo', nome: 'Petto di pollo' },
     ];
     expect(s.righe.map((r) => r.descrizione)).toEqual(['PANE GRATTUG.BARAT.I', 'BOCCONCINO IPER', 'SFIZIOSO OLIVE', 'PETTO POLLO FETTE', 'PETTO POLLO FETTE', 'SHOPPER 30X55 INATEC']);
-    // Il bocconcino (mozzarella) va sulla mozzarella di bufala spuntata; le due confezioni di pollo sulla stessa riga.
-    expect(abbinaRighe(s.righe, carrello, indice)).toEqual(['r-pane', 'r-mozz', 'r-olive', 'r-pollo', 'r-pollo', null]);
+    // «Bocconcino» da solo è ambiguo (mozzarella, pollo o carne per spezzatino: non si indovina): resta da confermare a
+    // mano. Le due confezioni di pollo vanno sulla stessa riga.
+    expect(abbinaRighe(s.righe, carrello, indice)).toEqual(['r-pane', null, 'r-olive', 'r-pollo', 'r-pollo', null]);
   });
 
   it('unendo righe ripetute, la riga unita resta «da controllare» se lo era una delle due', () => {
@@ -306,6 +307,25 @@ describe('ingredienti e abbinamenti', () => {
       expect(suggerisciIngrediente(d, indice), d).toBeUndefined();
     expect(suggerisciIngrediente('SACCHETTI FREEZER', indice)).toBeDefined();
     expect(suggerisciIngrediente('DENTICE FILETTO', indice)?.id).toBe('ing:cernia'); // «dentice» è un sinonimo di cernia nel catalogo
+  });
+
+  it('un pareggio vero (nessuna parola in comune, solo la coincidenza del prefisso) non si indovina', () => {
+    // «Bocconcino» da solo è il nome generico di tre prodotti scontrino, senza nessuna parola in comune con nessuno:
+    // mozzarella, pollo o carne per spezzatino. Meglio restare con la descrizione dello scontrino e farlo scegliere.
+    expect(suggerisciIngrediente('BOCCONCINO', indice)).toBeUndefined();
+    // Una sola parola vera in comune (anche debole, anche con una lettera attaccata alla successiva) basta a decidere.
+    expect(suggerisciIngrediente('LATTEA.Q.GRANAROLO LT.1', indice)?.id).toBe('ing:latte');
+  });
+
+  it('una correzione già ricordata vince su «non è cibo» e sull’ambiguità (la famiglia ha già deciso)', () => {
+    // «Bocconcino» da solo resta ambiguo (sopra), ma se la famiglia l'ha già corretto una volta in pollo, lo è sempre.
+    const memoria = new Map([[chiaveMemoria('BOCCONCINO'), 'ing:pollo']]);
+    expect(suggerisciIngrediente('BOCCONCINO', indice, memoria)?.id).toBe('ing:pollo');
+    // La memoria vince anche sul blocco «non è cibo»: una correzione già confermata non si rimette in discussione.
+    const memoriaDentifricio = new Map([[chiaveMemoria('MENTADENT DENT KIDS'), 'ing:latte']]);
+    expect(suggerisciIngrediente('MENTADENT DENT KIDS', indice, memoriaDentifricio)?.id).toBe('ing:latte');
+    // Senza una voce per quella chiave, l'euristica normale resta quella di sempre.
+    expect(suggerisciIngrediente('BOCCONCINO', indice, new Map([['altra chiave', 'ing:pollo']]))).toBeUndefined();
   });
 
   it('il prezzo senza la virgola, attaccato alla lettera dell’IVA («366C»), si legge', () => {

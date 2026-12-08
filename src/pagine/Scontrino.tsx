@@ -3,6 +3,7 @@ import { IconaCibo } from '../ui/IconaCibo';
 import { iconaIngrediente } from '../dominio/iconeCibo';
 import { LUOGHI, NOME_LUOGO } from '../catalogo/tipi';
 import { useFamiglia, useVista } from '../dati/contesto';
+import { useMemoriaScontrini } from '../dati/memoriaScontrini';
 import type { Indice } from '../dominio/ricette';
 import { giorniTra, type Luogo, oggi } from '../dominio/scadenze';
 import { type LetturaGeometrica, leggiLettura, leggiScontrino, type RigaDaAbbinare } from '../dominio/scontrini';
@@ -45,6 +46,7 @@ function useDaAbbinare(indice: Indice): (data: string) => RigaDaAbbinare[] {
 export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => void }) {
   const { esegui } = useFamiglia();
   const vista = useVista();
+  const memoria = useMemoriaScontrini();
   const [testo, setTesto] = useState('');
   const [lettura, setLettura] = useState<number | null>(null);
   const [revisione, setRevisione] = useState(false);
@@ -142,14 +144,14 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
     setDataConfermata(false);
     setNonLetti(fotografata ? [s.ora === null ? 'l’ora' : '', s.totale === null ? 'il totale' : ''].filter(Boolean) : []);
     setAltroScontrino(false);
-    setRighe(righeDaLettura(s, c, daAbbinare(giorno), indice, () => crypto.randomUUID()));
+    setRighe(righeDaLettura(s, c, daAbbinare(giorno), indice, () => crypto.randomUUID(), memoria));
     setRevisione(true);
   }
 
   /** Cambiata la data, le righe non toccate si riabbinano con la spesa confermata in quei giorni. */
   function cambiaData(giorno: string) {
     setData(giorno);
-    setRighe(riabbina(righe, daAbbinare(giorno), indice));
+    setRighe(riabbina(righe, daAbbinare(giorno), indice, memoria));
   }
 
   const cambia = (i: number, x: Partial<RigaInRevisione>) => {
