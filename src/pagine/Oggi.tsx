@@ -7,7 +7,7 @@ import { type ConfermaPasto as Conferma, daConfermare, type EsitoPasto, NOME_ESI
 import { type CategoriaPasto, type Eccezione, type PortataMenu } from '../dominio/menu';
 import type { Indice, Ricetta } from '../dominio/ricette';
 import { promemoriaRaccolta, raccoltaDa, TIPI_RACCOLTA } from '../dominio/raccolta';
-import { dataLunga } from '../dominio/menu';
+import { dataLunga, ospitiDel } from '../dominio/menu';
 import { daUsarePresto, giorniTra, oggi, piuGiorni, scadutoVero, statoData } from '../dominio/scadenze';
 import { spesaDelGiorno, type BisognoDelGiorno } from '../dominio/spesa';
 import { formatta, formattaGiorno } from '../dominio/unita';
@@ -22,7 +22,7 @@ import { chiLoMangia, type DatiMenu, descrivi, useDatiMenu, useProlungaFissi } f
 import { ICONA_ESITO, motiviInBreve, type PiattoAperto, RicettaDelPiatto } from './Ricette';
 import { useDatiSpesa } from './Spesa';
 import { NuovoPiatto } from './menu/NuovoPiatto';
-import { SchedaOspiti } from './menu/ChiMangia';
+import { EtichettaOspiti, SchedaOspiti } from './menu/ChiMangia';
 import { SchedaPiatto } from './menu/SchedaPiatto';
 import { RaccoltaGiorno } from './menu/RaccoltaGiorno';
 
@@ -300,6 +300,7 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
               pronti={pronti}
               aggiungi={() => setNuovo({ categoria: c.valore })}
               modifica={setModifica}
+              apriOspiti={() => setOspiti(c.valore)}
             />
           ))
         )}
@@ -483,6 +484,7 @@ function Riquadro({
   pronti,
   aggiungi,
   modifica,
+  apriOspiti,
 }: {
   indice: Indice;
   dati: DatiMenu;
@@ -498,6 +500,7 @@ function Riquadro({
   pronti: Map<string, unknown>;
   aggiungi: () => void;
   modifica: (portata: string) => void;
+  apriOspiti: () => void;
 }) {
   const fatte = portate.filter((p) => attive.has(p.id));
   const fatto = portate.length > 0 && fatte.length === portate.length;
@@ -546,6 +549,7 @@ function Riquadro({
         )}
       </div>
       {inEvidenza && !fatto && <span className="pillola-prossimo">Prossimo</span>}
+      <EtichettaOspiti ospiti={ospitiDel(dati.ospiti, portate[0]?.data ?? oggi(), c.valore)} apri={apriOspiti} />
       {portate.length === 0 ? (
         <>
           <p className="vuoto-riquadro">Niente in menu</p>
@@ -574,7 +578,7 @@ function Riquadro({
               </>
             );
             return (
-              <li key={r.chiave}>
+              <li key={r.chiave} className={r.portata ? 'con-modifica' : undefined}>
                 {r.ricetta ? (
                   <button
                     className="piatto-riquadro"
@@ -587,14 +591,19 @@ function Riquadro({
                   <div className="piatto-riquadro">{dentro}</div>
                 )}
                 {r.portata && (
-                  <button className="link" aria-label={`Apri ${r.titolo}`} onClick={() => modifica(r.portata!)}>
-                    Modifica
+                  <button className="modifica-piatto" aria-label={`Apri ${r.titolo}`} title="Modifica il piatto" onClick={() => modifica(r.portata!)}>
+                    ✎
                   </button>
                 )}
               </li>
             );
           })}
         </ul>
+      )}
+      {portate.length > 0 && !fatto && (
+        <button className="aggiungi-riquadro piccolo" aria-label={`Aggiungi a ${c.nome.toLowerCase()} di ${dataLunga(oggi())}`} onClick={aggiungi}>
+          + Aggiungi
+        </button>
       )}
       {fatto ? (
         <p className="esito-riquadro">

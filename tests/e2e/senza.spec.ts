@@ -70,7 +70,7 @@ test('senza un ingrediente: solo per Sara, poi per tutti; il principale non si t
   await expect(nuovo.getByText(/ingrediente principale/)).toBeVisible();
   if (process.env.MC_SCHERMATE) await page.screenshot({ path: `${process.env.MC_SCHERMATE}/${info.project.name}-4-non-si-toglie.png` });
   await nuovo.getByRole('button', { name: /Sara mangia altro/ }).click();
-  await expect(page.getByRole('button', { name: 'Apri Gnocchi al gorgonzola' })).toContainText('per Luca');
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Apri Gnocchi al gorgonzola' }) })).toContainText('per Luca');
 });
 
 test('Antonino propone un piatto ⛔ solo se si può togliere l’ingrediente, e chiede per chi', async ({ browser }, info) => {

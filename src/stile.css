@@ -1491,6 +1491,11 @@ div.piatto-riquadro {
   font-size: 0.9rem;
   color: var(--primario);
 }
+.aggiungi-riquadro.piccolo {
+  min-height: 32px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+}
 .riquadro.prossimo .aggiungi-riquadro {
   color: #fff;
 }
@@ -1509,6 +1514,33 @@ div.piatto-riquadro {
 }
 .riquadro.prossimo .esito-riquadro {
   color: #fff;
+}
+.piatti-riquadro li.con-modifica {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.piatti-riquadro li.con-modifica > .piatto-riquadro {
+  flex: 1;
+  min-width: 0;
+}
+.modifica-piatto {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  min-width: 28px;
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--testo-tenue);
+}
+.modifica-piatto:focus-visible {
+  outline: 2px solid var(--primario);
+}
+.riquadro.prossimo .modifica-piatto {
+  color: inherit;
 }
 .mangiato-riquadro {
   margin-top: auto;

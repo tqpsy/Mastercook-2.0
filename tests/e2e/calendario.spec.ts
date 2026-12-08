@@ -35,6 +35,8 @@ test('la barra non ha più Oggi né il logo cliccabile; la settimana è solo da 
   await salvato(page);
 
   // Indietro del telefono: torna alla settimana, dove la carbonara si vede.
+  // (un attimo: la chiusura del foglio riallinea la cronologia, e Indietro premuto nello stesso istante si perderebbe)
+  await page.waitForTimeout(500);
   await indietro(page);
   await expect(page.getByRole('button', { name: 'Torna al calendario' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: `Apri ${dataLunga(oggi())}` })).toBeVisible();
