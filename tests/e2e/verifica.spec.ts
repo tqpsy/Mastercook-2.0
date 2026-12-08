@@ -3,7 +3,7 @@
  * In casa cambia solo ciò che si conferma; la cronologia del lotto dice com'era e com'è.
  */
 import { expect, type Page, test } from '@playwright/test';
-import { apri, creaFamiglia, nuovoUtente, sql, vaiAScheda } from './aiuti';
+import { apri, creaFamiglia, nuovoUtente, sql } from './aiuti';
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
 const foto = { name: 'frigo.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') };
@@ -41,7 +41,7 @@ test('verifica con le foto: solo le anomalie, decido io, riepilogo e poi la casa
   // Uova e burro sul ripiano 1, lo yogurt sul 3 (che non si fotografa).
   await sql(`update lotto set posto = case when ingrediente_id = 'ing:yogurt' then 'r3' else 'r1' end where ${famiglia}`, [luca.id]);
   await page.reload();
-  await vaiAScheda(page, 'Casa');
+  await page.getByRole('button', { name: 'Casa', exact: true }).click();
 
   await page.getByRole('button', { name: '📷 Foto', exact: true }).click();
   await page.getByRole('dialog', { name: 'Foto' }).getByRole('button', { name: /Verifica con le foto/ }).click();
@@ -160,7 +160,7 @@ test('verifica con le foto: il pollo crudo sul ripiano alto è al posto sbagliat
   const famiglia = `famiglia_id in (select famiglia_id from utente_famiglia where utente_id = $1)`;
   await sql(`update lotto set posto = 'r1' where ${famiglia}`, [luca.id]);
   await page.reload();
-  await vaiAScheda(page, 'Casa');
+  await page.getByRole('button', { name: 'Casa', exact: true }).click();
 
   await page.getByRole('button', { name: '📷 Foto', exact: true }).click();
   await page.getByRole('dialog', { name: 'Foto' }).getByRole('button', { name: /Verifica con le foto/ }).click();

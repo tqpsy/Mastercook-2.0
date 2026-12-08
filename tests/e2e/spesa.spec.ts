@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi, piuGiorni } from '../../src/dominio/scadenze';
 import { formattaGiorno } from '../../src/dominio/unita';
-import { apri, creaFamiglia, nuovoUtente, sql, vaiAllaSettimanaDi, vaiAScheda } from './aiuti';
+import { apri, creaFamiglia, nuovoUtente, sql, vaiAllaSettimanaDi } from './aiuti';
 
 const famigliaDi = '(select famiglia_id from utente_famiglia where utente_id = $1)';
 
@@ -144,9 +144,8 @@ test('spesa per giorni scelti: con il menu su più giorni si compra solo per i p
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
 
   // La scelta resta: riaprendo la lista si ritrovano i tre giorni; un giorno in più si accende al tocco.
-  // Il ricarico riparte dal Calendario, col foglio di oggi: vaiAScheda lo chiude se blocca il tocco su «Spesa».
   await page.reload();
-  await vaiAScheda(page, 'Spesa');
+  await page.getByRole('button', { name: 'Spesa', exact: true }).click();
   // I giorni uno per uno stanno in «Personalizza».
   await page.getByRole('group', { name: 'Spesa per i giorni' }).getByRole('button', { name: 'Personalizza' }).click();
   const giorni = page.getByRole('group', { name: 'Giorni della spesa' });

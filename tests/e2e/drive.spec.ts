@@ -5,7 +5,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi } from '../../src/dominio/scadenze';
-import { apri, apriOggi, apriSezione, nuovoUtente } from './aiuti';
+import { apri, apriSezione, nuovoUtente } from './aiuti';
 import { DriveFinto } from './google-finto';
 
 async function aggiungiCena(page: Page, cerca: string, titolo: string) {
@@ -37,9 +37,8 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await expect(spiegazione.getByText(/Non vede, non legge e non tocca/)).toBeVisible();
   await expect(spiegazione.getByText(/non passa dal server di Mastercook/)).toBeVisible();
   await spiegazione.getByRole('button', { name: 'Ho capito, continua' }).click();
-  // Si apre sul Calendario, con oggi già aperto: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
+  // Si apre sul Calendario: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(a.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
-  await a.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
 
   // La prima copia si salva da sola, nella cartella Mastercook.
   await expect.poll(() => drive.copie().length, { timeout: 30_000 }).toBe(1);
@@ -58,7 +57,6 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await b.getByRole('dialog', { name: 'Il tuo Google Drive' }).getByRole('button', { name: 'Ho capito, continua' }).click();
   await b.getByRole('list', { name: 'Famiglie sul Drive' }).getByRole('button', { name: 'Usa questa' }).click();
   await expect(b.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
-  await b.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
   await expect(b.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toBeVisible();
 
   // Il primo telefono salva di nuovo; il secondo, che ha una copia vecchia, non sovrascrive: chiede.
@@ -72,7 +70,7 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await expect(b.getByRole('alert')).toHaveCount(0, { timeout: 60_000 });
   // La famiglia nuova rimonta l'app da capo (si riparte dal Calendario): si aspetta l'avvio prima di cambiare scheda.
   await expect(b.getByRole('button', { name: 'Calendario', exact: true })).toHaveAttribute('aria-current', 'page');
-  await apriOggi(b);
+  await b.getByRole('button', { name: 'Oggi', exact: true }).click();
   await expect(b.getByRole('region', { name: 'Cena' }).getByText('Minestrone di verdure')).toBeVisible({ timeout: 60_000 });
   expect(drive.copie()).toHaveLength(1);
 });

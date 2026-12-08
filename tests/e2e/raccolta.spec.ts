@@ -5,9 +5,7 @@
  * Quello che ne risulta si vede come promemoria in Oggi (il giorno stesso, o la sera prima per il giorno dopo).
  */
 import { expect, test } from '@playwright/test';
-import { dataLunga } from '../../src/dominio/menu';
-import { oggi } from '../../src/dominio/scadenze';
-import { apri, apriOggi, apriSezione, creaFamiglia, nuovoUtente } from './aiuti';
+import { apri, apriSezione, creaFamiglia, nuovoUtente } from './aiuti';
 
 const NOMI_GIORNO = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 
@@ -37,16 +35,15 @@ test('aggiungo regole con la procedura guidata e Oggi mi ricorda cosa portare fu
   await aggiungiRegolaSettimanale(page, 'Vetro', domaniNome);
   await expect(sezione.getByText(`Vetro · Ogni ${domaniNome}`)).toBeVisible();
 
-  await apriOggi(page);
+  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
   await expect(page.getByText('organico oggi')).toBeVisible();
   await expect(page.getByText('vetro stasera, per domani')).toBeVisible();
 
   // Tolgo la regola dell'organico: resta solo il vetro di domani.
-  await page.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await apriSezione(page, 'Raccolta differenziata');
   await sezione.getByRole('listitem').filter({ hasText: 'Organico' }).getByRole('button', { name: 'Togli' }).click();
-  await apriOggi(page);
+  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
   await expect(page.getByText('organico oggi')).not.toBeVisible();
   await expect(page.getByText('vetro stasera, per domani')).toBeVisible();
 });

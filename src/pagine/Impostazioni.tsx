@@ -39,6 +39,7 @@ import { SpiegazioneDrive, spiegaErroreDrive } from '../ui/Drive';
 import { Ripristino } from '../ui/Ripristino';
 import { TestoPrivacy } from './Privacy';
 import { leggiTema, scegliTema, type Tema } from '../ui/tema';
+import { apriSempreInModalitaSchermo, impostaApriSempreInModalitaSchermo } from '../ui/schermoAvvio';
 import { COSTRUITA_IL, cercaAggiornamento, type EsitoAggiornamento } from '../ui/aggiornamento';
 
 export function Impostazioni({
@@ -83,6 +84,7 @@ export function Impostazioni({
         </summary>
         <div className="scheda">
           <SceltaTema />
+          <SchermoAllAvvio />
           <Aggiornamento />
         </div>
       </details>
@@ -437,7 +439,7 @@ function NuovaEccezione({ chiudi, salva }: { chiudi: () => void; salva: (e: Ecce
 
 /**
  * Il calendario della raccolta, a regole: giorni fissi, settimane alterne, mensile, per zona, più le
- * eccezioni delle festività. Si vede subito nel Calendario, nel foglio di oggi.
+ * eccezioni delle festività. Si vede subito in Oggi e in Modalità schermo.
  *
  * Il metodo principale è leggere una foto o un PDF del calendario del comune (Gemini): propone le regole e
  * le eccezioni che trova, da confermare prima di salvare. La procedura guidata, più sotto, è il secondo
@@ -545,7 +547,7 @@ function RaccoltaDifferenziata() {
       </summary>
       <div className="scheda" role="region" aria-label="Raccolta differenziata">
         <p className="tenue" style={{ marginTop: 0 }}>
-          Il calendario del comune: nel foglio di oggi lo ricordiamo la sera prima e il giorno stesso.
+          Il calendario del comune: in Oggi e in Modalità schermo lo ricordiamo la sera prima e il giorno stesso.
         </p>
         {leggo ? (
           <div style={{ marginBottom: 14 }}>
@@ -1461,6 +1463,29 @@ function SceltaTema() {
       </div>
       <p className="tenue" style={{ marginBottom: 0 }}>
         {tema === 'automatico' ? 'Segue l’impostazione del telefono.' : 'Vale solo su questo dispositivo.'}
+      </p>
+    </div>
+  );
+}
+
+/** Per un tablet fisso in cucina: riparte sempre in Modalità schermo (sola lettura), qualunque fosse lo stato lasciato dall'ultima volta. */
+function SchermoAllAvvio() {
+  const [attivo, setAttivo] = useState(apriSempreInModalitaSchermo);
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <label className="riga" style={{ margin: '8px 0' }}>
+        <input
+          type="checkbox"
+          checked={attivo}
+          onChange={(e) => {
+            impostaApriSempreInModalitaSchermo(e.target.checked);
+            setAttivo(e.target.checked);
+          }}
+        />
+        <span>📺 Apri sempre in Modalità schermo all’avvio</span>
+      </label>
+      <p className="tenue" style={{ marginBottom: 0 }}>
+        Per un tablet fisso in cucina: a ogni avvio riparte sulla settimana a tutto schermo, in sola lettura. Vale solo su questo dispositivo.
       </p>
     </div>
   );

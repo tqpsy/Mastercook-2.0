@@ -14,6 +14,7 @@ import { Invito } from './pagine/Invito';
 import { Menu } from './pagine/Menu';
 import { NuovaFamiglia } from './pagine/NuovaFamiglia';
 import { Consenso, VERSIONE_PRIVACY } from './pagine/Privacy';
+import { Oggi } from './pagine/Oggi';
 import { Ricette } from './pagine/Ricette';
 import { Scadenze } from './pagine/Scadenze';
 import { Spesa } from './pagine/Spesa';
@@ -27,10 +28,13 @@ import { aggiungiPasso, togliPasso } from './ui/indietro';
 import { AvvisoMancanti } from './ui/AvvisoMancanti';
 import { AvvisoSync, useStatoBreve } from './ui/StatoSync';
 import { AvvisoLetturaFoto } from './ui/AvvisoLetturaFoto';
+import { ModalitaSchermo } from './ui/ModalitaSchermo';
+import { apriSempreInModalitaSchermo } from './ui/schermoAvvio';
 import { riprendiLettura } from './piattaforma/letturaFoto';
 
 const CHIAVE_INVITO = 'mc-invito';
 const CHIAVE_FAMIGLIA = 'mc-famiglia';
+const CHIAVE_SCHERMO = 'mc-schermo';
 
 function leggi<T>(chiave: string): T | null {
   try {
@@ -225,8 +229,8 @@ function ConAccesso() {
   }
 }
 
-type Scheda = 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze' | 'famiglia' | 'statistiche' | 'impostazioni';
-type SchedaPrincipale = 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze';
+type Scheda = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze' | 'famiglia' | 'statistiche' | 'impostazioni';
+type SchedaPrincipale = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze';
 
 /**
  * Le cinque schede della barra restano montate (React `Activity`): quella nascosta non si vede, non ha effetti attivi
@@ -241,7 +245,7 @@ function useSchedePreparate(attuale: Scheda): Set<SchedaPrincipale> {
   const pronta = vista.pronta;
   useEffect(() => {
     if (!pronta) return;
-    const tutte = () => setPreparate(new Set(['menu', 'spesa', 'casa', 'ricette', 'scadenze']));
+    const tutte = () => setPreparate(new Set(['oggi', 'menu', 'spesa', 'casa', 'ricette', 'scadenze']));
     if ('requestIdleCallback' in window) {
       const id = requestIdleCallback(tutte, { timeout: 4000 });
       return () => cancelIdleCallback(id);
@@ -254,7 +258,7 @@ function useSchedePreparate(attuale: Scheda): Set<SchedaPrincipale> {
 
 /**
  * Gli avvisi dentro l'app (non notifiche): in Casa i prodotti scaduti o da usare oggi secondo la data
- * registrata; nel Calendario i pasti dei giorni prima ancora da confermare.
+ * registrata; in Oggi i pasti dei giorni prima ancora da confermare.
  */
 function useAvvisi(): Partial<Record<Scheda, { n: number; testo: string }>> {
   const { conferma_pasto, portata } = useVista().righe;
@@ -268,13 +272,22 @@ function useAvvisi(): Partial<Record<Scheda, { n: number; testo: string }>> {
     const pasti = (portata ?? []).filter((p) => !p.eliminato_il && String(p.data) >= dal && String(p.data) < giorno && !attive.has(p.id)).length;
     return {
       ...(casa ? { casa: { n: casa, testo: casa === 1 ? '1 prodotto scaduto o da usare oggi' : `${casa} prodotti scaduti o da usare oggi` } } : {}),
-      ...(pasti ? { menu: { n: pasti, testo: pasti === 1 ? '1 pasto da confermare' : `${pasti} pasti da confermare` } } : {}),
+      ...(pasti ? { oggi: { n: pasti, testo: pasti === 1 ? '1 pasto da confermare' : `${pasti} pasti da confermare` } } : {}),
     };
   }, [lotti, conferma_pasto, portata, giorno]);
 }
 
 function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famiglia: string) => void }) {
   const [scheda, setScheda] = useState<Scheda>('menu');
+  // Modalità schermo: solo la settimana, a tutto schermo e in sola lettura (tablet in cucina, o telefono).
+  // Non è un passo della cronologia apposta: si entra ed esce solo toccando il logo, mai con Indietro.
+  // Se questo dispositivo ha «apri sempre in modalità schermo» (Impostazioni), si parte da lì a ogni avvio,
+  // qualunque fosse lo stato lasciato dall'ultima volta.
+  const [schermo, setSchermo] = useState(() => apriSempreInModalitaSchermo() || (leggi<boolean>(CHIAVE_SCHERMO) ?? false));
+  const attivaSchermo = (attivo: boolean) => {
+    setSchermo(attivo);
+    scrivi(CHIAVE_SCHERMO, attivo);
+  };
   // Ogni cambio di scheda è un passo: il tasto Indietro torna alla scheda di prima, nell'ordine visitato.
   const passiSchede = useRef<number[]>([]);
   // `vai` resta la stessa funzione: le schede montate non si ridisegnano solo perché è cambiata la scheda attiva.
@@ -307,10 +320,11 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   const vista = useVista();
   const famigliaRiga = righeAttive(vista, 'famiglia')[0];
   const avvisi = useAvvisi();
-  // Il Calendario non ha una voce di testo qui: ci porta il logo, come le altre icone della barra.
   const schede = useMemo(
     () =>
       [
+        { id: 'menu', nome: 'Calendario' },
+        { id: 'oggi', nome: 'Oggi' },
         { id: 'casa', nome: 'Casa' },
         { id: 'ricette', nome: 'Ricette' },
         { id: 'scadenze', nome: 'Scadenze' },
@@ -322,15 +336,14 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   const statoBreve = useStatoBreve();
   const preparate = useSchedePreparate(scheda);
   // Sempre gli stessi elementi: React ridisegna una scheda solo quando cambiano i dati che legge.
-  const pagine = useMemo(() => ({ menu: <Menu vai={vai} />, spesa: <Spesa />, ricette: <Ricette />, casa: <Casa />, scadenze: <Scadenze vai={vai} /> }), [vai]);
+  const pagine = useMemo(() => ({ oggi: <Oggi vai={vai} />, menu: <Menu />, spesa: <Spesa />, ricette: <Ricette />, casa: <Casa />, scadenze: <Scadenze vai={vai} /> }), [vai]);
   const pagina = (id: SchedaPrincipale, contenuto: ReactNode) =>
     preparate.has(id) && (
       <Activity key={id} mode={scheda === id ? 'visible' : 'hidden'}>
         {contenuto}
       </Activity>
     );
-  const titoloScheda =
-    scheda === 'impostazioni' ? 'Impostazioni' : scheda === 'famiglia' ? 'Famiglia' : scheda === 'statistiche' ? 'Statistiche' : scheda === 'menu' ? 'Calendario' : schede.find((x) => x.id === scheda)?.nome;
+  const titoloScheda = scheda === 'impostazioni' ? 'Impostazioni' : scheda === 'famiglia' ? 'Famiglia' : scheda === 'statistiche' ? 'Statistiche' : schede.find((x) => x.id === scheda)?.nome;
 
   /** Dopo l'eliminazione dell'account: via la copia locale e la famiglia ricordata. */
   async function dimenticaDispositivo() {
@@ -364,6 +377,7 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
         <AvvisoLetturaFoto vai={vai} />
         <AvvisoMancanti />
         <CopiaAutomatica apriFamiglia={apriFamiglia} />
+        {pagina('oggi', pagine.oggi)}
         {pagina('menu', pagine.menu)}
         {pagina('spesa', pagine.spesa)}
         {pagina('ricette', pagine.ricette)}
@@ -400,24 +414,10 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
           />
         )}
       </main>
+      {schermo && <ModalitaSchermo esci={() => attivaSchermo(false)} />}
       <nav className="schede" aria-label="Schede">
-        {/* Il Calendario, come le altre icone della barra: nessuna modalità a sé, solo la scheda che si apre già su oggi. */}
-        <button
-          className="logo-barra"
-          aria-label="Calendario"
-          aria-current={scheda === 'menu' ? 'page' : undefined}
-          aria-describedby={avvisi.menu ? 'avviso-menu' : undefined}
-          onClick={() => vai('menu')}
-        >
-          <span className="icona" aria-hidden>
-            <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
-            {avvisi.menu && <span className="contatore">{avvisi.menu.n}</span>}
-          </span>
-          {avvisi.menu && (
-            <span id="avviso-menu" hidden>
-              {avvisi.menu.testo}
-            </span>
-          )}
+        <button className="logo-barra" aria-label="Modalità schermo: la settimana a tutto schermo, in sola lettura" onClick={() => attivaSchermo(true)}>
+          <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
         </button>
         {/* Il nome della famiglia: solo spazio per vederlo nella barra laterale (tablet, telefono girato). */}
         {famigliaRiga && <p className="tenue nome-famiglia-attiva">{String(famigliaRiga.nome)}</p>}

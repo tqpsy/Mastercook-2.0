@@ -2,7 +2,7 @@
  * Ricette e casa sul flusso reale: catalogo dal database, comandi veri, telefono e tablet.
  */
 import { expect, test } from '@playwright/test';
-import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, scriviData, sql, vaiAScheda } from './aiuti';
+import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, scriviData, sql } from './aiuti';
 
 const domani = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 
@@ -61,7 +61,7 @@ test('ricetta di Mastercook modificata: prende il posto dell’originale, anche 
   const nelMenu = () =>
     sql<{ ricetta_id: string }>(`select ricetta_id from portata where famiglia_id in (select famiglia_id from utente_famiglia where utente_id = $1) and eliminato_il is null`, [luca.id]);
 
-  await vaiAScheda(page, 'Ricette');
+  await page.getByRole('button', { name: 'Ricette' }).click();
   await page.getByLabel('Cerca', { exact: true }).fill('carbonara');
   await page.getByRole('button', { name: `Apri ${carbonara}` }).click();
   let scheda = page.getByRole('dialog', { name: carbonara });
@@ -283,7 +283,7 @@ test('foto: si aggiunge anche senza rete, parte prima della ricetta e non si sos
 
   // Su un altro dispositivo la foto arriva dal deposito.
   const { page: tablet } = await apri(browser, luca, info.project.use);
-  await vaiAScheda(tablet, 'Ricette');
+  await tablet.getByRole('button', { name: 'Ricette' }).click();
   await tablet.getByLabel('Cerca', { exact: true }).fill('bruschetta');
   await tablet.getByRole('button', { name: `Apri ${titolo} con pomodoro` }).click();
   await expect(tablet.getByRole('img', { name: `Foto di ${titolo} con pomodoro` })).toBeVisible();

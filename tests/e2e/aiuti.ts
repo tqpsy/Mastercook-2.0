@@ -52,8 +52,6 @@ export async function creaFamiglia(page: Page, nome = 'Casa Prova') {
   await page.getByRole('button', { name: 'Crea la famiglia' }).click();
   // Si apre sul Calendario: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible();
-  // Il Calendario si apre già col foglio di oggi: si richiude, così i test trovano la griglia libera.
-  await page.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
 }
 
 /** Uno scorrimento col dito sull'elemento: `avanti` = dito verso sinistra (giorno o settimana dopo), `indietro` = verso destra. */
@@ -72,41 +70,13 @@ export async function scorri(elemento: Locator, verso: 'avanti' | 'indietro') {
   }, verso);
 }
 
-/** Il Calendario apre da solo il foglio di oggi (anche dopo un ricarico): se è ancora aperto lo si chiude,
- * altrimenti il suo sfondo blocca i tocchi sulla griglia o sulla barra sottostanti. */
-async function chiudiFoglioOggiSeAperto(page: Page) {
-  // `exact` evita di scambiare il foglio del giorno per un altro foglio il cui titolo lo contiene
-  // (es. «Cena di lunedì 7 dicembre», aperto da «+ Aggiungi»).
-  const foglio = page.getByRole('dialog', { name: dataLunga(oggi()), exact: true });
-  if (await foglio.count()) await foglio.getByRole('button', { name: 'Chiudi' }).click();
-}
-
-/** Tocca una scheda della barra. Dopo un ricarico il Calendario riparte da capo e apre da solo il foglio di
- * oggi appena i dati finiscono di caricare: se compare proprio mentre si tocca (il suo sfondo coprirebbe
- * anche la barra), si chiude e si ritenta, invece di restare bloccati. */
-export async function vaiAScheda(page: Page, nome: string) {
-  const bottone = page.getByRole('button', { name: nome, exact: true });
-  for (let tentativo = 0; tentativo < 10; tentativo++) {
-    try {
-      await bottone.click({ timeout: 1000 });
-      return;
-    } catch {
-      await chiudiFoglioOggiSeAperto(page);
-    }
-  }
-  await bottone.click();
-}
-
 /** Menu: scorre la griglia della settimana (settimana dopo o prima, finché serve) finché non mostra `data`. */
 export async function vaiAllaSettimanaDi(page: Page, data: string) {
   const giorno = page.getByRole('button', { name: `Apri ${dataLunga(data)}` });
   const griglia = page.getByRole('region', { name: 'Settimana' });
   // La direzione si decide guardando il lunedì già visibile, non «oggi»: altrimenti tornare a oggi dopo essere
   // andati avanti (o viceversa) sbaglia verso e scorre all'infinito nella direzione opposta.
-  // Si aspetta che la griglia sia pronta (dopo un ricarico può volerci un momento) prima di controllare
-  // il foglio di oggi: altrimenti il controllo arriva troppo presto e lo perde.
   const visibile = await griglia.locator('[data-giorno]').first().getAttribute('data-giorno');
-  await chiudiFoglioOggiSeAperto(page);
   const verso: 'avanti' | 'indietro' = data < (visibile ?? oggi()) ? 'indietro' : 'avanti';
   for (let i = 0; i < 8 && !(await giorno.count()); i++) {
     // Sul telefono la griglia scorre lei i giorni: si cambia settimana solo quando è già al bordo (vedi useScorrimento).
@@ -121,12 +91,6 @@ export async function scegliGiorno(page: Page, data: string) {
   await page.getByRole('button', { name: `Apri ${dataLunga(data)}` }).click();
 }
 
-/** Torna al Calendario e apre il foglio di oggi: saluto, pasto in evidenza, Mangiato/Cambia, spesa del giorno. */
-export async function apriOggi(page: Page) {
-  await vaiAScheda(page, 'Calendario');
-  await scegliGiorno(page, oggi());
-}
-
 /** Apre una sezione delle Impostazioni (sono chiuse all'inizio); se è già aperta la lascia com'è. */
 export async function apriSezione(page: Page, titolo: string) {
   const sezione = page.locator('details.sezione', { has: page.getByRole('heading', { name: titolo, exact: true }) });
@@ -135,7 +99,7 @@ export async function apriSezione(page: Page, titolo: string) {
 
 /** Famiglia sta dentro Impostazioni (la barra in basso ha cinque schede). */
 export async function vaiAFamiglia(page: Page) {
-  await vaiAScheda(page, 'Impostazioni');
+  await page.getByRole('button', { name: 'Impostazioni' }).click();
   await apriSezione(page, 'Famiglia');
   await page.getByRole('button', { name: /^Famiglia/ }).click();
 }

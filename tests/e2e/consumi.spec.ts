@@ -5,7 +5,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi, piuGiorni } from '../../src/dominio/scadenze';
-import { apri, apriOggi, creaFamiglia, nuovoUtente, scriviData, sql, vaiAllaSettimanaDi } from './aiuti';
+import { apri, creaFamiglia, nuovoUtente, scriviData, sql, vaiAllaSettimanaDi } from './aiuti';
 
 const famigliaDi = '(select famiglia_id from utente_famiglia where utente_id = $1)';
 const salvato = (page: Page) => expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
@@ -37,8 +37,8 @@ test('pasti: «mangiato» con le porzioni avanzate, correzione a differenza, ava
   const spaghetti = async () =>
     (await sql<{ q: number }>(`select quantita::float as q from lotto where ingrediente_id = 'ing:spaghetti' and famiglia_id = ${famigliaDi}`, [luca.id]))[0].q;
 
-  // «✓ Mangiato» dal foglio di oggi chiede se è avanzato qualcosa: 1 porzione di carbonara = 80 g di spaghetti, ne avanza 1.
-  await apriOggi(page);
+  // «✓ Mangiato» da Oggi chiede se è avanzato qualcosa: 1 porzione di carbonara = 80 g di spaghetti, ne avanza 1.
+  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
   await page.getByRole('button', { name: `Mangiato come previsto: ${CARBONARA}` }).click();
   const avanzi = page.getByRole('dialog', { name: 'È avanzato qualcosa?' });
   await expect(avanzi.getByLabel(`Porzioni avanzate: ${CARBONARA}`, { exact: true })).toHaveValue('0');
@@ -83,15 +83,15 @@ test('pasti: «mangiato» con le porzioni avanzate, correzione a differenza, ava
        from utente_famiglia where utente_id = $1`,
     [luca.id],
   );
-  // Il ricarico riparte sul Calendario, con oggi già aperto.
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toHaveAccessibleDescription('1 pasto da confermare');
+  await expect(page.getByRole('button', { name: 'Oggi', exact: true })).toHaveAccessibleDescription('1 pasto da confermare');
+  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
   const arretrati = page.getByRole('region', { name: 'Pasti da confermare' });
   await arretrati.getByRole('button', { name: 'Com’è andato: Pizza' }).click();
   await page.getByRole('dialog', { name: 'Com’è andato il pasto?' }).getByRole('radio', { name: 'Saltato' }).click();
   await page.getByRole('dialog', { name: 'Com’è andato il pasto?' }).getByRole('button', { name: 'Conferma' }).click();
   await expect(arretrati).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toHaveAccessibleDescription('');
+  await expect(page.getByRole('button', { name: 'Oggi', exact: true })).toHaveAccessibleDescription('');
   await salvato(page);
 
   // Dopo la conferma, la foto del piatto è facoltativa: si carica dal dettaglio del pasto e la conferma la cita.
@@ -127,8 +127,8 @@ test('ciò che scade: in Casa le ricette che lo usano, «stasera» in un tocco, 
   const ricette = page.getByRole('region', { name: 'Da usare presto' }).getByRole('list', { name: 'Ricette che li usano' });
   await expect(ricette.getByRole('listitem').first()).toContainText('usa guanciale');
   await ricette.getByRole('button', { name: /Metti a cena stasera/ }).first().click();
-  await apriOggi(page);
-  // Nel foglio di oggi «Da usare presto» è una tendina chiusa che dice quanti sono e i primi nomi.
+  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  // In Oggi «Da usare presto» è una tendina chiusa che dice quanti sono e i primi nomi.
   await expect(page.getByRole('region', { name: 'Da usare presto' }).locator('summary')).toContainText('Da usare presto 1guanciale');
   await page.getByRole('region', { name: 'Da usare presto' }).locator('summary').click();
   await expect(page.getByRole('region', { name: 'Da usare presto' }).getByRole('button', { name: /Guanciale/ })).toContainText('oggi');
@@ -148,8 +148,8 @@ test('l’avanzo di ieri, in casa, si mette nel menu di domani da «Aggiungi»',
        from utente_famiglia where utente_id = $1`,
     [luca.id],
   );
-  // Il ricarico riparte sul Calendario, con oggi già aperto.
   await page.reload();
+  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
   // Il pranzo di ieri si conferma oggi: avanzano 2 porzioni, in frigo.
   await page.getByRole('region', { name: 'Pasti da confermare' }).getByRole('button', { name: /Com’è andato: Lasagne/ }).click();
   const foglio = page.getByRole('dialog', { name: 'Com’è andato il pasto?' });
@@ -159,9 +159,8 @@ test('l’avanzo di ieri, in casa, si mette nel menu di domani da «Aggiungi»',
   await salvato(page);
 
   // Domani a cena: in «Aggiungi» c'è l'avanzo in casa, un tocco e il pasto lo prende.
-  // Si chiude il foglio di oggi (resta aperto dalla conferma appena fatta): la griglia sotto è coperta finché è aperto.
   const domani = piuGiorni(oggi(), 1);
-  await page.getByRole('dialog', { name: dataLunga(oggi()), exact: true }).getByRole('button', { name: 'Chiudi' }).click();
+  await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await vaiAllaSettimanaDi(page, domani);
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(domani)}` }).click();
   const foglioAvanzi = page.getByRole('dialog', { name: `Cena di ${dataLunga(domani)}` });
