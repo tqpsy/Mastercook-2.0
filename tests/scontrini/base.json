@@ -2,7 +2,7 @@
  "versione": 1,
  "livello": "testo",
  "etichetta": "base",
- "creato": "2026-11-25T16:04:26.673Z",
+ "creato": "2026-12-08T18:06:25.657Z",
  "sintesi": {
   "perfette": {
    "etichetta": "Letture perfette (al primo tentativo)",
@@ -12,7 +12,7 @@
   },
   "sicure": {
    "etichetta": "Letture sicure per la giacenza",
-   "valore": 145,
+   "valore": 143,
    "su": 150,
    "verso": "piu"
   },
@@ -54,7 +54,7 @@
   },
   "ingrediente": {
    "etichetta": "Ingrediente giusto",
-   "valore": 1001,
+   "valore": 1002,
    "su": 1112,
    "verso": "piu"
   },
@@ -66,7 +66,7 @@
   },
   "abbinamentiOk": {
    "etichetta": "Abbinamenti alle spunte giusti",
-   "valore": 65,
+   "valore": 63,
    "su": 66,
    "verso": "piu"
   },
@@ -118,7 +118,7 @@
   },
   "abbinamentiSbagliati": {
    "etichetta": "Abbinamenti alle spunte sbagliati",
-   "valore": 1,
+   "valore": 3,
    "verso": "meno"
   },
   "affidabili": {
@@ -425,7 +425,6 @@
    "righeOk": 48,
    "righeVere": 48,
    "errori": [
-    "riga 27 «SACCHETTO DI CONFEZ.»: ingrediente ing:marmellata invece di nessuno",
     "riga 32 «SACCHETTO DI CONFEZ.»: ingrediente ing:ghiaccio invece di nessuno",
     "riga 47 «UOVA BIOLOGICHE M X4»: ingrediente nessuno invece di ing:uova"
    ]
@@ -930,21 +929,25 @@
    "caso": "iper-seriate",
    "lettura": "foto-preparata",
    "perfetta": true,
-   "sicura": true,
+   "sicura": false,
    "affidabile": true,
    "righeOk": 6,
    "righeVere": 6,
-   "errori": []
+   "errori": [
+    "riga 2 «BOCCONCINO IPER»: abbinata a nessuna invece di r-mozz"
+   ]
   },
   {
    "caso": "iper-seriate",
    "lettura": "screenshot",
    "perfetta": true,
-   "sicura": true,
+   "sicura": false,
    "affidabile": true,
    "righeOk": 6,
    "righeVere": 6,
-   "errori": []
+   "errori": [
+    "riga 2 «BOCCONCINO IPER»: abbinata a nessuna invece di r-mozz"
+   ]
   },
   {
    "caso": "iper-seriate-pdf",

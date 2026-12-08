@@ -220,6 +220,53 @@ describe('scontrini', () => {
   });
 });
 
+describe('memoria delle correzioni (descrizione_nota)', () => {
+  async function memoria(famiglia: string) {
+    return banco.sql<{ chiave: string; ingrediente_id: string }>('select chiave, ingrediente_id from descrizione_nota where famiglia_id = $1 order by chiave', [famiglia]);
+  }
+
+  it('una riga con la chiave ricorda l’ingrediente; senza chiave (app vecchia) non scrive nulla', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const c = scontrino(famiglia, [
+      { descrizione: 'LATTE INTERO 1L', prezzo: 1.29, nuova: { ...nuova('ing:latte', 1000, 'ml'), chiave: 'latte intero' } },
+      { descrizione: 'BANANE', prezzo: 1.8, nuova: nuova('ing:banana', 600, 'g') },
+    ]);
+    expect((await u.applica(c)).esito).toBe('applicato');
+    expect(await memoria(famiglia)).toEqual([{ chiave: 'latte intero', ingrediente_id: 'ing:latte' }]);
+  });
+
+  it('corretta di nuovo con la stessa chiave, la correzione sostituisce quella di prima', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const prima = scontrino(famiglia, [{ descrizione: 'IPER BRESAOLA', prezzo: 3.5, nuova: { ...nuova('ing:bresaola', 100, 'g'), chiave: 'bresaola' } }]);
+    expect((await u.applica(prima)).esito).toBe('applicato');
+    expect(await memoria(famiglia)).toEqual([{ chiave: 'bresaola', ingrediente_id: 'ing:bresaola' }]);
+    // La volta dopo la persona si accorge che era il latte, non la bresaola, e corregge nella revisione.
+    const dopo = scontrino(
+      famiglia,
+      [{ descrizione: 'IPER BRESAOLA', prezzo: 1.29, nuova: { ...nuova('ing:latte', 1000, 'ml'), chiave: 'bresaola' } }],
+      { data: '2026-11-03' },
+    );
+    expect((await u.applica(dopo)).esito).toBe('applicato');
+    expect(await memoria(famiglia)).toEqual([{ chiave: 'bresaola', ingrediente_id: 'ing:latte' }]);
+  });
+
+  it('è una memoria per famiglia: un’altra famiglia non la vede né la cambia', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const { u: v, famiglia: altra } = await famigliaCon();
+    await u.applica(scontrino(famiglia, [{ descrizione: 'LATTE', prezzo: 1.29, nuova: { ...nuova('ing:latte', 1000, 'ml'), chiave: 'latte' } }]));
+    await v.applica(scontrino(altra, [{ descrizione: 'LATTE', prezzo: 1.1, nuova: { ...nuova('ing:latte', 500, 'ml'), chiave: 'latte' } }], { data: '2026-11-03' }));
+    expect(await memoria(famiglia)).toEqual([{ chiave: 'latte', ingrediente_id: 'ing:latte' }]);
+    expect(await memoria(altra)).toEqual([{ chiave: 'latte', ingrediente_id: 'ing:latte' }]);
+  });
+
+  it('una riga «da completare» (senza quantità) ricorda comunque l’ingrediente scelto', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const c = scontrino(famiglia, [{ descrizione: 'ZUCCHINE', prezzo: 1.8, nuova: { id: randomUUID(), lotto_id: randomUUID(), ingrediente_id: 'ing:zucchina', luogo: 'frigo', chiave: 'zucchine' } }]);
+    expect(await u.applica(c)).toMatchObject({ esito: 'applicato', dettaglio: { da_completare: 1 } });
+    expect(await memoria(famiglia)).toEqual([{ chiave: 'zucchine', ingrediente_id: 'ing:zucchina' }]);
+  });
+});
+
 describe('scheda del prodotto', () => {
   it('la scheda si salva col codice, si rilegge e non si perde se un nuovo salvataggio non la porta', async () => {
     const { u, famiglia } = await famigliaCon();
