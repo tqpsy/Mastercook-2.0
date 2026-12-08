@@ -9,6 +9,7 @@ import { apri, apriOggi, apriSezione, nuovoUtente, scegliGiorno } from './aiuti'
 import { DriveFinto } from './google-finto';
 
 async function aggiungiCena(page: Page, cerca: string, titolo: string) {
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();

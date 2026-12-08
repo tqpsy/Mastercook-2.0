@@ -32,6 +32,7 @@ test('verifica con le foto: solo le anomalie, decido io, riepilogo e poi la casa
   await page.getByRole('button', { name: 'Salva la chiave' }).click();
   await expect(page.getByLabel('Chiave Gemini', { exact: true })).toContainText('…1234');
 
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
   await aggiungi(page, 'uova', /^Uova$/, '6');
   await aggiungi(page, 'burro', /^Burro$/, '250');
@@ -41,6 +42,7 @@ test('verifica con le foto: solo le anomalie, decido io, riepilogo e poi la casa
   // Uova e burro sul ripiano 1, lo yogurt sul 3 (che non si fotografa).
   await sql(`update lotto set posto = case when ingrediente_id = 'ing:yogurt' then 'r3' else 'r1' end where ${famiglia}`, [luca.id]);
   await page.reload();
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
 
   await page.getByRole('button', { name: '📷 Foto', exact: true }).click();
@@ -154,12 +156,14 @@ test('verifica con le foto: il pollo crudo sul ripiano alto è al posto sbagliat
   await page.getByLabel('Chiave Gemini della famiglia').fill('AIzaProva_chiave-della-famiglia-1234');
   await page.getByRole('button', { name: 'Salva la chiave' }).click();
   await expect(page.getByLabel('Chiave Gemini', { exact: true })).toContainText('…1234');
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
   await aggiungi(page, 'petto di pollo', /^Petto di pollo$/, '500');
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
   const famiglia = `famiglia_id in (select famiglia_id from utente_famiglia where utente_id = $1)`;
   await sql(`update lotto set posto = 'r1' where ${famiglia}`, [luca.id]);
   await page.reload();
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
 
   await page.getByRole('button', { name: '📷 Foto', exact: true }).click();

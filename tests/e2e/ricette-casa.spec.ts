@@ -175,6 +175,7 @@ test('casa: aggiunge, mostra cosa usare presto, scala la quantità usata e stima
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Dispensa');
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
 
   await page.getByRole('button', { name: '+ Aggiungi' }).click();
@@ -384,6 +385,7 @@ test('foto del frigo: prima l’avviso su Google, poi si controlla e in casa ent
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Foto');
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
   // Casa vuota: «Foto» porta dritto alla foto del frigo.
   await page.getByRole('button', { name: '📷 Foto', exact: true }).click();
@@ -406,6 +408,7 @@ test('foto del frigo: prima l’avviso su Google, poi si controlla e in casa ent
   await expect(chiave).toContainText('Chiave della famiglia inserita e attiva (finisce con …1234)');
   await expect(page.getByLabel('Chiave Gemini della famiglia')).toHaveValue('');
 
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
   await page.getByRole('button', { name: '📷 Foto', exact: true }).click();
   await foglio.getByLabel('Foto del frigo').setInputFiles(foto);
