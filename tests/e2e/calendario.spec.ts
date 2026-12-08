@@ -93,3 +93,34 @@ test('la raccolta differenziata, se impostata, sta in cima alla pagina di ogni g
   await scegliGiorno(page, oggi());
   await expect(page.getByRole('region', { name: 'Raccolta differenziata' })).toBeVisible();
 });
+
+test('la barra delle schede è a scomparsa: sul tablet si chiude e si riapre dal bordo (e resta chiusa), sul telefono scende scorrendo', async ({ browser }, info) => {
+  const luca = await nuovoUtente('Luca');
+  const { page } = await apri(browser, luca, info.project.use);
+  await creaFamiglia(page, 'Casa Barra');
+  const barra = page.getByRole('navigation', { name: 'Schede' });
+  await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+
+  if (info.project.name === 'tablet') {
+    await barra.getByRole('button', { name: 'Nascondi barra' }).click();
+    await expect(barra).toBeHidden();
+    const apriBarra = page.getByRole('button', { name: 'Mostra la barra delle schede' });
+    await expect(apriBarra).toBeVisible();
+    // La scelta resta dopo aver ricaricato.
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Mostra la barra delle schede' })).toBeVisible();
+    await expect(barra).toBeHidden();
+    await page.getByRole('button', { name: 'Mostra la barra delle schede' }).click();
+    await expect(barra).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mostra la barra delle schede' })).toHaveCount(0);
+  } else {
+    await expect(barra.getByRole('button', { name: 'Nascondi barra' })).toBeHidden();
+    await page.evaluate(() => {
+      document.body.style.minHeight = '3000px';
+    });
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(barra).not.toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect(barra).toBeInViewport();
+  }
+});

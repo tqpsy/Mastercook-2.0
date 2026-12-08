@@ -72,6 +72,8 @@ export async function scorri(elemento: Locator, verso: 'avanti' | 'indietro') {
 
 /** Calendario: la scheda aperta sulla settimana (se era aperto un giorno, torna indietro). */
 export async function vaiAlCalendario(page: Page) {
+  // Sul telefono la barra scende fuori schermo scorrendo verso il basso: tornando in cima ricompare.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   const torna = page.getByRole('button', { name: 'Torna al calendario' });
   if (await torna.isVisible()) await torna.click();
