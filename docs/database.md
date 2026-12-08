@@ -227,7 +227,7 @@ ingrediente di sistema `ing:avanzo` (in porzioni).
 - **Ricette per ciò che scade** (R-SCA-5, nell'app, `ricettePerUrgenti`): in Oggi, sotto «Da usare presto», fino a tre
   ricette che usano quei prodotti, prima chi ne usa di più e poi chi ha più ingredienti in casa; escluse quelle non
   adatte a qualcuno della famiglia. «Stasera» le mette a cena con `aggiungi_portata`.
-- **Avvisi**: dentro l'app, come numeri sulle schede (Casa: prodotti scaduti o da usare oggi; Oggi: pasti dei tre giorni
+- **Avvisi**: dentro l'app, come numeri sulle schede (Casa: prodotti scaduti o da usare oggi; Calendario: pasti dei tre giorni
   prima da confermare). Le notifiche push del telefono non ci sono: servirebbero un servizio di invio e il consenso a
   ogni dispositivo, e restano per una fase successiva.
 

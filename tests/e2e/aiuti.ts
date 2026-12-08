@@ -70,26 +70,31 @@ export async function scorri(elemento: Locator, verso: 'avanti' | 'indietro') {
   }, verso);
 }
 
-/** Menu: scorre la griglia della settimana (settimana dopo o prima, finché serve) finché non mostra `data`. */
-export async function vaiAllaSettimanaDi(page: Page, data: string) {
-  const giorno = page.getByRole('button', { name: `Apri ${dataLunga(data)}` });
-  const griglia = page.getByRole('region', { name: 'Settimana' });
-  // La direzione si decide guardando il lunedì già visibile, non «oggi»: altrimenti tornare a oggi dopo essere
-  // andati avanti (o viceversa) sbaglia verso e scorre all'infinito nella direzione opposta.
-  const visibile = await griglia.locator('[data-giorno]').first().getAttribute('data-giorno');
-  const verso: 'avanti' | 'indietro' = data < (visibile ?? oggi()) ? 'indietro' : 'avanti';
-  for (let i = 0; i < 8 && !(await giorno.count()); i++) {
-    // Sul telefono la griglia scorre lei i giorni: si cambia settimana solo quando è già al bordo (vedi useScorrimento).
-    await griglia.evaluate((el, v) => void (el.scrollLeft = v === 'avanti' ? el.scrollWidth : 0), verso);
-    await scorri(griglia, verso);
-  }
+/** Calendario: la scheda aperta sulla settimana (se era aperto un giorno, torna indietro). */
+export async function vaiAlCalendario(page: Page) {
+  await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  const torna = page.getByRole('button', { name: 'Torna al calendario' });
+  if (await torna.isVisible()) await torna.click();
 }
 
-/** Apre la finestra di un giorno (il suo numero in cima alla griglia), scorrendo fino alla sua settimana se serve. */
+/** Calendario: cambia settimana (frecce) finché non mostra `data`. */
+export async function vaiAllaSettimanaDi(page: Page, data: string) {
+  await vaiAlCalendario(page);
+  const giorno = page.getByRole('button', { name: `Apri ${dataLunga(data)}` });
+  const tornaOggi = page.getByRole('button', { name: 'Torna a oggi' });
+  if (await tornaOggi.isEnabled()) await tornaOggi.click();
+  const freccia = page.getByRole('button', { name: data < oggi() ? 'Settimana precedente' : 'Settimana successiva' });
+  for (let i = 0; i < 8 && !(await giorno.count()); i++) await freccia.click();
+}
+
+/** Apre la pagina di un giorno dal Calendario (per oggi è la pagina Oggi), cambiando settimana se serve. */
 export async function scegliGiorno(page: Page, data: string) {
   await vaiAllaSettimanaDi(page, data);
   await page.getByRole('button', { name: `Apri ${dataLunga(data)}` }).click();
 }
+
+/** La pagina di oggi, dal Calendario. */
+export const apriOggi = (page: Page) => scegliGiorno(page, oggi());
 
 /** Apre una sezione delle Impostazioni (sono chiuse all'inizio); se è già aperta la lascia com'è. */
 export async function apriSezione(page: Page, titolo: string) {

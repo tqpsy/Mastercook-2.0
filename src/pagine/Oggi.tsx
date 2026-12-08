@@ -7,6 +7,7 @@ import { type ConfermaPasto as Conferma, daConfermare, type EsitoPasto, NOME_ESI
 import { type CategoriaPasto, type Eccezione, type PortataMenu } from '../dominio/menu';
 import type { Indice, Ricetta } from '../dominio/ricette';
 import { promemoriaRaccolta, raccoltaDa, TIPI_RACCOLTA } from '../dominio/raccolta';
+import { dataLunga } from '../dominio/menu';
 import { daUsarePresto, giorniTra, oggi, piuGiorni, scadutoVero, statoData } from '../dominio/scadenze';
 import { spesaDelGiorno, type BisognoDelGiorno } from '../dominio/spesa';
 import { formatta, formattaGiorno } from '../dominio/unita';
@@ -20,6 +21,9 @@ import { SegnaCucinato, usePronti } from './Cucinato';
 import { chiLoMangia, type DatiMenu, descrivi, useDatiMenu, useProlungaFissi } from '../dati/menu';
 import { ICONA_ESITO, motiviInBreve, type PiattoAperto, RicettaDelPiatto } from './Ricette';
 import { useDatiSpesa } from './Spesa';
+import { NuovoPiatto } from './menu/NuovoPiatto';
+import { SchedaOspiti } from './menu/ChiMangia';
+import { RaccoltaGiorno } from './menu/RaccoltaGiorno';
 
 const titoloDi = (indice: Indice, p: PortataMenu) => (p.ricetta_id ? indice.perId.get(p.ricetta_id)?.titolo : null) ?? p.testo ?? 'Piatto';
 
@@ -147,7 +151,7 @@ function pastoInEvidenza(pasti: CategoriaPasto[], diOggi: PortataMenu[], attive:
  * piatto si apre la ricetta; la spesa mostra solo ciò che manca per i piatti di oggi.
  * Da 900 px in su: saluto e spesa affiancati, poi raccolta differenziata e «da usare presto» affiancati.
  */
-export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void }) {
+export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
   const vista = useVista();
   const { utenteId } = useFamiglia();
   const indice = useIndice(vista);
@@ -170,6 +174,9 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void
   const [spesa, setSpesa] = useState(false);
   /** Il pasto di cui è aperto il dettaglio (conferme piatto per piatto, porzioni, avvisi, foto). */
   const [pastoAperto, setPastoAperto] = useState<string | null>(null);
+  /** Il pasto di oggi a cui si sta aggiungendo un piatto, e quello di cui si scelgono gli ospiti. */
+  const [nuovo, setNuovo] = useState<string | null>(null);
+  const [ospiti, setOspiti] = useState<string | null>(null);
   const adesso = new Date();
   const diOggi = dati.portate.filter((p) => p.data === giorno);
   // Colazione, pranzo e cena ci sono sempre; gli altri pasti se accesi o se oggi hanno un piatto: 3, 4 o 5 riquadri.
@@ -213,6 +220,8 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void
           </p>
         </section>
       )}
+      {/* La raccolta sta sempre in vista: se non c'è un promemoria (oggi o stasera per domani) si dice cosa passa oggi. */}
+      {raccolta.length === 0 && <RaccoltaGiorno giorno={giorno} calendario={raccoltaDa(famiglia?.impostazioni)} />}
 
       {indice && presto.length > 0 && (
         // Una tendina chiusa di base, come in Casa: si vede subito quanti prodotti stanno per scadere.
@@ -286,7 +295,7 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void
               apriDettaglio={() => setPastoAperto(c.valore)}
               segna={setSegnati}
               pronti={pronti}
-              aggiungi={() => vai('menu')}
+              aggiungi={() => setNuovo(c.valore)}
             />
           ))
         )}
@@ -388,6 +397,20 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa' | 'menu') => void
           chiudi={() => setSegnati(null)}
         />
       )}
+      {indice && nuovo && (
+        <NuovoPiatto
+          indice={indice}
+          dati={dati}
+          data={giorno}
+          categoria={nuovo}
+          chiudi={() => setNuovo(null)}
+          apriOspiti={() => {
+            setOspiti(nuovo);
+            setNuovo(null);
+          }}
+        />
+      )}
+      {ospiti && <SchedaOspiti dati={dati} data={giorno} categoria={ospiti} chiudi={() => setOspiti(null)} />}
       {indice && ricetta && <RicettaDelPiatto indice={indice} dati={dati} aperta={ricetta} quando={`${ricetta.pasto} di oggi`} chiudi={() => setRicetta(null)} />}
       {indice && spesa && (
         <SpesaDiOggi
@@ -500,7 +523,7 @@ function Riquadro({
       {portate.length === 0 ? (
         <>
           <p className="vuoto-riquadro">Niente in menu</p>
-          <button className="aggiungi-riquadro" aria-label={`Aggiungi a ${c.nome.toLowerCase()} dal Menu`} onClick={aggiungi}>
+          <button className="aggiungi-riquadro" aria-label={`Aggiungi a ${c.nome.toLowerCase()} di ${dataLunga(oggi())}`} onClick={aggiungi}>
             + Aggiungi
           </button>
         </>

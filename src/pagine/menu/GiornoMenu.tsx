@@ -1,26 +1,26 @@
-/** Il foglio modificabile di un giorno (toccando il suo numero in cima alla griglia del Menu, o un giorno
- * della Modalità schermo): i pasti come riquadri, con «+ Aggiungi» per i vuoti. Si basta da sé (gestisce
- * da sé il piatto nuovo, la scheda del piatto e gli ospiti), così lo stesso foglio funziona identico nelle
- * due schermate. */
+/** La pagina di un giorno (che non è oggi: oggi ha la sua, `Oggi`), aperta dal Calendario: la raccolta
+ * differenziata in cima, poi i pasti come riquadri, con «+ Aggiungi» per i vuoti. Si basta da sé (gestisce
+ * da sé il piatto nuovo, la scheda del piatto e gli ospiti). */
 import { useState } from 'react';
 import { type CategoriaPasto, dataLunga, ospitiDel } from '../../dominio/menu';
+import type { CalendarioRaccolta } from '../../dominio/raccolta';
 import type { Indice } from '../../dominio/ricette';
 import { type DatiMenu } from '../../dati/menu';
 import { sigleDi } from '../../ui/Sigla';
-import { Foglio } from '../../ui/Foglio';
+import { RaccoltaGiorno } from './RaccoltaGiorno';
 import { RiquadroMenu } from './Riquadri';
 import { NuovoPiatto } from './NuovoPiatto';
 import { SchedaPiatto } from './SchedaPiatto';
 import { SchedaOspiti } from './ChiMangia';
 
-export function FoglioGiorno({
+export function GiornoMenu({
   giorno,
   oggiData,
   indice,
   dati,
   categorie,
   largo,
-  chiudi,
+  raccolta,
 }: {
   giorno: string;
   /** La data di oggi: solo per sapere se i pasti ancora vuoti valgono come «da riempire». */
@@ -29,7 +29,7 @@ export function FoglioGiorno({
   dati: DatiMenu;
   categorie: CategoriaPasto[];
   largo: boolean;
-  chiudi: () => void;
+  raccolta: CalendarioRaccolta;
 }) {
   const [nuova, setNuova] = useState<{ data: string; categoria: string; per?: string[] } | null>(null);
   const [aperta, setAperta] = useState<string | null>(null);
@@ -48,7 +48,11 @@ export function FoglioGiorno({
     : undefined;
 
   return (
-    <Foglio titolo={dataLunga(giorno)} chiudi={chiudi}>
+    <div className="pagina-giorno">
+      <h2 className="titolo-grande" style={{ textTransform: 'capitalize' }}>
+        {dataLunga(giorno)}
+      </h2>
+      <RaccoltaGiorno giorno={giorno} calendario={raccolta} />
       {(daRiempire > 0 || ospitiDelGiorno.length > 0) && (
         <div className="riga" style={{ flexWrap: 'wrap', marginBottom: 10 }}>
           {daRiempire > 0 && giorno >= oggiData && <span className="etichetta da-riempire">{daRiempire === 1 ? '1 pasto da riempire' : `${daRiempire} pasti da riempire`}</span>}
@@ -109,6 +113,6 @@ export function FoglioGiorno({
         />
       )}
       {ospiti && <SchedaOspiti dati={dati} {...ospiti} chiudi={() => setOspiti(null)} />}
-    </Foglio>
+    </div>
   );
 }

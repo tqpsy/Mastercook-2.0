@@ -6,7 +6,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi, piuGiorni } from '../../src/dominio/scadenze';
-import { apri, creaFamiglia, nuovoUtente, scegliGiorno, sql } from './aiuti';
+import { apri, apriOggi, creaFamiglia, nuovoUtente, scegliGiorno, sql } from './aiuti';
 
 const famigliaDi = '(select famiglia_id from utente_famiglia where utente_id = $1)';
 const salvato = (page: Page) => expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
@@ -30,6 +30,7 @@ test('cucinato oggi: ingredienti tolti subito, in frigo con il ripiano, poi mang
   await creaFamiglia(page, 'Casa Cucina');
   await preparaCasa(page);
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
   await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ }).click();
@@ -43,7 +44,7 @@ test('cucinato oggi: ingredienti tolti subito, in frigo con il ripiano, poi mang
       [luca.id],
     );
 
-  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  await apriOggi(page);
   await page.getByRole('region', { name: 'Cena' }).getByRole('button', { name: /^Dettagli di cena/ }).click();
   await page.getByRole('dialog', { name: 'Cena di oggi' }).getByRole('button', { name: `Cucinato: ${CARBONARA}` }).click();
   const foglio = page.getByRole('dialog', { name: 'Cucinato' });
@@ -83,9 +84,8 @@ test('cucinato 3 giorni prima: l’avviso consiglia il freezer', async ({ browse
     [luca.id, giorno],
   );
   await page.reload();
-  await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   await scegliGiorno(page, giorno);
-  await page.getByRole('dialog', { name: dataLunga(giorno) }).getByRole('button', { name: `Apri ${CARBONARA}` }).click();
+  await page.getByRole('button', { name: `Apri ${CARBONARA}` }).click();
   await page.getByRole('dialog', { name: CARBONARA }).getByRole('button', { name: `Cucinato: ${CARBONARA}` }).click();
   const avviso = page.getByRole('dialog', { name: 'Meglio congelarlo' });
   await expect(avviso).toContainText('fra 3 giorni');
