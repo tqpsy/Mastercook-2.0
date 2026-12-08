@@ -8,7 +8,7 @@ import type { UnitaBase } from './unita';
 
 /** Il prezzo in fondo alla riga, con quello che può seguirlo: «€», la lettera o la percentuale dell'IVA, un segno sporco. */
 export const IMPORTO = /(-?\s?\d{1,4}\s?[.,:]\s?\d{2})(?![\d%])\s*(?:€|EUR|EURO)?\s*(?:([^\s\d]{1,2})|\d{1,2}\s?%)?\s*$/;
-export const FINE_RIGHE = /\b(SUB\s?TOTALE|TOTALE|TOTAL)\b|^SUBTOT/;
+export const FINE_RIGHE = /^\s*(SUB\s?TOTALE|TOTALE|TOTAL)\b|^SUBTOT/;
 
 /** Le due parole differiscono al più di una lettera (sostituita, in più o in meno). */
 function quasiUguali(a: string, b: string): boolean {
@@ -18,8 +18,15 @@ function quasiUguali(a: string, b: string): boolean {
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 }
 
-/** «TOTALE» anche letto male («TOTALF», «T0TALE», «TOTAIE»). */
-const eTotale = (linea: string) => /^T?OTALE(COMPLESS|\b|$)/.test(linea.replace(/[^A-Z]/g, '')) || /^[A-Z]?[A-Z]?TALE?COMPLESSIV|^[A-Z]{0,3}COMPLESSIV/.test(linea.replace(/[^A-Z]/g, '')) || linea.split(/[^A-Z0-9]+/).some((p) => p === 'TOTALE' || (p.length >= 5 && quasiUguali(p, 'TOTALE')) || (p.length >= 8 && p.length <= 11 && /TOTALE$/.test(p)));
+/**
+ * «TOTALE» anche letto male («TOTALF», «T0TALE», «TOTAIE»): solo in testa alla riga, perché un prodotto può chiamarsi
+ * «TOTAL» («FAGE TOTAL») senza essere il totale dello scontrino.
+ */
+const eTotale = (linea: string) => {
+  if (/^T?OTALE(COMPLESS|\b|$)/.test(linea.replace(/[^A-Z]/g, '')) || /^[A-Z]?[A-Z]?TALE?COMPLESSIV|^[A-Z]{0,3}COMPLESSIV/.test(linea.replace(/[^A-Z]/g, ''))) return true;
+  const primaParola = linea.split(/[^A-Z0-9]+/).find((p) => p.length > 0);
+  return primaParola !== undefined && (primaParola === 'TOTALE' || (primaParola.length >= 5 && quasiUguali(primaParola, 'TOTALE')) || (primaParola.length >= 8 && primaParola.length <= 11 && /TOTALE$/.test(primaParola)));
+};
 /** «SUBTOTALE» letto male («SLBTOTALE»): chiude le righe ma non è il totale. */
 const eSubtotaleGuasto = (linea: string) => linea.split(/[^A-Z0-9]+/).some((p) => p.length >= 8 && p.length <= 11 && /TOTALE$/.test(p) && p !== 'SUBTOTALE');
 export const fineRighe = (linea: string) => FINE_RIGHE.test(linea) || eTotale(linea);
