@@ -102,7 +102,7 @@ test('la barra delle schede è a scomparsa: sul tablet si chiude e si riapre dal
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
 
   if (info.project.name === 'tablet') {
-    await barra.getByRole('button', { name: 'Nascondi barra' }).click();
+    await barra.getByRole('button', { name: 'Nascondi la barra delle schede' }).click();
     await expect(barra).toBeHidden();
     const apriBarra = page.getByRole('button', { name: 'Mostra la barra delle schede' });
     await expect(apriBarra).toBeVisible();
@@ -110,11 +110,18 @@ test('la barra delle schede è a scomparsa: sul tablet si chiude e si riapre dal
     await page.reload();
     await expect(page.getByRole('button', { name: 'Mostra la barra delle schede' })).toBeVisible();
     await expect(barra).toBeHidden();
+    // Finestra stretta (telefono in verticale, schermo diviso): la barra in basso torna e funziona, anche se era chiusa.
+    await page.setViewportSize({ width: 700, height: 900 });
+    await expect(barra).toBeVisible();
+    await barra.getByRole('button', { name: 'Casa', exact: true }).click();
+    await expect(barra.getByRole('button', { name: 'Casa', exact: true })).toHaveAttribute('aria-current', 'page');
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(barra).toBeHidden();
     await page.getByRole('button', { name: 'Mostra la barra delle schede' }).click();
     await expect(barra).toBeVisible();
     await expect(page.getByRole('button', { name: 'Mostra la barra delle schede' })).toHaveCount(0);
   } else {
-    await expect(barra.getByRole('button', { name: 'Nascondi barra' })).toBeHidden();
+    await expect(barra.getByRole('button', { name: 'Nascondi la barra delle schede' })).toBeHidden();
     await page.evaluate(() => {
       document.body.style.minHeight = '3000px';
     });

@@ -28,6 +28,7 @@ import { AvvisoMancanti } from './ui/AvvisoMancanti';
 import { AvvisoSync, useStatoBreve } from './ui/StatoSync';
 import { AvvisoLetturaFoto } from './ui/AvvisoLetturaFoto';
 import { riprendiLettura } from './piattaforma/letturaFoto';
+import { useLargo } from './pagine/menu/gesti';
 
 const CHIAVE_INVITO = 'mc-invito';
 const CHIAVE_FAMIGLIA = 'mc-famiglia';
@@ -304,7 +305,10 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   const { sync, utenteId, archivio, dove, famiglia } = useFamiglia();
   // Barra delle schede a scomparsa. Tablet: si chiude con un tasto e si riapre dal bordo (scelta ricordata).
   // Telefono: scende fuori schermo scorrendo verso il basso e ricompare scorrendo verso l'alto.
-  const [barraChiusa, setBarraChiusa] = useState(() => leggi<boolean>(CHIAVE_BARRA_CHIUSA) === true);
+  const [barraChiusaScelta, setBarraChiusa] = useState(() => leggi<boolean>(CHIAVE_BARRA_CHIUSA) === true);
+  // La barra si chiude solo a schermo largo: in verticale (o a schermo diviso) la barra in basso resta sempre.
+  const largo = useLargo();
+  const barraChiusa = barraChiusaScelta && largo;
   const [giuPer, setGiuPer] = useState<string | null>(null);
   const schedaCorrente = useRef(scheda);
   useEffect(() => {
@@ -312,7 +316,9 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   }, [scheda]);
   const barraGiu = giuPer === scheda;
   useEffect(() => {
-    scrivi(CHIAVE_BARRA_CHIUSA, barraChiusa ? true : null);
+    scrivi(CHIAVE_BARRA_CHIUSA, barraChiusaScelta ? true : null);
+  }, [barraChiusaScelta]);
+  useEffect(() => {
     document.documentElement.toggleAttribute('data-barra-chiusa', barraChiusa);
   }, [barraChiusa]);
   useEffect(() => {
@@ -428,14 +434,15 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
         )}
       </main>
       {barraChiusa && (
-        <button className="apri-barra" aria-label="Mostra la barra delle schede" onClick={() => setBarraChiusa(false)}>
+        <button className="apri-barra" aria-label="Mostra la barra delle schede" aria-expanded="false" aria-controls="barra-schede" onClick={() => setBarraChiusa(false)}>
           ›
         </button>
       )}
       <nav
         className={`schede${barraGiu ? ' giu' : ''}${barraChiusa ? ' chiusa' : ''}`}
+        id="barra-schede"
         aria-label="Schede"
-        inert={barraChiusa || undefined}
+        inert={barraChiusa || barraGiu || undefined}
       >
         <div className="logo-barra">
           <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
@@ -479,7 +486,7 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
             Stato del salvataggio: {statoBreve.testo}
           </span>
         </button>
-        <button className="chiudi-barra" onClick={() => setBarraChiusa(true)}>
+        <button className="chiudi-barra" aria-label="Nascondi la barra delle schede" aria-expanded="true" aria-controls="barra-schede" onClick={() => setBarraChiusa(true)}>
           <span className="icona" aria-hidden>
             ‹
           </span>

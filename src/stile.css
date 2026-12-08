@@ -326,10 +326,19 @@ p {
   background: var(--barra);
 }
 .schede {
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, visibility 0s;
 }
 .schede.giu {
   transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0s 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .schede,
+  .schede.giu,
+  .schede.chiusa {
+    transition: none;
+  }
 }
 .schede .chiudi-barra,
 .apri-barra {
@@ -1167,7 +1176,7 @@ button.etichetta {
   }
   /* Barra chiusa: tutto lo spazio al contenuto; un piccolo tasto sul bordo la riapre. */
   html[data-barra-chiusa] {
-    --larghezza-barra: 0px;
+    --larghezza-barra: env(safe-area-inset-left, 0px);
   }
   .schede.chiusa {
     transform: translateX(-100%);
@@ -1186,8 +1195,8 @@ button.etichetta {
     top: 50%;
     z-index: 6;
     transform: translateY(-50%);
-    width: 22px;
-    height: 64px;
+    width: 32px;
+    height: 72px;
     padding: 0;
     border: 0;
     border-radius: 0 12px 12px 0;
@@ -1195,6 +1204,10 @@ button.etichetta {
     color: var(--barra-testo);
     font-size: 1.3rem;
     cursor: pointer;
+  }
+  .apri-barra:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
   }
   .testata {
     padding-right: calc(16px + env(safe-area-inset-right));
@@ -1571,16 +1584,18 @@ div.piatto-riquadro {
 }
 .piatto-riquadro > .matita {
   position: absolute;
-  top: 8px;
+  top: 0.6em;
   right: 10px;
+  line-height: 1;
   color: var(--testo-tenue);
 }
 .modifica-piatto {
   all: unset;
   box-sizing: border-box;
   flex: none;
-  min-width: 28px;
-  min-height: 28px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -6px -8px 0;
   display: grid;
   place-items: center;
   border-radius: 8px;
@@ -1901,7 +1916,7 @@ div.piatto-riquadro {
   border-top: 1px solid var(--bordo);
 }
 .pagina {
-  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }
 @media (min-width: 900px),
   (orientation: landscape) and (min-width: 560px) and (max-height: 600px) {
@@ -4535,16 +4550,16 @@ details.sezione {
   margin-top: 6px;
 }
 .calendario-navigazione .bottone.tondo {
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
   flex: none;
 }
 .calendario-navigazione .torna-oggi {
   flex: none;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
 }
 .calendario-navigazione .torna-oggi:disabled {
   opacity: 0.4;
@@ -4552,8 +4567,8 @@ details.sezione {
 .calendario-navigazione .riempi-vuoti {
   flex: none;
   width: auto;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
 }
 .calendario-orologio {
   text-align: right;
