@@ -32,7 +32,16 @@ export function suggerisciIngrediente(descrizione: string, indice: Indice): Ingr
   // Quante parole della descrizione ha il nome (o sinonimo) che ne ha di più: «macinato tacchino pollo»
   // è il macinato di pollo o tacchino, non la carne macinata, anche se «macinato» da solo è quella.
   // A parità di parole in comune vince il nome con meno parole in più: «petto di pollo» è il petto di pollo, non «petto di pollo arrosto».
-  const comuni = (i: Ingrediente) => Math.max(...[i.nome, ...i.sinonimi].map((n) => normalizza(n).split(' ')).map((w) => { const c = p.filter((x) => w.includes(x)).length; return c * 100 - (w.length - c); }));
+  // Il punteggio massimo, e se a darlo è stata davvero una parola della descrizione o solo la coincidenza del
+  // prefisso («bocconcino» non ha parole in comune né con «mozzarella» né con «spezzatino»: 0 parole vere per tutti e
+  // due, pareggio vero).
+  const comuni = (i: Ingrediente): [number, number] =>
+    [i.nome, ...i.sinonimi]
+      .map((n) => normalizza(n).split(' '))
+      // Una parola della descrizione attaccata alla successiva («LATTEA.Q.») conta come se finisse lì, non come se non
+      // ci fosse: la stessa tolleranza, sulla stessa lunghezza minima, dei tentativi (sopra) con l'ultima lettera tolta.
+      .map((w): [number, number] => { const c = p.filter((x) => w.includes(x) || (x.length >= 5 && w.includes(x.slice(0, -1)))).length; return [c * 100 - (w.length - c), c]; })
+      .reduce((a, b) => (b[0] > a[0] ? b : a));
   for (const t of tentativi) {
     if (!t) continue;
     // Solo se una parola del nome inizia con il testo cercato: «latte» sì, «atte» no.
@@ -40,8 +49,13 @@ export function suggerisciIngrediente(descrizione: string, indice: Indice): Ingr
       .cercaIngredienti(t)
       .filter((i) => [i.nome, ...i.sinonimi].map(normalizza).some((n) => n.split(' ').some((w) => w.startsWith(t.split(' ')[0]))));
     if (!buoni.length) continue;
-    // A parità di parole in comune resta il primo della ricerca (nome uguale prima di nome che inizia così).
-    return buoni.reduce((meglio, i) => (comuni(i) > comuni(meglio) ? i : meglio));
+    // A parità di punteggio resta il primo della ricerca (nome uguale prima di nome che inizia così): è comunque un
+    // indizio vero, anche debole. Ma se il massimo non ha nemmeno una parola vera in comune, e più prodotti diversi
+    // arrivano lì solo per coincidenza, non si indovina: meglio lasciare la riga scritta com'è, da correggere a mano.
+    const punti = Math.max(...buoni.map((i) => comuni(i)[0]));
+    const migliori = buoni.filter((i) => comuni(i)[0] === punti);
+    if (migliori.every((i) => comuni(i)[1] === 0) && new Set(migliori.map((i) => i.id)).size > 1) return undefined;
+    return migliori[0];
   }
   return undefined;
 }

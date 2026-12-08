@@ -247,8 +247,9 @@ describe('ingredienti e abbinamenti', () => {
       { id: 'r-pollo', ingrediente_id: 'ing:petto_pollo', nome: 'Petto di pollo' },
     ];
     expect(s.righe.map((r) => r.descrizione)).toEqual(['PANE GRATTUG.BARAT.I', 'BOCCONCINO IPER', 'SFIZIOSO OLIVE', 'PETTO POLLO FETTE', 'PETTO POLLO FETTE', 'SHOPPER 30X55 INATEC']);
-    // Il bocconcino (mozzarella) va sulla mozzarella di bufala spuntata; le due confezioni di pollo sulla stessa riga.
-    expect(abbinaRighe(s.righe, carrello, indice)).toEqual(['r-pane', 'r-mozz', 'r-olive', 'r-pollo', 'r-pollo', null]);
+    // «Bocconcino» da solo è ambiguo (mozzarella, pollo o carne per spezzatino: non si indovina): resta da confermare a
+    // mano. Le due confezioni di pollo vanno sulla stessa riga.
+    expect(abbinaRighe(s.righe, carrello, indice)).toEqual(['r-pane', null, 'r-olive', 'r-pollo', 'r-pollo', null]);
   });
 
   it('unendo righe ripetute, la riga unita resta «da controllare» se lo era una delle due', () => {
@@ -306,6 +307,14 @@ describe('ingredienti e abbinamenti', () => {
       expect(suggerisciIngrediente(d, indice), d).toBeUndefined();
     expect(suggerisciIngrediente('SACCHETTI FREEZER', indice)).toBeDefined();
     expect(suggerisciIngrediente('DENTICE FILETTO', indice)?.id).toBe('ing:cernia'); // «dentice» è un sinonimo di cernia nel catalogo
+  });
+
+  it('un pareggio vero (nessuna parola in comune, solo la coincidenza del prefisso) non si indovina', () => {
+    // «Bocconcino» da solo è il nome generico di tre prodotti scontrino, senza nessuna parola in comune con nessuno:
+    // mozzarella, pollo o carne per spezzatino. Meglio restare con la descrizione dello scontrino e farlo scegliere.
+    expect(suggerisciIngrediente('BOCCONCINO', indice)).toBeUndefined();
+    // Una sola parola vera in comune (anche debole, anche con una lettera attaccata alla successiva) basta a decidere.
+    expect(suggerisciIngrediente('LATTEA.Q.GRANAROLO LT.1', indice)?.id).toBe('ing:latte');
   });
 
   it('il prezzo senza la virgola, attaccato alla lettera dell’IVA («366C»), si legge', () => {
