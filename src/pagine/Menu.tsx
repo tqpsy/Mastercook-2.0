@@ -126,7 +126,10 @@ export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
   );
   const riempi = fine >= giorno && vuoti > 0 && (
     <button className="bottone primario riempi-vuoti con-antonino" onClick={() => setProponi(true)} aria-label="Antonino, riempi la settimana">
-      <FacciaAntonino piccola /> Riempi i vuoti
+      <FacciaAntonino piccola />
+      <span>
+        Riempi<span className="estensione"> i vuoti</span>
+      </span>
     </button>
   );
   const cellaRaccolta = raccoltaConfigurata ? (g: string) => <CellaRaccolta giorno={g} calendario={calendarioRaccolta} /> : undefined;

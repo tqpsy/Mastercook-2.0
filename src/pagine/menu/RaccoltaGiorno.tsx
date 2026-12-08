@@ -7,7 +7,7 @@ export function RaccoltaGiorno({ giorno, calendario }: { giorno: string; calenda
   if (!calendario.regole.length) return null;
   const tipi = risolviGiorno(calendario, giorno, calendario.zonaScelta);
   return (
-    <section className="scheda oggi-raccolta" aria-label="Raccolta differenziata">
+    <section className={`scheda oggi-raccolta${tipi.length ? '' : ' nessuna'}`} aria-label="Raccolta differenziata">
       <p style={{ margin: 0 }}>
         {tipi.length ? (
           <>
