@@ -4,7 +4,7 @@ import type { Catalogo } from '../catalogo/tipi';
 import { confrontaLetture } from './doppiaLettura';
 import { type BozzaImportazione, costruisciImportazione, letturaDiscorde, proponiProdotto, proponiRighe, riabbina, righeDaLettura, rigaIncerta, rigaVuota, SOGLIA_FIDUCIA, SOGLIA_PREZZO_SICURO, testoEuro } from './importaScontrino';
 import { Indice } from './ricette';
-import { leggiScontrino } from './scontrini';
+import { chiaveMemoria, leggiScontrino } from './scontrini';
 
 const indice = new Indice(catalogo as Catalogo);
 const ing = (id: string) => indice.ingrediente(id)!;
@@ -77,6 +77,13 @@ describe('proponiRighe e righeDaLettura', () => {
     expect(r.azione).toBe('altro');
   });
 
+  it('una correzione già ricordata dalla famiglia vince, anche su «non è cibo»', () => {
+    const memoria = new Map([[chiaveMemoria('SHOPPER'), 'ing:latte']]);
+    const [r] = proponiRighe([{ id: 'a', riga: { descrizione: 'SHOPPER', prezzo: 0.1 } }], [], indice, memoria);
+    expect(r.ing?.id).toBe(ing('ing:latte').id);
+    expect(r.azione).toBe('casa');
+  });
+
   it('segna come da controllare la riga con il prezzo ricavato dal conto e quella su cui le due letture divergono', () => {
     const s = leggiScontrino(TESTO);
     const secondo = leggiScontrino(TESTO.replace('1,29', '1,20'));
@@ -142,6 +149,16 @@ describe('costruisciImportazione', () => {
     expect(shopper.nuova).toHaveProperty('id');
     expect(shopper.nuova).not.toHaveProperty('lotto_id');
     expect(shopper.nuova).not.toHaveProperty('pezzi');
+  });
+
+  it('ogni riga con un ingrediente porta la chiave della memoria, per ricordarlo la prossima volta', () => {
+    const e = costruisciImportazione(bozza(), nuovoId);
+    if (e.errore !== undefined) throw new Error(e.errore);
+    const [latte] = e.comando.righe as { nuova: Record<string, unknown> }[];
+    expect(latte.nuova.chiave).toBe(chiaveMemoria('LATTE INTERO 1L'));
+    const daCompletare = costruisciImportazione(bozza('COOP\nZUCCHINE   1,80\nTOTALE   1,80'), nuovoId);
+    if (daCompletare.errore !== undefined) throw new Error(daCompletare.errore);
+    expect((daCompletare.comando.righe[0].nuova as Record<string, unknown>).chiave).toBe(chiaveMemoria('ZUCCHINE'));
   });
 
   it('ciò che è fresco (verdura) porta la scadenza stimata dall’app', () => {

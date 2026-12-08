@@ -25,7 +25,7 @@ import { leggiTestata } from './scontrini-testata';
 import type { ScontrinoLetto } from './scontrini-tipi';
 
 export { abbinaRighe, type RigaDaAbbinare, type RigaRipetibile, unisciDescrizioni, unisciRipetute } from './scontrini-abbinamenti';
-export { daOpenFoodFacts, type ProdottoEsterno, quantitaProposta, suggerisciIngrediente } from './scontrini-prodotti';
+export { chiaveMemoria, daOpenFoodFacts, type ProdottoEsterno, quantitaProposta, suggerisciIngrediente } from './scontrini-prodotti';
 export { centesimi, DA_SALTARE, eFineRighe, eIntestazione, FINE_RIGHE, fineRighe, formatoDaDescrizione, IMPORTO, INTESTAZIONE_RIGHE, numero, PEZZI, pulisciLinea, SCONTO } from './scontrini-righe';
 export type { LetturaGeometrica, Pezzo, Riga } from './scontrini-geometria';
 export type { RigaLetta, ScontrinoLetto } from './scontrini-tipi';

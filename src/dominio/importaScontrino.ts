@@ -8,7 +8,7 @@ import { confezioneDa } from './confezioni';
 import type { ControlloLettura } from './doppiaLettura';
 import type { Indice, Ingrediente } from './ricette';
 import { eFresco, type Luogo, stima } from './scadenze';
-import { abbinaRighe, quantitaProposta, type RigaDaAbbinare, type RigaLetta, type ScontrinoLetto, suggerisciIngrediente, unisciDescrizioni, unisciRipetute } from './scontrini';
+import { abbinaRighe, chiaveMemoria, quantitaProposta, type RigaDaAbbinare, type RigaLetta, type ScontrinoLetto, suggerisciIngrediente, unisciDescrizioni, unisciRipetute } from './scontrini';
 import { leggiNumero, leggiQuante, quantitaDa, type Unita, UNITA_BASE } from './unita';
 
 /** Cosa fare di una riga: dare il prezzo a una riga già confermata, metterla in casa, solo spesa, o niente. */
@@ -52,8 +52,8 @@ export interface ProdottoProposto {
   luogo: Luogo;
 }
 
-export function proponiProdotto(riga: RigaLetta, indice: Indice): ProdottoProposto {
-  const ing = suggerisciIngrediente(riga.descrizione, indice) ?? null;
+export function proponiProdotto(riga: RigaLetta, indice: Indice, memoria?: ReadonlyMap<string, string>): ProdottoProposto {
+  const ing = suggerisciIngrediente(riga.descrizione, indice, memoria) ?? null;
   const q = ing ? quantitaProposta(riga, ing) : null;
   return {
     ing,
@@ -72,14 +72,15 @@ export interface RigaDaProporre {
 }
 
 /** Per ogni riga: il prezzo a una riga già spuntata o confermata (niente doppioni in casa), oppure in casa. */
-export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[], indice: Indice): RigaInRevisione[] {
+export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[], indice: Indice, memoria?: ReadonlyMap<string, string>): RigaInRevisione[] {
   const abbinate = abbinaRighe(
     lette.map((x) => x.riga),
     carrello,
     indice,
+    memoria,
   );
   return lette.map(({ id, riga, dubbia }, i) => {
-    const p = proponiProdotto(riga, indice);
+    const p = proponiProdotto(riga, indice, memoria);
     return {
       id,
       descrizione: riga.descrizione,
@@ -123,20 +124,20 @@ export const letturaDiscorde = (r: RigaLetta, concorde: boolean): boolean => !co
  * foto non coincidono, la lettura è incerta o il prezzo è ricavato dal conto), proposte e con le ripetute unite («× 2»).
  * `nuovoId` dà un id a ogni riga; `controllo` è il confronto con la seconda lettura (`confrontaLetture`).
  */
-export function righeDaLettura(s: ScontrinoLetto, controllo: ControlloLettura, carrello: RigaDaAbbinare[], indice: Indice, nuovoId: () => string): RigaInRevisione[] {
+export function righeDaLettura(s: ScontrinoLetto, controllo: ControlloLettura, carrello: RigaDaAbbinare[], indice: Indice, nuovoId: () => string, memoria?: ReadonlyMap<string, string>): RigaInRevisione[] {
   const dubbia = (r: RigaLetta, i: number) =>
     r.corretta ? 'il prezzo è ricavato dal totale, non letto' : controllo.disponibile && letturaDiscorde(r, controllo.righe[i].concorde) ? 'le due letture della foto non coincidono' : rigaIncerta(r) ? 'la foto non si legge bene su questa riga' : undefined;
-  return unisciRipetute(proponiRighe(s.righe.map((riga, i) => ({ id: nuovoId(), riga, dubbia: dubbia(riga, i) })), carrello, indice));
+  return unisciRipetute(proponiRighe(s.righe.map((riga, i) => ({ id: nuovoId(), riga, dubbia: dubbia(riga, i) })), carrello, indice, memoria));
 }
 
 /**
  * Cambiata la data, le righe non toccate (`auto`) si riabbinano con la spesa confermata in quei giorni. Quantità, unità e
  * posto restano quelli già proposti o scritti; cambia solo dove va la riga.
  */
-export function riabbina(righe: RigaInRevisione[], carrello: RigaDaAbbinare[], indice: Indice): RigaInRevisione[] {
+export function riabbina(righe: RigaInRevisione[], carrello: RigaDaAbbinare[], indice: Indice, memoria?: ReadonlyMap<string, string>): RigaInRevisione[] {
   const auto = righe.filter((r) => r.auto);
   if (!auto.length) return righe;
-  const nuove = new Map(proponiRighe(auto.map((r) => ({ id: r.id, riga: { descrizione: r.descrizione, prezzo: leggiNumero(r.euro) ?? 0 } })), carrello, indice).map((r) => [r.id, r]));
+  const nuove = new Map(proponiRighe(auto.map((r) => ({ id: r.id, riga: { descrizione: r.descrizione, prezzo: leggiNumero(r.euro) ?? 0 } })), carrello, indice, memoria).map((r) => [r.id, r]));
   return righe.map((r) => {
     const n = nuove.get(r.id);
     return n ? { ...r, azione: n.azione, ing: r.ing ?? n.ing } : r;
@@ -172,6 +173,12 @@ export type EsitoImportazione =
   /** `mancanti`: i prodotti che entrano in casa senza una misura (si scrive dopo, in «Da completare»); i pezzi comprati, se noti, restano sulla riga. */
   | { errore?: undefined; comando: ComandoImporta; mancanti: string[] };
 
+/** La chiave della memoria per questa riga (se il testo ne dà una): così chi importa l'ingrediente scelto qui lo ricorda la prossima volta. */
+const chiaveDi = (descrizione: string): { chiave: string } | Record<string, never> => {
+  const chiave = chiaveMemoria(descrizione);
+  return chiave ? { chiave } : {};
+};
+
 /**
  * Costruisce il comando di importazione dalla bozza, o dice cosa non va (con la frase da mostrare). `nuovoId` dà gli id
  * delle cose nuove; con lo stesso comando ripetuto il database non fa doppi effetti.
@@ -204,7 +211,7 @@ export function costruisciImportazione(b: BozzaImportazione, nuovoId: () => stri
         const pezzi = leggiQuante(r.quante ?? '');
         if (pezzi === null || !Number.isInteger(pezzi) || pezzi > 999) return { errore: `${r.ing.nome}: scrivi quanti pezzi hai comprato (un numero intero).` };
         mancanti.push(r.ing.nome);
-        pronte.push({ ...base, nuova: { id: nuovoId(), ingrediente_id: r.ing.id, luogo: r.luogo, pezzi } });
+        pronte.push({ ...base, nuova: { id: nuovoId(), ingrediente_id: r.ing.id, luogo: r.luogo, pezzi, ...chiaveDi(r.descrizione) } });
         continue;
       }
       const scritta = { numero: r.numero, unita: r.unita, quante: r.quante ?? '1' };
@@ -223,6 +230,7 @@ export function costruisciImportazione(b: BozzaImportazione, nuovoId: () => stri
           ...(confezione ? { confezione } : {}),
           luogo: r.luogo,
           ...(s ? { data_limite: s.data_limite, tipo_data: 'stimata', fonte_data: 'app', calcolata_il: s.calcolata_il, affidabilita: 'bassa' } : { tipo_data: 'sconosciuta' }),
+          ...chiaveDi(r.descrizione),
         },
       });
     }

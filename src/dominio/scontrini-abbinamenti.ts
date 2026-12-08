@@ -41,11 +41,11 @@ const chiaveRiga = (descrizione: string) => normalizza(descrizione).replace(/[^a
  * 3. la stessa riga ripetuta (due confezioni passate una alla volta) va sulla stessa riga confermata della prima.
  * Ogni riga confermata prende al più una riga diversa; quelle senza abbinamento sono nuove.
  */
-export function abbinaRighe(lette: RigaLetta[], candidate: RigaDaAbbinare[], indice: Indice): (string | null)[] {
+export function abbinaRighe(lette: RigaLetta[], candidate: RigaDaAbbinare[], indice: Indice, memoria?: ReadonlyMap<string, string>): (string | null)[] {
   const usate = new Set<string>();
   const risultato: (string | null)[] = lette.map(() => null);
   const chiavi = lette.map((r) => chiaveRiga(r.descrizione));
-  const suggeriti = lette.map((r) => suggerisciIngrediente(r.descrizione, indice));
+  const suggeriti = lette.map((r) => suggerisciIngrediente(r.descrizione, indice, memoria));
   /** Una riga uguale a una già abbinata la segue, invece di prendere un'altra riga confermata. */
   const ripetuta = (i: number) => chiavi.slice(0, i).includes(chiavi[i]);
   const prendi = (i: number, c: RigaDaAbbinare | undefined) => {

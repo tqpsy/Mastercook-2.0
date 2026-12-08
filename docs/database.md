@@ -169,10 +169,11 @@ La lista è un'intenzione, l'acquisto confermato è un fatto, la casa è lo stat
 ## Comandi della Fase 4: scontrini e codici a barre
 
 Migrazione `20261031000000_scontrini.sql`. Tabelle `scontrino`, `scontrino_riga`, `prodotto`; `acquisto.scontrino_id`.
+Migrazione `20261208090000_memoria_scontrini.sql`: tabella `descrizione_nota`.
 
 | Tipo | Dati |
 |---|---|
-| `importa_scontrino` | `id`, `acquisto_id`, `data`, `negozio?`, `ora?`, `totale?`, `qr?`, `testo?`, `righe: [{id, descrizione, prezzo?, abbina?: acquisto_riga_id, nuova?: {id, ingrediente_id?, quantita?, unita?, pezzi?, lotto_id?, luogo?, date…}}]` → `{abbinate, nuove}` oppure `{gia_importato}` |
+| `importa_scontrino` | `id`, `acquisto_id`, `data`, `negozio?`, `ora?`, `totale?`, `qr?`, `testo?`, `righe: [{id, descrizione, prezzo?, abbina?: acquisto_riga_id, nuova?: {id, ingrediente_id?, quantita?, unita?, pezzi?, lotto_id?, luogo?, chiave?, date…}}]` → `{abbinate, nuove}` oppure `{gia_importato}` |
 | `salva_prodotto` | `id`, `codice` (8–14 cifre), `ingrediente_id`, `nome?`, `quantita?`, `unita?` → `{}` oppure `{aggiornato: id}` |
 
 - Lo scontrino si legge sul telefono (foto con Tesseract, o testo incollato: `src/dominio/scontrini.ts`) e una
@@ -194,6 +195,14 @@ Migrazione `20261031000000_scontrini.sql`. Tabelle `scontrino`, `scontrino_riga`
 - Le righe **nuove** formano un acquisto con fonte `scontrino`; quelle con un ingrediente creano un lotto con origine
   `scontrino` e un movimento di carico (T-ACQ-2). Annullare quell'acquisto funziona come per gli altri.
 - Le righe né abbinate né nuove (sacchetti, righe sbagliate) restano solo sullo scontrino.
+- **Memoria delle correzioni** (`descrizione_nota`, una riga per famiglia per `chiave`): ogni riga nuova con un
+  ingrediente (confermato o corretto a mano nella revisione) ricorda, per il testo letto sullo scontrino
+  (`chiave`, calcolata da `src/dominio/scontrini-prodotti.ts#chiaveMemoria`: le stesse parole con cui l'app
+  indovina), quale ingrediente la persona ha scelto. `suggerisciIngrediente` la consulta prima di indovinare: una
+  scelta già fatta vince sempre, anche sul blocco «non è cibo» o su un'ambiguità che normalmente non si indovina.
+  Correggere di nuovo la stessa descrizione sostituisce la memoria di prima. `chiave` è facoltativo (un'app vecchia
+  non lo manda e la riga si importa come sempre, senza ricordare nulla). Non ancora collegata a una correzione fatta
+  *dopo* l'importazione (`cambia_ingrediente_riga`), solo a quella nella revisione dello scontrino.
 - **Prodotti**: un codice a barre per famiglia, associato a un ingrediente con nome e formato della confezione;
   dal codice si ricorda anche `scheda` (JSON, max 60 kB): valori nutrizionali, ingredienti, allergeni e formato letti da Open Food Facts. Un nuovo salvataggio senza scheda non la cancella. Ingredienti e allergeni valgono solo per quel codice: non si copiano sull'ingrediente né su altri prodotti, nemmeno della stessa marca;
   salvarlo di nuovo lo aggiorna. Per un codice nuovo l'app chiede a Open Food Facts nome e formato (parte solo il

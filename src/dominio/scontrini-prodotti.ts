@@ -16,6 +16,11 @@ export function parole(descrizione: string): string[] {
     .filter((p) => p.length >= 3 && !/\d/.test(p) && !PAROLE_VUOTE.has(p));
 }
 
+/** La chiave della memoria delle correzioni per questa descrizione: le stesse parole con cui si indovina, unite. */
+export function chiaveMemoria(descrizione: string): string {
+  return parole(descrizione).join(' ');
+}
+
 /**
  * Ciò che sullo scontrino non è un alimento né una scorta di casa: sacchetti del banco e shopper, sacchi della
  * spazzatura, abiti, spazzolino e collutorio.
@@ -24,10 +29,19 @@ export function parole(descrizione: string): string[] {
 const NON_ALIMENTO =
   /\b(SHOPPER|SACCHETTO DI CONFEZ\w*|NS SACCHETTO|SACCH\.? ?ORTOFR\w*|SACCHETTO COMPOST\w*|IMMONDIZIA|SPAZZATURA|GONNA|CARDIGAN|MAGLIA|MAGLIETTA|CAMICIA|CAMICETTA|PANTALON\w*|GIACCA|CALZINI|COLLANT|MENTADENT|COLLUTORIO|DENTIFRICIO|TESTINE|SALVASLIP)\b/;
 
-/** L'ingrediente più probabile per una descrizione dello scontrino, o undefined se non c'è un buon candidato. */
-export function suggerisciIngrediente(descrizione: string, indice: Indice): Ingrediente | undefined {
-  if (NON_ALIMENTO.test(descrizione.toUpperCase())) return undefined;
+/**
+ * L'ingrediente più probabile per una descrizione dello scontrino, o undefined se non c'è un buon candidato.
+ * `memoria`: le correzioni già fatte dalla famiglia (chiave → ingrediente_id, da `chiaveMemoria`); una già decisa
+ * vince sempre, anche su «non è cibo» e sull'euristica.
+ */
+export function suggerisciIngrediente(descrizione: string, indice: Indice, memoria?: ReadonlyMap<string, string>): Ingrediente | undefined {
   const p = parole(descrizione);
+  const ricordato = memoria?.get(p.join(' '));
+  if (ricordato) {
+    const ing = indice.ingrediente(ricordato);
+    if (ing) return ing;
+  }
+  if (NON_ALIMENTO.test(descrizione.toUpperCase())) return undefined;
   const tentativi = [p.join(' '), ...p.slice(0, -1).map((x, i) => `${x} ${p[i + 1]}`), ...p, ...p.filter((x) => x.length >= 5).map((x) => x.slice(0, -1))];
   // Quante parole della descrizione ha il nome (o sinonimo) che ne ha di più: «macinato tacchino pollo»
   // è il macinato di pollo o tacchino, non la carne macinata, anche se «macinato» da solo è quella.

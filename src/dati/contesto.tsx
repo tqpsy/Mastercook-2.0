@@ -141,6 +141,7 @@ const TABELLE: Tabella[] = [
   'prodotto',
   'scontrino',
   'scontrino_riga',
+  'descrizione_nota',
   'conferma_pasto',
   'consumo_riga',
   'consumo_lotto',
