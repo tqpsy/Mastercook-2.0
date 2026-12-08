@@ -10,7 +10,7 @@ test('impostazioni: «Aggiorna l’app» ricarica e si torna nell’app', async 
   await creaFamiglia(page, 'Casa Aggiorna');
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   await page.getByRole('heading', { name: 'Questo dispositivo' }).click();
-  await expect(page.getByText(/Versione dell’app \d+ · del /)).toBeVisible();
+  await expect(page.getByText(/Versione dell’app \d+(\.\d+)* · del /)).toBeVisible();
   const ricarica = page.waitForEvent('load');
   await page.getByRole('button', { name: /Aggiorna l’app/ }).click();
   await ricarica;
