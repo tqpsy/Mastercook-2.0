@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import pacchetto from './package.json';
 
 /** Data e ora di questa costruzione: la stessa nella pagina (`__COSTRUITA_IL__`) e in `versione.json`. */
 const costruitaIl = new Date().toISOString();
@@ -17,8 +18,8 @@ export default defineConfig({
       output: { assetFileNames: (asset) => (asset.names?.[0] ?? asset.name ?? '').endsWith('.mjs') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]' },
     },
   },
-  // Data della versione, mostrata in Impostazioni accanto a «Aggiorna l’app».
-  define: { __COSTRUITA_IL__: JSON.stringify(costruitaIl) },
+  // Numero di versione (da package.json) e data della versione, mostrati in Impostazioni accanto a «Aggiorna l’app».
+  define: { __COSTRUITA_IL__: JSON.stringify(costruitaIl), __VERSIONE_PACCHETTO__: JSON.stringify(pacchetto.version) },
   plugins: [
     react(),
     // Il tasto «Aggiorna l’app» chiede al server questa data per capire se la pagina aperta è rimasta indietro
