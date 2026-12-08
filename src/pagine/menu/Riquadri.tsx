@@ -140,6 +140,12 @@ export function RiquadroMenu({
                     {formattaPorzioni(d.porzioni)}
                     {d.eccezioni.length > 0 && ` · ${chiLoMangia(dati, d.eccezioni)}`}
                   </span>
+                  {/* Come in Oggi: la matita dice che il piatto si apre per modificarlo (il bottone è tutto il riquadro). */}
+                  {!cella && (
+                    <span className="matita" aria-hidden>
+                      ✎
+                    </span>
+                  )}
                 </button>
                 {/* I piatti a parte (Sara mangia altro) con la sua sigla: si aprono sulla scheda del piatto.
                     Non in cella, per restare compatti: si vedono aprendo il giorno o il piatto. */}

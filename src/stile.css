@@ -1524,6 +1524,16 @@ div.piatto-riquadro {
   flex: 1;
   min-width: 0;
 }
+.piatto-riquadro:has(> .matita) {
+  position: relative;
+  padding-right: 34px;
+}
+.piatto-riquadro > .matita {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  color: var(--testo-tenue);
+}
 .modifica-piatto {
   all: unset;
   box-sizing: border-box;
@@ -4453,19 +4463,79 @@ details.sezione {
 }
 
 /* Calendario: la settimana solo da guardare (griglia sul tablet, un giorno sopra l'altro sul telefono). */
-.calendario-settimana {
+.calendario-testata {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 4px 0 10px;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: 16px;
+}
+.calendario-titolo-blocco {
+  flex: 1;
+  min-width: 0;
+}
+.calendario-titolo-blocco .sopratitolo {
+  margin: 0;
 }
 .calendario-titolo {
-  flex: 1;
-  margin: 0;
-  text-align: center;
+  margin: 2px 0 0;
   font-family: var(--carattere-titoli);
-  font-size: 1.15rem;
+  font-size: 1.5rem;
   font-weight: 700;
+}
+.calendario-navigazione {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.calendario-navigazione .bottone.tondo {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  flex: none;
+}
+.calendario-navigazione .torna-oggi {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+}
+.calendario-navigazione .torna-oggi:disabled {
+  opacity: 0.4;
+}
+.calendario-navigazione .riempi-vuoti {
+  flex: none;
+  width: auto;
+  min-height: 32px;
+  padding: 0 12px;
+}
+.calendario-orologio {
+  text-align: right;
+  flex: none;
+}
+.calendario-orologio strong {
+  display: block;
+  font-family: var(--carattere-titoli);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.calendario-orologio span {
+  font-size: 0.8rem;
+  color: var(--testo-tenue);
+  text-transform: capitalize;
+}
+/* Colonna delle icone dei pasti: al minimo, così resta più posto ai giorni. */
+.calendario-lettura {
+  --schermo-gutter: 34px;
+}
+.calendario-lettura .settimana-griglia {
+  grid-template-columns: var(--schermo-gutter) repeat(var(--giorni, 7), minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--pasti), auto);
 }
 .pagina-giorno-aperto > .torna {
   margin-bottom: 6px;

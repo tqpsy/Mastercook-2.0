@@ -16,6 +16,21 @@ import { Pasti } from './menu/Pasti';
 import { GiornoMenu } from './menu/GiornoMenu';
 import { Oggi } from './Oggi';
 
+/** L'ora e la data in alto a destra, come nello schermo di sola lettura di prima. */
+function Orologio() {
+  const [ora, setOra] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setOra(new Date()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="calendario-orologio">
+      <strong>{ora.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</strong>
+      <span>{dataLunga(oggi())}</span>
+    </div>
+  );
+}
+
 /**
  * Calendario: la settimana, solo da guardare (griglia sul tablet, un giorno sopra l'altro sul telefono).
  * Si modifica toccando un giorno: si apre a schermo intero, e Indietro torna alla settimana. Oggi ha la
@@ -131,24 +146,27 @@ export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
         </div>
       )}
       <div hidden={aperto}>
-        {/* Ancorata in alto, una casella sola, sempre uguale: «Oggi», «Riempi i vuoti» (Antonino) e «⋯», collegati tra loro. */}
-        <div className={`riga comandi-menu${largo ? ' largo' : ''}`}>
-          {tornaOggi}
-          {riempi}
-          <span className="cresce" />
-          {altreAzioni}
-        </div>
+        <header className="calendario-testata">
+          <div className="calendario-titolo-blocco">
+            <p className="sopratitolo">Calendario</p>
+            <h2 className="calendario-titolo">Settimana {nomeSettimana(lun)}</h2>
+            {/* Sotto il titolo (mai accanto): così la settimana a cavallo tra due mesi, più lunga, non si tronca sul telefono stretto. */}
+            <div className="calendario-navigazione">
+              <button className="bottone piccolo tondo" aria-label="Settimana precedente" onClick={() => setLun(piuGiorni(lun, -7))}>
+                <Icona nome="indietro" grandezza={16} />
+              </button>
+              {tornaOggi}
+              <button className="bottone piccolo tondo" aria-label="Settimana successiva" onClick={() => setLun(piuGiorni(lun, 7))}>
+                <Icona nome="avanti" grandezza={16} />
+              </button>
+              {riempi}
+              {altreAzioni}
+            </div>
+          </div>
+          <Orologio />
+        </header>
 
         <div className="calendario-lettura" {...scorrimento}>
-          <div className="calendario-settimana">
-            <button className="bottone piccolo tondo" aria-label="Settimana precedente" onClick={() => setLun(piuGiorni(lun, -7))}>
-              <Icona nome="indietro" grandezza={16} />
-            </button>
-            <h2 className="calendario-titolo">Settimana {nomeSettimana(lun)}</h2>
-            <button className="bottone piccolo tondo" aria-label="Settimana successiva" onClick={() => setLun(piuGiorni(lun, 7))}>
-              <Icona nome="avanti" grandezza={16} />
-            </button>
-          </div>
           {largo ? (
             <div className="area-scorrevole">
               <SettimanaGriglia
