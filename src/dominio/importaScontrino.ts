@@ -84,7 +84,9 @@ export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[]
       id,
       descrizione: riga.descrizione,
       euro: riga.senzaPrezzo ? '' : testoEuro(riga.prezzo),
-      azione: abbinate[i] ? `abbina:${abbinate[i]}` : p.ing ? 'casa' : 'altro',
+      // Il reparto «casa» (carta igienica, detersivi, igiene personale) non è cibo: si riconosce per compilare i campi se
+      // la persona lo sceglie a mano, ma di scontrino in scontrino non deve finire da solo nell'inventario della cucina.
+      azione: abbinate[i] ? `abbina:${abbinate[i]}` : p.ing && p.ing.reparto !== 'casa' ? 'casa' : 'altro',
       ing: p.ing,
       numero: p.numero,
       unita: p.unita,

@@ -71,6 +71,12 @@ describe('proponiRighe e righeDaLettura', () => {
     expect(r.azione).toBe('abbina:riga-latte');
   });
 
+  it('un prodotto per la casa (carta igienica, detersivi…) si riconosce ma non è cibo: solo spesa, non in casa', () => {
+    const [r] = proponiRighe([{ id: 'a', riga: { descrizione: 'CARTA IGIENICA 4 ROTOLI', prezzo: 2.5 } }], [], indice);
+    expect(r.ing?.id).toBe(ing('ing:carta_igienica').id);
+    expect(r.azione).toBe('altro');
+  });
+
   it('segna come da controllare la riga con il prezzo ricavato dal conto e quella su cui le due letture divergono', () => {
     const s = leggiScontrino(TESTO);
     const secondo = leggiScontrino(TESTO.replace('1,29', '1,20'));
