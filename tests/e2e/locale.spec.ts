@@ -30,6 +30,8 @@ test('solo su questo telefono: i dati restano qui e il server non ne sa nulla', 
 
   // Dopo la ricarica la famiglia e il piatto ci sono ancora.
   await page.reload();
+  await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 60_000 });
+  await scegliGiorno(page, oggi());
   await expect(page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toBeVisible({ timeout: 60_000 });
 
   await page.getByRole('button', { name: 'Impostazioni' }).click();

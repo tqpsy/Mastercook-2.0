@@ -23,6 +23,7 @@ import { ICONA_ESITO, motiviInBreve, type PiattoAperto, RicettaDelPiatto } from 
 import { useDatiSpesa } from './Spesa';
 import { NuovoPiatto } from './menu/NuovoPiatto';
 import { SchedaOspiti } from './menu/ChiMangia';
+import { SchedaPiatto } from './menu/SchedaPiatto';
 import { RaccoltaGiorno } from './menu/RaccoltaGiorno';
 
 const titoloDi = (indice: Indice, p: PortataMenu) => (p.ricetta_id ? indice.perId.get(p.ricetta_id)?.titolo : null) ?? p.testo ?? 'Piatto';
@@ -175,7 +176,8 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
   /** Il pasto di cui è aperto il dettaglio (conferme piatto per piatto, porzioni, avvisi, foto). */
   const [pastoAperto, setPastoAperto] = useState<string | null>(null);
   /** Il pasto di oggi a cui si sta aggiungendo un piatto, e quello di cui si scelgono gli ospiti. */
-  const [nuovo, setNuovo] = useState<string | null>(null);
+  const [nuovo, setNuovo] = useState<{ categoria: string; per?: string[] } | null>(null);
+  const [modifica, setModifica] = useState<string | null>(null);
   const [ospiti, setOspiti] = useState<string | null>(null);
   const adesso = new Date();
   const diOggi = dati.portate.filter((p) => p.data === giorno);
@@ -194,6 +196,7 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
 
   const sigle = sigleDi(dati.persone);
   const iEvidenza = evidenza ? pasti.indexOf(evidenza) : -1;
+  const modificaAperta = modifica ? dati.portate.find((p) => p.id === modifica) : undefined;
   const dettaglio = pasti.find((c) => c.valore === pastoAperto);
 
   return (
@@ -295,7 +298,8 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
               apriDettaglio={() => setPastoAperto(c.valore)}
               segna={setSegnati}
               pronti={pronti}
-              aggiungi={() => setNuovo(c.valore)}
+              aggiungi={() => setNuovo({ categoria: c.valore })}
+              modifica={setModifica}
             />
           ))
         )}
@@ -402,11 +406,28 @@ export function Oggi({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
           indice={indice}
           dati={dati}
           data={giorno}
-          categoria={nuovo}
+          categoria={nuovo.categoria}
+          per={nuovo.per}
           chiudi={() => setNuovo(null)}
           apriOspiti={() => {
-            setOspiti(nuovo);
+            setOspiti(nuovo.categoria);
             setNuovo(null);
+          }}
+        />
+      )}
+      {indice && modificaAperta && (
+        <SchedaPiatto
+          indice={indice}
+          dati={dati}
+          portata={modificaAperta}
+          chiudi={() => setModifica(null)}
+          apriOspiti={() => {
+            setOspiti(modificaAperta.categoria);
+            setModifica(null);
+          }}
+          apriNuovo={(per) => {
+            setNuovo({ categoria: modificaAperta.categoria, per });
+            setModifica(null);
           }}
         />
       )}
@@ -439,6 +460,8 @@ interface RigaRiquadro {
   /** «Ricetta per Sara: …» per i piatti a parte. */
   perChi?: string;
   nota?: string;
+  /** Il piatto del menu (non i piatti a parte): quello che si apre per modificarlo. */
+  portata?: string;
 }
 
 /**
@@ -459,6 +482,7 @@ function Riquadro({
   segna,
   pronti,
   aggiungi,
+  modifica,
 }: {
   indice: Indice;
   dati: DatiMenu;
@@ -473,6 +497,7 @@ function Riquadro({
   segna: (portate: string[]) => void;
   pronti: Map<string, unknown>;
   aggiungi: () => void;
+  modifica: (portata: string) => void;
 }) {
   const fatte = portate.filter((p) => attive.has(p.id));
   const fatto = portate.length > 0 && fatte.length === portate.length;
@@ -486,6 +511,7 @@ function Riquadro({
     const ospiti = dati.ospiti.find((o) => o.data === p.data && o.categoria === p.categoria && o.adulti + o.bambini > 0);
     righe.push({
       chiave: p.id,
+      portata: p.id,
       titolo: d.titolo,
       ricetta,
       porzioni: mezze(d.porzioni + d.dopo),
@@ -559,6 +585,11 @@ function Riquadro({
                   </button>
                 ) : (
                   <div className="piatto-riquadro">{dentro}</div>
+                )}
+                {r.portata && (
+                  <button className="link" aria-label={`Apri ${r.titolo}`} onClick={() => modifica(r.portata!)}>
+                    Modifica
+                  </button>
                 )}
               </li>
             );
