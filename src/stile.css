@@ -4635,8 +4635,3 @@ details.sezione {
   white-space: nowrap;
 }
 
-.schermo-dettaglio {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}

@@ -1,7 +1,8 @@
 /**
- * Modalità schermo: il logo apre la settimana a tutto schermo e in sola lettura; il logo dentro, toccato di
- * nuovo, torna alla modifica. Un tocco su un giorno apre le sue ricette; Indietro del telefono, solo lì,
- * torna alla settimana restando a tutto schermo (mai uscendone per sbaglio mentre si legge).
+ * Modalità schermo: il logo apre la settimana a tutto schermo, solo da guardare; il logo dentro, toccato di
+ * nuovo, torna alla modifica. Un tocco su un giorno apre il suo foglio modificabile, lo stesso del Menu:
+ * si aggiungono o cambiano i piatti senza uscire dalla modalità schermo. Indietro del telefono, solo lì,
+ * torna alla settimana restando a tutto schermo (mai uscendone per sbaglio).
  */
 import { expect, type Page, test } from '@playwright/test';
 import { dataLunga, lunedi, nomeSettimana } from '../../src/dominio/menu';
@@ -22,37 +23,44 @@ async function carbonaraStaseraPerCena(page: Page) {
   await salvato(page);
 }
 
-test('il logo entra ed esce dalla modalità schermo; la settimana si vede, sola lettura', async ({ browser }, info) => {
+test('il logo entra ed esce dalla modalità schermo; la settimana si vede, un giorno si apre e si modifica da lì', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Schermo');
   await carbonaraStaseraPerCena(page);
 
-  const entra = page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo, in sola lettura' });
+  const entra = page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo' });
   await entra.click();
 
   const schermo = page.getByRole('dialog', { name: 'Modalità schermo: la settimana' });
   await expect(schermo).toBeVisible();
   await expect(schermo).toContainText(CARBONARA);
-  // Sola lettura: niente «+ Aggiungi» né altri comandi di modifica dentro la modalità schermo.
+  // La settimana si vede solo da guardare: niente «+ Aggiungi» finché non si apre un giorno.
   await expect(schermo.getByRole('button', { name: /Aggiungi/ })).toHaveCount(0);
 
   // Il tasto Indietro, sulla settimana, non chiude la modalità schermo.
   await indietro(page);
   await expect(schermo).toBeVisible();
 
-  // Un tocco sul giorno di oggi: si apre il dettaglio con le ricette (sul tablet è la testata della
-  // griglia, sul telefono la scheda del giorno intera: in entrambi un bottone «Apri <giorno>» solo).
+  // Un tocco sul giorno di oggi apre il suo foglio modificabile (sul tablet è la testata della griglia, sul
+  // telefono la scheda del giorno intera: in entrambi un bottone «Apri <giorno>» solo).
   const giornoOggi = schermo.getByRole('button', { name: new RegExp(`^Apri ${dataLunga(oggi())}`) });
   await giornoOggi.click();
-  const dettaglio = page.getByRole('dialog', { name: dataLunga(oggi()) });
-  await expect(dettaglio).toBeVisible();
-  await expect(dettaglio).toContainText(CARBONARA);
-  await expect(dettaglio).toContainText('Oggi · sola lettura');
+  const foglio = page.getByRole('dialog', { name: dataLunga(oggi()), exact: true });
+  await expect(foglio).toBeVisible();
+  await expect(foglio).toContainText(CARBONARA);
+  // Modificabile come nel Menu: un pasto ancora vuoto ha il suo «+ Aggiungi».
+  await expect(foglio.getByRole('button', { name: /^Aggiungi a /i })).not.toHaveCount(0);
 
-  // Indietro chiude solo il dettaglio: si resta nella modalità schermo.
+  // Il piatto si apre per modificarlo, senza uscire dalla modalità schermo.
+  await foglio.getByRole('button', { name: `Apri ${CARBONARA}` }).click();
+  const scheda = page.getByRole('dialog', { name: CARBONARA, exact: true });
+  await expect(scheda).toBeVisible();
+  await scheda.getByRole('button', { name: 'Chiudi' }).click();
+
+  // Indietro chiude solo il foglio del giorno: si resta nella modalità schermo.
   await indietro(page);
-  await expect(dettaglio).toHaveCount(0);
+  await expect(foglio).toHaveCount(0);
   await expect(schermo).toBeVisible();
 
   // Il logo dentro la modalità schermo torna alla modifica.
@@ -68,7 +76,7 @@ test('nella modalità schermo si va avanti e indietro di settimana, restando a t
   await creaFamiglia(page, 'Casa Schermo Settimane');
   await carbonaraStaseraPerCena(page);
 
-  await page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo, in sola lettura' }).click();
+  await page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo' }).click();
   const schermo = page.getByRole('dialog', { name: 'Modalità schermo: la settimana' });
   const lun = lunedi(oggi());
   await expect(schermo).toContainText(CARBONARA);
@@ -109,7 +117,7 @@ test('la raccolta differenziata di oggi, se impostata in Impostazioni, si vede n
   await foglio.getByRole('button', { name: oggiNome, exact: true }).click();
   await foglio.getByRole('button', { name: 'Aggiungi questa regola' }).click();
 
-  await page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo, in sola lettura' }).click();
+  await page.getByRole('button', { name: 'Modalità schermo: la settimana a tutto schermo' }).click();
   const schermo = page.getByRole('dialog', { name: 'Modalità schermo: la settimana' });
   await expect(schermo.getByLabel(new RegExp(`Raccolta ${dataLunga(oggi())}: Organico`))).toBeVisible();
 });
