@@ -1,7 +1,7 @@
 {
   "name": "mastercook-2",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Mastercook 2.0: pasti, spesa, casa e scadenze della famiglia",
   "scripts": {

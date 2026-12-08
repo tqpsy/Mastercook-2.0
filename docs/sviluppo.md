@@ -41,6 +41,12 @@ pg_ctl -D /tmp/pg/data -l /tmp/pg/log -o "-p 54329 -k /tmp/pg" start
 `npm run test:e2e` avvia un server di prova (porta 14400, sotto le porte che Linux usa per le connessioni in uscita) e l'app (porta 5173) e prova telefono e tablet.
 Se le porte sono occupate: `MC_PORTA_SERVER=54410 MC_PORTA_APP=5183 npm run test:e2e`.
 
+## Versione
+
+`version` in `package.json` parte da `1.0.0`. Ogni PR pubblicata (mergiata) su `main` alza il numero di patch
+(`1.0.0` → `1.0.1` → `1.0.2`, ...). Il passaggio a una versione minore o major (`1.1.0`, `2.0.0`, ...) non è
+automatico: lo decide Luca a mano, quando lo ritiene opportuno.
+
 ## Librerie caricate solo quando servono
 
 | Libreria | Perché | Cosa scarica |
