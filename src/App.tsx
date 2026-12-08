@@ -314,7 +314,22 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   useEffect(() => {
     schedaCorrente.current = scheda;
   }, [scheda]);
+  // Cambiando scheda la barra torna sempre visibile (aggiustamento dello stato durante il disegno, come da documentazione React).
+  const [schedaVista, setSchedaVista] = useState(scheda);
+  if (schedaVista !== scheda) {
+    setSchedaVista(scheda);
+    setGiuPer(null);
+  }
   const barraGiu = giuPer === scheda;
+  // Il focus segue il tasto che compare: chiudendo o riaprendo la barra non resta sul tasto sparito.
+  const apriBarraRef = useRef<HTMLButtonElement>(null);
+  const chiudiBarraRef = useRef<HTMLButtonElement>(null);
+  const cambioBarra = useRef(false);
+  useEffect(() => {
+    if (!cambioBarra.current) return;
+    cambioBarra.current = false;
+    (barraChiusa ? apriBarraRef.current : chiudiBarraRef.current)?.focus();
+  }, [barraChiusa]);
   useEffect(() => {
     scrivi(CHIAVE_BARRA_CHIUSA, barraChiusaScelta ? true : null);
   }, [barraChiusaScelta]);
@@ -434,7 +449,11 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
         )}
       </main>
       {barraChiusa && (
-        <button className="apri-barra" aria-label="Mostra la barra delle schede" aria-expanded="false" aria-controls="barra-schede" onClick={() => setBarraChiusa(false)}>
+        <button className="apri-barra" aria-label="Mostra la barra delle schede" aria-expanded="false" aria-controls="barra-schede" onClick={() => {
+            cambioBarra.current = true;
+            setBarraChiusa(false);
+          }}
+          ref={apriBarraRef}>
           ›
         </button>
       )}
@@ -486,7 +505,10 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
             Stato del salvataggio: {statoBreve.testo}
           </span>
         </button>
-        <button className="chiudi-barra" aria-label="Nascondi la barra delle schede" aria-expanded="true" aria-controls="barra-schede" onClick={() => setBarraChiusa(true)}>
+        <button className="chiudi-barra" ref={chiudiBarraRef} aria-label="Nascondi la barra delle schede" aria-expanded="true" aria-controls="barra-schede" onClick={() => {
+            cambioBarra.current = true;
+            setBarraChiusa(true);
+          }}>
           <span className="icona" aria-hidden>
             ‹
           </span>

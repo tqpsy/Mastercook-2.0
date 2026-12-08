@@ -830,6 +830,9 @@ details > summary {
     padding: 0 2px;
     font-size: 0.72rem;
   }
+  .schede button[aria-current='page'] {
+    font-weight: 500;
+  }
 }
 @media (max-width: 400px) {
   .schede button {
@@ -1204,7 +1207,7 @@ button.etichetta {
   .apri-barra {
     display: block;
     position: fixed;
-    left: 0;
+    left: env(safe-area-inset-left, 0px);
     top: 50%;
     z-index: 6;
     transform: translateY(-50%);
@@ -4731,7 +4734,8 @@ details.sezione {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .tipo-raccolta-cella {
   display: inline-flex;

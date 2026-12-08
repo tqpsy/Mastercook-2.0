@@ -129,5 +129,13 @@ test('la barra delle schede è a scomparsa: sul tablet si chiude e si riapre dal
     await expect(barra).not.toBeInViewport();
     await page.evaluate(() => window.scrollTo(0, 400));
     await expect(barra).toBeInViewport();
+    // Scesa la barra, cambiando scheda e tornando indietro non resta nascosta e inattiva.
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await expect(barra).not.toBeInViewport();
+    // (il tocco arriva dal codice: a barra nascosta non c'è nulla da toccare con il dito)
+    await page.locator('nav.schede button', { hasText: /^Casa$/ }).dispatchEvent('click');
+    await page.locator('nav.schede button', { hasText: /^Calendario$/ }).dispatchEvent('click');
+    await expect(barra).toBeInViewport();
+    await expect(barra.getByRole('button', { name: 'Casa', exact: true })).toBeEnabled();
   }
 });
