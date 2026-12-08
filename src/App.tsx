@@ -279,7 +279,7 @@ function useAvvisi(): Partial<Record<Scheda, { n: number; testo: string }>> {
 
 function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famiglia: string) => void }) {
   const [scheda, setScheda] = useState<Scheda>('menu');
-  // Modalità schermo: solo la settimana, a tutto schermo e in sola lettura (tablet in cucina, o telefono).
+  // Modalità schermo: solo la settimana, a tutto schermo (tablet in cucina, o telefono).
   // Non è un passo della cronologia apposta: si entra ed esce solo toccando il logo, mai con Indietro.
   // Se questo dispositivo ha «apri sempre in modalità schermo» (Impostazioni), si parte da lì a ogni avvio,
   // qualunque fosse lo stato lasciato dall'ultima volta.
@@ -416,7 +416,7 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
       </main>
       {schermo && <ModalitaSchermo esci={() => attivaSchermo(false)} />}
       <nav className="schede" aria-label="Schede">
-        <button className="logo-barra" aria-label="Modalità schermo: la settimana a tutto schermo, in sola lettura" onClick={() => attivaSchermo(true)}>
+        <button className="logo-barra" aria-label="Modalità schermo: la settimana a tutto schermo" onClick={() => attivaSchermo(true)}>
           <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
         </button>
         {/* Il nome della famiglia: solo spazio per vederlo nella barra laterale (tablet, telefono girato). */}

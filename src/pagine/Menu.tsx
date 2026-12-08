@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { righeAttive, useFamiglia, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
-import { type CategoriaPasto, dataLunga, giorniDellaSettimana, lunedi, ospitiDel, ripetiSettimana } from '../dominio/menu';
+import { type CategoriaPasto, giorniDellaSettimana, lunedi, ripetiSettimana } from '../dominio/menu';
 import { raccoltaDa } from '../dominio/raccolta';
 import { ProponiSettimana } from './Proposte';
 import { FacciaAntonino } from './Antonino';
@@ -14,7 +14,7 @@ import { NuovoPiatto } from './menu/NuovoPiatto';
 import { SchedaPiatto } from './menu/SchedaPiatto';
 import { SchedaOspiti } from './menu/ChiMangia';
 import { Pasti } from './menu/Pasti';
-import { Foglio } from '../ui/Foglio';
+import { FoglioGiorno } from './menu/FoglioGiorno';
 
 export function Menu() {
   const vista = useVista();
@@ -142,39 +142,6 @@ export function Menu() {
       <FacciaAntonino piccola /> Riempi i vuoti
     </button>
   );
-  /** Il contenuto della finestra di un giorno: come «Oggi», ma per il giorno toccato in cima alla griglia. */
-  const dettaglioGiorno = (g: string) => {
-    const daRiempire = categorie.filter((c) => !piatti(g, c.valore).length).length;
-    const ospitiDelGiorno = categorie.map((c) => ({ c, o: ospitiDel(dati.ospiti, g, c.valore) })).filter((x) => x.o);
-    // Tablet: i pasti in una riga (le merende più strette) e l'ultimo, la cena, largo sotto.
-    const colonne = largo
-      ? categorie
-          .slice(0, -1)
-          .map((c) => (c.valore === 'merenda' || c.valore === 'spuntino' ? 'minmax(0, 1fr)' : 'minmax(0, 1.5fr)'))
-          .join(' ')
-      : undefined;
-    return (
-      <>
-        {(daRiempire > 0 || ospitiDelGiorno.length > 0) && (
-          <div className="riga" style={{ flexWrap: 'wrap', marginBottom: 10 }}>
-            {daRiempire > 0 && g >= giorno && <span className="etichetta da-riempire">{daRiempire === 1 ? '1 pasto da riempire' : `${daRiempire} pasti da riempire`}</span>}
-            {ospitiDelGiorno.map(({ c, o }) => (
-              <span key={c.valore} className="etichetta ospiti-giorno">
-                👥 {o!.adulti + o!.bambini} ospiti a {c.nome.toLowerCase()}
-              </span>
-            ))}
-          </div>
-        )}
-        <div
-          className={`riquadri${largo ? ' riquadri-menu-largo' : categorie.length >= 5 ? ' fitto' : ''}`}
-          style={colonne && categorie.length > 1 ? { gridTemplateColumns: colonne } : undefined}
-        >
-          {categorie.map((c) => riquadro(g, c))}
-        </div>
-      </>
-    );
-  };
-
   return (
     <>
       {/* Ancorata in alto, una casella sola, sempre uguale: «Oggi», «Riempi i vuoti» (Antonino) e «⋯», collegati tra loro. */}
@@ -235,9 +202,7 @@ export function Menu() {
         />
       )}
       {giornoAperto && (
-        <Foglio titolo={dataLunga(giornoAperto)} chiudi={() => setGiornoAperto(null)}>
-          {dettaglioGiorno(giornoAperto)}
-        </Foglio>
+        <FoglioGiorno giorno={giornoAperto} oggiData={giorno} indice={indice} dati={dati} categorie={categorie} largo={largo} chiudi={() => setGiornoAperto(null)} />
       )}
       {ospiti && <SchedaOspiti dati={dati} {...ospiti} chiudi={() => setOspiti(null)} />}
       {pasti && <Pasti categorie={dati.categorie} chiudi={() => setPasti(false)} />}
