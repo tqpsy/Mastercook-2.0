@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { dataLunga, lunedi } from '../../src/dominio/menu';
 import { oggi, piuGiorni } from '../../src/dominio/scadenze';
-import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, scegliGiorno, scorri, sql, vaiAllaSettimanaDi } from './aiuti';
+import { aggiungiPersona, apri, apriOggi, creaFamiglia, nuovoUtente, scegliGiorno, scorri, sql, vaiAllaSettimanaDi } from './aiuti';
 
 test('menu: un piatto per cena, Sara mangia altro, nessun movimento in casa', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
@@ -59,7 +59,7 @@ test('menu: un piatto per cena, Sara mangia altro, nessun movimento in casa', as
   expect(r).toEqual({ portate: 2, eccezioni: 'non_mangia:-,non_mangia:-', movimenti: 0 });
 
   // Oggi: la cena con i due piatti, ognuno per chi lo mangia, e le ricette che si aprono con un tocco.
-  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  await apriOggi(page);
   const cena = page.getByRole('region', { name: 'Oggi si mangia' }).getByRole('region', { name: 'Cena' });
   await expect(cena.getByText('Spaghetti alla carbonara')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Colazione' })).toContainText('Niente in menu');
@@ -161,7 +161,7 @@ test('colazione fissa: ogni giorno da oggi, cambiata da un giorno in poi, poi fe
     [luca.id, dopodomani],
   );
   await scegliGiorno(page, dopodomani);
-  const fogliaDopodomani = page.getByRole('dialog', { name: dataLunga(dopodomani) });
+  const fogliaDopodomani = page.getByRole('dialog', { name: dataLunga(dopodomani), exact: true });
   await fogliaDopodomani.getByRole('button', { name: 'Apri Latte e caffè' }).click();
   const scheda = page.getByRole('dialog', { name: 'Latte e caffè' });
   await expect(scheda).toContainText(dataLunga(dopodomani));
@@ -176,12 +176,13 @@ test('colazione fissa: ogni giorno da oggi, cambiata da un giorno in poi, poi fe
   expect((await sql<{ id: string }>(`select id from portata where id = $1 and testo = 'Cappuccino' and eliminato_il is null`, [id])).length).toBe(1);
 
   // Togliere la spunta oggi ferma il latte e caffè dal giorno dopo: quello di oggi resta.
-  // (il piatto nel frattempo è stato rinominato: non si cerca più per nome «Latte e caffè» ma per l'ultimo foglio apparso).
+  // Il piatto di oggi si modifica dalla griglia (il foglio di oggi è per leggere e confermare, non per cambiare
+  // il piano): tra oggi e domani c'è ancora lo stesso nome «Latte e caffè» (rinominato solo da dopodomani), quindi
+  // si prende il primo, cioè oggi.
   await page.getByRole('dialog').last().getByRole('button', { name: 'Chiudi' }).click();
   await fogliaDopodomani.getByRole('button', { name: 'Chiudi' }).click();
-  await scegliGiorno(page, oggi());
-  const fogliaOggi = page.getByRole('dialog', { name: dataLunga(oggi()) });
-  await fogliaOggi.getByRole('button', { name: 'Apri Latte e caffè' }).click();
+  await vaiAllaSettimanaDi(page, oggi());
+  await page.getByRole('button', { name: 'Apri Latte e caffè' }).first().click();
   const diOggi = page.getByRole('dialog', { name: 'Latte e caffè' });
   page.once('dialog', (d) => void d.accept());
   await diOggi.getByRole('checkbox', { name: '🔁 Ogni giorno, da questo giorno in poi' }).click();
@@ -213,12 +214,12 @@ test('torta che dura più giorni: avanzo domani, la conferma la mette in casa', 
   await page.getByRole('button', { name: 'Chiudi' }).click();
   if (lunedi(domani) === lunedi(oggi())) {
     await scegliGiorno(page, domani);
-    const fogliaDomani = page.getByRole('dialog', { name: dataLunga(domani) });
+    const fogliaDomani = page.getByRole('dialog', { name: dataLunga(domani), exact: true });
     await expect(fogliaDomani.getByRole('button', { name: 'Apri Torta di mele' })).toContainText('avanzo');
     await fogliaDomani.getByRole('button', { name: 'Chiudi' }).click();
   }
 
-  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  await apriOggi(page);
   await page.getByRole('button', { name: 'Mangiato come previsto: Torta di mele' }).click();
   // Le porzioni messe nel menu di domani sono già proposte come avanzo.
   const avanzi = page.getByRole('dialog', { name: 'È avanzato qualcosa?' });
@@ -459,8 +460,8 @@ test('menu: il ricettario nella scheda del piatto apre la ricetta da leggere', a
   if (info.project.name === 'telefono') await page.screenshot({ path: 'test-results/ricettario-scheda.png' });
   await scheda.getByRole('button', { name: 'Chiudi' }).click();
 
-  // In Oggi, nei dettagli del pasto, il piatto mostra il ricettario e si apre con un tocco.
-  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  // Nel foglio di oggi, nei dettagli del pasto, il piatto mostra il ricettario e si apre con un tocco.
+  await apriOggi(page);
   await page.getByRole('button', { name: /Dettagli di pranzo/ }).click();
   const dettaglio = page.getByRole('dialog', { name: 'Pranzo di oggi' });
   await expect(dettaglio.locator('.ricettario-piatto')).toBeVisible();

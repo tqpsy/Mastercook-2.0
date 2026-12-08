@@ -13,10 +13,11 @@ import { CellaRaccolta, RiquadroMenu, SettimanaGriglia } from './menu/Riquadri';
 import { NuovoPiatto } from './menu/NuovoPiatto';
 import { SchedaPiatto } from './menu/SchedaPiatto';
 import { SchedaOspiti } from './menu/ChiMangia';
+import { Giorno } from './menu/Giorno';
 import { Pasti } from './menu/Pasti';
 import { Foglio } from '../ui/Foglio';
 
-export function Menu() {
+export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
   const vista = useVista();
   const indice = useIndice(vista);
   const dati = useDatiMenu(vista);
@@ -29,8 +30,9 @@ export function Menu() {
   // Il giorno in evidenza nella griglia (di solito oggi): sul telefono è anche quello a cui scorre la settimana.
   const [scelto, setScelto] = useState(giorno);
   const [altro, setAltro] = useState(false);
-  // Il giorno aperto nella sua finestra (toccando il numero del giorno in cima alla griglia).
-  const [giornoAperto, setGiornoAperto] = useState<string | null>(null);
+  // Il giorno aperto nella sua finestra (toccando il numero del giorno in cima alla griglia): si parte già
+  // con oggi aperto, così chi vuole solo «cosa mangio oggi» non deve nemmeno toccare la griglia.
+  const [giornoAperto, setGiornoAperto] = useState<string | null>(giorno);
   const [nuova, setNuova] = useState<{
     data: string;
     categoria: string;
@@ -236,7 +238,7 @@ export function Menu() {
       )}
       {giornoAperto && (
         <Foglio titolo={dataLunga(giornoAperto)} chiudi={() => setGiornoAperto(null)}>
-          {dettaglioGiorno(giornoAperto)}
+          {giornoAperto <= giorno ? <Giorno giorno={giornoAperto} aggiungi={(categoria) => aggiungi(giornoAperto, categoria)} vai={vai} /> : dettaglioGiorno(giornoAperto)}
         </Foglio>
       )}
       {ospiti && <SchedaOspiti dati={dati} {...ospiti} chiudi={() => setOspiti(null)} />}
