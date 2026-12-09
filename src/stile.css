@@ -1284,6 +1284,11 @@ button.etichetta {
     width: 100%;
     margin-left: 0;
   }
+  /* Logo e icone (24 px) lasciano 4 px per lato nella striscia: niente contro il bordo. */
+  .schede.chiusa .logo-barra img {
+    width: 24px;
+    height: 24px;
+  }
   /* Il nome della famiglia non si vede, ma tiene il suo spazio. */
   .schede.chiusa .nome-famiglia-attiva {
     visibility: hidden;
@@ -1297,8 +1302,16 @@ button.etichetta {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* Il numero degli avvisi sta dentro la striscia, con almeno 4 px di margine dal bordo. */
   .schede.chiusa .contatore {
-    right: -4px;
+    top: -9px;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 8px;
+    line-height: 16px;
+    font-size: 0.65rem;
   }
   /* Il tasto che riapre la barra sta a metà dello spazio libero tra le schede e Impostazioni (che non si muove). */
   .schede .apri-barra {
