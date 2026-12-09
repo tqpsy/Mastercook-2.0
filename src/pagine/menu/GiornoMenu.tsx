@@ -52,10 +52,19 @@ export function GiornoMenu({
       <h2 className="titolo-grande" style={{ textTransform: 'capitalize' }}>
         {dataLunga(giorno)}
       </h2>
-      <RaccoltaGiorno giorno={giorno} calendario={raccolta} />
-      {(daRiempire > 0 || ospitiDelGiorno.length > 0) && (
+      {/* Raccolta e pasti da riempire stanno sulla stessa riga: due schede affiancate, con lo stesso stile. */}
+      {(raccolta.regole.length > 0 || (daRiempire > 0 && giorno >= oggiData)) && (
+        <div className="giorno-info">
+          <RaccoltaGiorno giorno={giorno} calendario={raccolta} />
+          {daRiempire > 0 && giorno >= oggiData && (
+            <section className="scheda oggi-raccolta da-riempire-giorno" aria-label="Pasti da riempire">
+              <p style={{ margin: 0 }}>{daRiempire === 1 ? '1 pasto da riempire' : `${daRiempire} pasti da riempire`}</p>
+            </section>
+          )}
+        </div>
+      )}
+      {ospitiDelGiorno.length > 0 && (
         <div className="riga" style={{ flexWrap: 'wrap', marginBottom: 10 }}>
-          {daRiempire > 0 && giorno >= oggiData && <span className="etichetta da-riempire">{daRiempire === 1 ? '1 pasto da riempire' : `${daRiempire} pasti da riempire`}</span>}
           {ospitiDelGiorno.map(({ c, o }) => (
             <span key={c.valore} className="etichetta ospiti-giorno">
               👥 {o!.adulti + o!.bambini} ospiti a {c.nome.toLowerCase()}

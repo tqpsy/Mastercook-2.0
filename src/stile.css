@@ -4943,3 +4943,30 @@ details.sezione {
     font-size: 1.75rem;
   }
 }
+
+/* Pagina del giorno: raccolta e pasti da riempire sulla stessa riga, due schede affiancate. */
+.giorno-info {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+.giorno-info > .scheda {
+  margin: 0;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+}
+.giorno-info > .oggi-raccolta:not(.da-riempire-giorno) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.giorno-info > .da-riempire-giorno {
+  flex: none;
+}
+/* Sul telefono non c'è posto per «Raccolta:»: bastano le icone colorate con il nome. */
+@media (max-width: 700px) {
+  .giorno-info .prefisso-raccolta {
+    display: none;
+  }
+}

@@ -11,7 +11,7 @@ export function RaccoltaGiorno({ giorno, calendario }: { giorno: string; calenda
       <p style={{ margin: 0 }}>
         {tipi.length ? (
           <>
-            Raccolta:{' '}
+            <span className="prefisso-raccolta">Raccolta: </span>
             {tipi.map((t, i) => (
               <span key={t}>
                 {i > 0 && ' · '}
