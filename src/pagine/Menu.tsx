@@ -1,22 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { righeAttive, useFamiglia, useVista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
-import { type CategoriaPasto, giorniDellaSettimana, lunedi, ripetiSettimana } from '../dominio/menu';
+import { dataLunga, giorniDellaSettimana, lunedi, nomeGiorno, nomeSettimana, ripetiSettimana } from '../dominio/menu';
 import { raccoltaDa } from '../dominio/raccolta';
 import { ProponiSettimana } from './Proposte';
 import { FacciaAntonino } from './Antonino';
 import { oggi, piuGiorni } from '../dominio/scadenze';
-import { sigleDi } from '../ui/Sigla';
 import { useDatiMenu, useProlungaFissi } from '../dati/menu';
+import { Icona } from '../ui/Icona';
+import { aggiungiPasso, togliPasso } from '../ui/indietro';
 import { useLargo, useScorrimento } from './menu/gesti';
-import { CellaRaccolta, RiquadroMenu, SettimanaGriglia } from './menu/Riquadri';
-import { NuovoPiatto } from './menu/NuovoPiatto';
-import { SchedaPiatto } from './menu/SchedaPiatto';
-import { SchedaOspiti } from './menu/ChiMangia';
+import { CellaRaccolta, SettimanaGriglia } from './menu/Riquadri';
+import { CellaLettura, rigaPastoTelefono } from './menu/CalendarioLettura';
 import { Pasti } from './menu/Pasti';
-import { FoglioGiorno } from './menu/FoglioGiorno';
+import { GiornoMenu } from './menu/GiornoMenu';
+import { Oggi } from './Oggi';
 
-export function Menu() {
+/** L'ora e la data in alto a destra, come nello schermo di sola lettura di prima. */
+function Orologio() {
+  const [ora, setOra] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setOra(new Date()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="calendario-orologio">
+      <strong>{ora.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</strong>
+      <span>{dataLunga(oggi())}</span>
+    </div>
+  );
+}
+
+/**
+ * Calendario: la settimana, solo da guardare (griglia sul tablet, un giorno sopra l'altro sul telefono).
+ * Si modifica toccando un giorno: si apre a schermo intero, e Indietro torna alla settimana. Oggi ha la
+ * sua pagina (saluto, Mangiato, da usare presto); gli altri giorni quella dei pasti da riempire.
+ */
+export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
   const vista = useVista();
   const indice = useIndice(vista);
   const dati = useDatiMenu(vista);
@@ -25,41 +45,26 @@ export function Menu() {
   const calendarioRaccolta = raccoltaDa(famigliaRiga?.impostazioni);
   const raccoltaConfigurata = calendarioRaccolta.regole.length > 0;
   const giorno = oggi();
-  const [lun, setLunStato] = useState(() => lunedi(giorno));
-  // Il giorno in evidenza nella griglia (di solito oggi): sul telefono è anche quello a cui scorre la settimana.
-  const [scelto, setScelto] = useState(giorno);
+  const [lun, setLun] = useState(() => lunedi(giorno));
   const [altro, setAltro] = useState(false);
-  // Il giorno aperto nella sua finestra (toccando il numero del giorno in cima alla griglia).
+  // Il giorno aperto a schermo intero (toccandolo nella settimana).
   const [giornoAperto, setGiornoAperto] = useState<string | null>(null);
-  const [nuova, setNuova] = useState<{
-    data: string;
-    categoria: string;
-    per?: string[];
-  } | null>(null);
-  const [aperta, setAperta] = useState<string | null>(null);
   const [pasti, setPasti] = useState(false);
   const [proponi, setProponi] = useState(false);
-  const [ospiti, setOspiti] = useState<{
-    data: string;
-    categoria: string;
-  } | null>(null);
   const largo = useLargo();
   const fineSettimana = piuGiorni(lun, 6);
   const dueSettimane = piuGiorni(giorno, 13);
   useProlungaFissi(fineSettimana > dueSettimane ? fineSettimana : dueSettimane);
-  const vaiAl = (g: string) => {
-    setLunStato(lunedi(g));
-    setScelto(g);
-  };
-  // Col dito (o con le frecce della tastiera) si passa alla settimana dopo o prima (indietro si arriva alla domenica, l'ultima colonna).
-  const scorrimento = useScorrimento((verso) => {
-    const nuovo = piuGiorni(lun, 7 * verso);
-    vaiAl(nuovo === lunedi(giorno) ? giorno : verso === 1 ? nuovo : piuGiorni(nuovo, 6));
-  });
-  const apriGiorno = (g: string) => {
-    setScelto(g);
-    setGiornoAperto(g);
-  };
+  const scorrimento = useScorrimento((verso) => setLun((l) => piuGiorni(l, 7 * verso)));
+
+  // Il tasto Indietro del telefono chiude il giorno e torna alla settimana.
+  const chiudiGiorno = useRef(() => setGiornoAperto(null));
+  const aperto = giornoAperto !== null;
+  useEffect(() => {
+    if (!aperto) return;
+    const passo = aggiungiPasso(() => chiudiGiorno.current());
+    return () => togliPasso(passo);
+  }, [aperto]);
 
   if (!vista.pronta || !indice) return <p className="tenue">Sto caricando il menu…</p>;
   const giorni = giorniDellaSettimana(lun);
@@ -69,7 +74,8 @@ export function Menu() {
   // Si vedono i pasti attivi, più quelli spenti che in questa settimana hanno già qualcosa.
   const categorie = dati.categorie.filter((c) => c.attiva || settimana.some((p) => p.categoria === c.valore));
   const piatti = (data: string, categoria: string) => dati.portate.filter((p) => p.data === data && p.categoria === categoria);
-  const portataAperta = aperta ? dati.portate.find((p) => p.id === aperta) : undefined;
+  const conferme = vista.righe.conferma_pasto;
+  const confermato = (id: string) => !!conferme?.some((x) => x.portata_id === id && x.attiva && !x.eliminato_il);
 
   async function ripeti() {
     if (settimana.length && !window.confirm(`Aggiungere i ${precedente.length} piatti della settimana prima a quelli già in menu?`)) return;
@@ -77,27 +83,8 @@ export function Menu() {
     await esegui('ripeti_portate', dati2);
   }
 
-  const sigle = sigleDi(dati.persone);
-  const aggiungi = (data: string, categoria: string) => setNuova({ data, categoria });
-  const apriOspiti = (data: string, categoria: string) => setOspiti({ data, categoria });
   // I pasti ancora vuoti da oggi in poi: quelli che «Riempi i vuoti» può proporre.
   const vuoti = giorni.filter((g) => g >= giorno).reduce((n, g) => n + categorie.filter((c) => !piatti(g, c.valore).length).length, 0);
-  const riquadro = (data: string, c: CategoriaPasto, cella = false) => (
-    <RiquadroMenu
-      key={`${data}|${c.valore}`}
-      indice={indice}
-      dati={dati}
-      sigle={sigle}
-      data={data}
-      categoria={c}
-      portate={piatti(data, c.valore)}
-      cella={cella}
-      largo={largo}
-      apri={setAperta}
-      aggiungi={() => aggiungi(data, c.valore)}
-      apriOspiti={() => apriOspiti(data, c.valore)}
-    />
-  );
 
   const altreAzioni = (
     <div className="altre-azioni">
@@ -133,78 +120,94 @@ export function Menu() {
   // «Oggi» c'è sempre (la riga in alto non cambia mai): spento quando si sta già guardando la settimana di oggi.
   const giaOggi = lun === lunedi(giorno);
   const tornaOggi = (
-    <button className="bottone piccolo torna-oggi" aria-label="Torna a oggi" disabled={giaOggi} onClick={() => vaiAl(giorno)}>
+    <button className="bottone piccolo torna-oggi" aria-label="Torna a oggi" disabled={giaOggi} onClick={() => setLun(lunedi(giorno))}>
       Oggi
     </button>
   );
   const riempi = fine >= giorno && vuoti > 0 && (
     <button className="bottone primario riempi-vuoti con-antonino" onClick={() => setProponi(true)} aria-label="Antonino, riempi la settimana">
-      <FacciaAntonino piccola /> Riempi i vuoti
+      <FacciaAntonino piccola />
+      <span>
+        Riempi<span className="estensione"> i vuoti</span>
+      </span>
     </button>
   );
+  const cellaRaccolta = raccoltaConfigurata ? (g: string) => <CellaRaccolta giorno={g} calendario={calendarioRaccolta} /> : undefined;
   return (
     <>
-      {/* Ancorata in alto, una casella sola, sempre uguale: «Oggi», «Riempi i vuoti» (Antonino) e «⋯», collegati tra loro. */}
-      <div className={`riga comandi-menu${largo ? ' largo' : ''}`}>
-        {tornaOggi}
-        {riempi}
-        <span className="cresce" />
-        {altreAzioni}
-      </div>
-
-      <div className="area-scorrevole" {...scorrimento}>
-        <SettimanaGriglia
-          riserva={largo ? 16 : 40}
-          largo={largo}
-          giorni={giorni}
-          categorie={categorie}
-          oggiData={giorno}
-          scelto={scelto}
-          cella={(g, c) => riquadro(g, c, true)}
-          apriGiorno={apriGiorno}
-          raccolta={raccoltaConfigurata ? (g) => <CellaRaccolta giorno={g} calendario={calendarioRaccolta} /> : undefined}
-        />
-      </div>
-
-      {nuova && (
-        <NuovoPiatto
-          indice={indice}
-          dati={dati}
-          {...nuova}
-          chiudi={() => setNuova(null)}
-          apriOspiti={() => {
-            setOspiti({ data: nuova.data, categoria: nuova.categoria });
-            setNuova(null);
-          }}
-        />
-      )}
-      {portataAperta && (
-        <SchedaPiatto
-          indice={indice}
-          dati={dati}
-          portata={portataAperta}
-          chiudi={() => setAperta(null)}
-          apriOspiti={() => {
-            setOspiti({
-              data: portataAperta.data,
-              categoria: portataAperta.categoria,
-            });
-            setAperta(null);
-          }}
-          apriNuovo={(per) => {
-            setNuova({
-              data: portataAperta.data,
-              categoria: portataAperta.categoria,
-              per,
-            });
-            setAperta(null);
-          }}
-        />
-      )}
       {giornoAperto && (
-        <FoglioGiorno giorno={giornoAperto} oggiData={giorno} indice={indice} dati={dati} categorie={categorie} largo={largo} chiudi={() => setGiornoAperto(null)} />
+        <div className="pagina-giorno-aperto">
+          <button className="link torna" aria-label="Torna al calendario" onClick={() => setGiornoAperto(null)}>
+            <Icona nome="indietro" grandezza={20} />
+            Calendario
+          </button>
+          {giornoAperto === giorno ? (
+            <Oggi vai={vai} />
+          ) : (
+            <GiornoMenu giorno={giornoAperto} oggiData={giorno} indice={indice} dati={dati} categorie={categorie} largo={largo} raccolta={calendarioRaccolta} />
+          )}
+        </div>
       )}
-      {ospiti && <SchedaOspiti dati={dati} {...ospiti} chiudi={() => setOspiti(null)} />}
+      <div hidden={aperto}>
+        <header className="calendario-testata">
+          <div className="calendario-titolo-blocco">
+            <p className="sopratitolo">Calendario</p>
+            <h2 className="calendario-titolo">Settimana {nomeSettimana(lun)}</h2>
+            {/* Sotto il titolo (mai accanto): così la settimana a cavallo tra due mesi, più lunga, non si tronca sul telefono stretto. */}
+            <div className="calendario-navigazione">
+              <button className="bottone piccolo tondo" aria-label="Settimana precedente" onClick={() => setLun(piuGiorni(lun, -7))}>
+                <Icona nome="indietro" grandezza={16} />
+              </button>
+              {tornaOggi}
+              <button className="bottone piccolo tondo" aria-label="Settimana successiva" onClick={() => setLun(piuGiorni(lun, 7))}>
+                <Icona nome="avanti" grandezza={16} />
+              </button>
+              {riempi}
+              {altreAzioni}
+            </div>
+          </div>
+          <Orologio />
+        </header>
+
+        <div className="calendario-lettura" {...scorrimento}>
+          {largo ? (
+            <div className="area-scorrevole">
+              <SettimanaGriglia
+                riserva={16}
+                largo
+                giorni={giorni}
+                categorie={categorie}
+                oggiData={giorno}
+                scelto={giorno}
+                apriGiorno={setGiornoAperto}
+                cella={(g, c) => <CellaLettura key={`${g}|${c.valore}`} indice={indice} dati={dati} categoria={c} portate={piatti(g, c.valore)} confermato={confermato} />}
+                raccolta={cellaRaccolta}
+              />
+            </div>
+          ) : (
+            <div className="schermo-giorni">
+              {giorni.map((g) => {
+                const diOggi = g === giorno;
+                return (
+                  <button key={g} className="schermo-giorno" onClick={() => setGiornoAperto(g)} aria-label={`Apri ${dataLunga(g)}`}>
+                    <span className={`schermo-giorno-testata${diOggi ? ' oggi' : ''}`}>
+                      {nomeGiorno(g, true).toUpperCase()} <strong>{Number(g.slice(8))}</strong>
+                      {diOggi && ' · oggi'}
+                    </span>
+                    {categorie.map((c) => rigaPastoTelefono(indice, dati, c, piatti(g, c.valore)))}
+                    {raccoltaConfigurata && (
+                      <div className="schermo-giorno-raccolta">
+                        <CellaRaccolta giorno={g} calendario={calendarioRaccolta} />
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
       {pasti && <Pasti categorie={dati.categorie} chiudi={() => setPasti(false)} />}
       {proponi && <ProponiSettimana indice={indice} dati={dati} giorni={giorni} chiudi={() => setProponi(false)} />}
     </>

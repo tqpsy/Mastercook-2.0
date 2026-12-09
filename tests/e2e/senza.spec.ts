@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi } from '../../src/dominio/scadenze';
-import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, sql } from './aiuti';
+import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, scegliGiorno, sql } from './aiuti';
 
 test('senza un ingrediente: solo per Sara, poi per tutti; il principale non si toglie', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
@@ -21,6 +21,7 @@ test('senza un ingrediente: solo per Sara, poi per tutti; il principale non si t
   await page.getByRole('button', { name: 'Chiudi' }).click();
 
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   const nuovo = page.getByRole('dialog', { name: `Cena di ${dataLunga(oggi())}` });
   await nuovo.getByLabel('Cosa si mangia').fill('pasta con le zucchine');
@@ -62,13 +63,14 @@ test('senza un ingrediente: solo per Sara, poi per tutti; il principale non si t
   await scheda.getByRole('button', { name: 'Chiudi' }).first().click();
 
   // L'ingrediente principale non si toglie: gnocchi al gorgonzola, Sara mangia altro.
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await nuovo.getByLabel('Cosa si mangia').fill('gorgonzola');
   await nuovo.getByRole('button', { name: /^(Aggiungi )?Gnocchi al gorgonzola/ }).click();
   await expect(nuovo.getByText(/ingrediente principale/)).toBeVisible();
   if (process.env.MC_SCHERMATE) await page.screenshot({ path: `${process.env.MC_SCHERMATE}/${info.project.name}-4-non-si-toglie.png` });
   await nuovo.getByRole('button', { name: /Sara mangia altro/ }).click();
-  await expect(page.getByRole('button', { name: 'Apri Gnocchi al gorgonzola' })).toContainText('per Luca');
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Apri Gnocchi al gorgonzola' }) })).toContainText('per Luca');
 });
 
 test('Antonino propone un piatto ⛔ solo se si può togliere l’ingrediente, e chiede per chi', async ({ browser }, info) => {
@@ -85,6 +87,7 @@ test('Antonino propone un piatto ⛔ solo se si può togliere l’ingrediente, e
   await page.getByRole('button', { name: 'Chiudi' }).click();
 
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   const nuovo = page.getByRole('dialog', { name: `Cena di ${dataLunga(oggi())}` });
   const tablet = info.project.name === 'tablet';

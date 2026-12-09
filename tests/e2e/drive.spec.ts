@@ -5,11 +5,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi } from '../../src/dominio/scadenze';
-import { apri, apriSezione, nuovoUtente } from './aiuti';
+import { apri, apriOggi, apriSezione, nuovoUtente, scegliGiorno } from './aiuti';
 import { DriveFinto } from './google-finto';
 
 async function aggiungiCena(page: Page, cerca: string, titolo: string) {
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill(cerca);
   await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^(Aggiungi )?${titolo}`) }).first().click();
@@ -57,6 +59,7 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await b.getByRole('dialog', { name: 'Il tuo Google Drive' }).getByRole('button', { name: 'Ho capito, continua' }).click();
   await b.getByRole('list', { name: 'Famiglie sul Drive' }).getByRole('button', { name: 'Usa questa' }).click();
   await expect(b.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
+  await scegliGiorno(b, oggi());
   await expect(b.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toBeVisible();
 
   // Il primo telefono salva di nuovo; il secondo, che ha una copia vecchia, non sovrascrive: chiede.
@@ -70,7 +73,7 @@ test('sul mio Drive: spiegazione, copia automatica, ritrovata su un altro telefo
   await expect(b.getByRole('alert')).toHaveCount(0, { timeout: 60_000 });
   // La famiglia nuova rimonta l'app da capo (si riparte dal Calendario): si aspetta l'avvio prima di cambiare scheda.
   await expect(b.getByRole('button', { name: 'Calendario', exact: true })).toHaveAttribute('aria-current', 'page');
-  await b.getByRole('button', { name: 'Oggi', exact: true }).click();
+  await apriOggi(b);
   await expect(b.getByRole('region', { name: 'Cena' }).getByText('Minestrone di verdure')).toBeVisible({ timeout: 60_000 });
   expect(drive.copie()).toHaveLength(1);
 });

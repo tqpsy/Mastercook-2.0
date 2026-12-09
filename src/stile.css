@@ -325,6 +325,25 @@ p {
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   background: var(--barra);
 }
+.schede {
+  transition: transform 0.2s ease, visibility 0s;
+}
+.schede.giu {
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0s 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .schede,
+  .schede.giu,
+  .schede.chiusa {
+    transition: none;
+  }
+}
+.schede .chiudi-barra,
+.apri-barra {
+  display: none;
+}
 .schede button {
   flex: 1;
   max-width: 180px;
@@ -359,7 +378,6 @@ p {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  cursor: pointer;
 }
 .schede .logo-barra img {
   width: 24px;
@@ -806,6 +824,16 @@ details > summary {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Telefono: sei tasti in 412 px, «Calendario» non deve tagliarsi. */
+@media (max-width: 480px) {
+  .schede button {
+    padding: 0 2px;
+    font-size: 0.72rem;
+  }
+  .schede button[aria-current='page'] {
+    font-weight: 500;
+  }
+}
 @media (max-width: 400px) {
   .schede button {
     font-size: 0.72rem;
@@ -1156,6 +1184,47 @@ button.etichetta {
   .pagina {
     margin-left: var(--larghezza-barra);
   }
+  /* Barra chiusa: tutto lo spazio al contenuto; un piccolo tasto sul bordo la riapre. */
+  html[data-barra-chiusa] {
+    --larghezza-barra: env(safe-area-inset-left, 0px);
+  }
+  /* Il tasto sul bordo (32 px) non deve coprire l'inizio del contenuto. */
+  html[data-barra-chiusa] .pagina {
+    padding-left: calc(max(var(--margine), 44px) + env(safe-area-inset-left, 0px));
+  }
+  .schede.chiusa {
+    /* La larghezza resta quella piena (la variabile a barra chiusa vale 0): così esce tutta dallo schermo. */
+    width: calc(200px + env(safe-area-inset-left));
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s 0.2s;
+  }
+  .schede .chiudi-barra {
+    display: flex;
+    margin-top: auto;
+    color: var(--barra-testo);
+  }
+  .apri-barra {
+    display: block;
+    position: fixed;
+    left: env(safe-area-inset-left, 0px);
+    top: 50%;
+    z-index: 6;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 72px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 12px 12px 0;
+    background: var(--barra);
+    color: var(--barra-testo);
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+  .apri-barra:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
+  }
   .testata {
     padding-right: calc(16px + env(safe-area-inset-right));
   }
@@ -1187,6 +1256,9 @@ button.etichetta {
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 600px) {
   :root {
     --larghezza-barra: calc(76px + env(safe-area-inset-left));
+  }
+  .schede.chiusa {
+    width: calc(76px + env(safe-area-inset-left));
   }
   .schede {
     padding-left: calc(8px + env(safe-area-inset-left));
@@ -1492,6 +1564,11 @@ div.piatto-riquadro {
   font-size: 0.9rem;
   color: var(--primario);
 }
+.aggiungi-riquadro.piccolo {
+  min-height: 32px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+}
 .riquadro.prossimo .aggiungi-riquadro {
   color: #fff;
 }
@@ -1510,6 +1587,45 @@ div.piatto-riquadro {
 }
 .riquadro.prossimo .esito-riquadro {
   color: #fff;
+}
+.piatti-riquadro li.con-modifica {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.piatti-riquadro li.con-modifica > .piatto-riquadro {
+  flex: 1;
+  min-width: 0;
+}
+.piatto-riquadro:has(> .matita) {
+  position: relative;
+  padding-right: 34px;
+}
+.piatto-riquadro > .matita {
+  position: absolute;
+  top: 0.6em;
+  right: 10px;
+  line-height: 1;
+  color: var(--testo-tenue);
+}
+.modifica-piatto {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -6px -8px 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--testo-tenue);
+}
+.modifica-piatto:focus-visible {
+  outline: 2px solid var(--primario);
+}
+.riquadro.prossimo .modifica-piatto {
+  color: inherit;
 }
 .mangiato-riquadro {
   margin-top: auto;
@@ -1819,7 +1935,7 @@ div.piatto-riquadro {
   border-top: 1px solid var(--bordo);
 }
 .pagina {
-  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
 }
 @media (min-width: 900px),
   (orientation: landscape) and (min-width: 560px) and (max-height: 600px) {
@@ -4421,138 +4537,117 @@ details.sezione {
   margin-bottom: 8px;
 }
 
-/* Modalità schermo: la settimana a tutto schermo, in sola lettura (tablet appeso in cucina, o telefono). */
-.schermo-settimana {
-  position: fixed;
-  inset: 0;
-  /* Sotto il foglio del dettaglio giorno (z-index 20) e l'avviso «Premi di nuovo Indietro» (50): devono vedersi sopra. */
-  z-index: 15;
+/* Calendario: la settimana solo da guardare (griglia sul tablet, un giorno sopra l'altro sul telefono). */
+.calendario-testata {
   display: flex;
-  flex-direction: column;
-  background: var(--sfondo);
-  color: var(--testo);
-}
-.schermo-testata {
-  display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
-  padding: calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 12px
-    calc(20px + env(safe-area-inset-left));
+  padding: 12px 16px;
+  margin-bottom: 12px;
   background: var(--superficie);
-  border-bottom: 1px solid var(--bordo);
-  flex: none;
+  border: 1px solid var(--bordo);
+  border-radius: 16px;
 }
-.schermo-logo {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: var(--primario);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.schermo-titolo {
+.calendario-titolo-blocco {
   flex: 1;
   min-width: 0;
 }
-.schermo-titolo h1 {
+.calendario-titolo-blocco .sopratitolo {
+  margin: 0;
+}
+.calendario-titolo {
   margin: 2px 0 0;
   font-family: var(--carattere-titoli);
   font-size: 1.5rem;
   font-weight: 700;
 }
-.schermo-navigazione-settimana {
+.calendario-navigazione {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
 }
-.schermo-navigazione-settimana .bottone.tondo {
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
+.calendario-navigazione .bottone.tondo {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
   flex: none;
 }
-.schermo-torna-oggi {
+.calendario-navigazione .torna-oggi {
   flex: none;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
 }
-.schermo-orologio {
+.calendario-navigazione .torna-oggi:disabled {
+  opacity: 0.55;
+}
+.calendario-navigazione .riempi-vuoti {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  padding: 0 14px;
+}
+.calendario-orologio {
   text-align: right;
   flex: none;
 }
-.schermo-orologio strong {
+.calendario-orologio strong {
   display: block;
   font-family: var(--carattere-titoli);
   font-size: 1.6rem;
   line-height: 1;
 }
-.schermo-orologio span {
+.calendario-orologio span {
   font-size: 0.8rem;
   color: var(--testo-tenue);
   text-transform: capitalize;
 }
-.schermo-corpo {
-  flex: 1;
-  min-height: 0;
-  /* Griglia a una riga sola (non flex): così l'unico figlio (la settimana, o sul telefono l'elenco dei
-     giorni) ha davvero tutto lo spazio che resta, e può scorrere lui invece di far scorrere la pagina. */
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  padding: 16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-  box-sizing: border-box;
-  /* Colonna delle icone dei pasti: al minimo, così resta più posto ai giorni. */
+/* Colonna delle icone dei pasti: al minimo, così resta più posto ai giorni. */
+.calendario-lettura {
   --schermo-gutter: 34px;
 }
-.schermo-settimana .settimana-scroll {
-  /* `useFinoInFondo` (pensato per la pagina Calendario normale) mette qui un min-height e un max-height in
-     linea, calcolati sulla pagina scorrevole: non valgono nella modalità schermo, dove l'involucro riempie
-     la sua riga di griglia (vedi .schermo-corpo). */
-  min-height: 0 !important;
-  max-height: none !important;
-  height: 100%;
-  margin-bottom: 0;
-}
-.schermo-settimana .settimana-griglia {
+.calendario-lettura .settimana-griglia {
   grid-template-columns: var(--schermo-gutter) repeat(var(--giorni, 7), minmax(0, 1fr));
   grid-template-rows: auto repeat(var(--pasti), auto);
 }
-.schermo-settimana .riquadro.cella {
+.pagina-giorno-aperto > .torna {
+  margin-bottom: 6px;
+}
+.pagina-giorno .titolo-grande {
+  margin: 0 0 10px;
+}
+.calendario-lettura .riquadro.cella {
   min-height: 0;
   height: 100%;
   border-radius: 16px;
   padding: 10px;
 }
-.schermo-settimana .piatto-riquadro {
+.calendario-lettura .piatto-riquadro {
   font-size: 0.98rem;
 }
-.schermo-settimana .testa-giorno {
+.calendario-lettura .testa-giorno {
   font-size: 1rem;
   padding: 8px 0;
 }
 /* Il bottone di ogni giorno: trasparente (con un bordo sottile) invece del riempito di .superficie-2 del
    Calendario normale, così si vede che è un tocco solo per aprire, non un pulsante «scelto». Oggi resta
    pieno di petrolio come sempre (.scelto, già nel Calendario). */
-.schermo-settimana .testa-giorno:not(.scelto) {
+.calendario-lettura .testa-giorno:not(.scelto) {
   /* Opaco (non trasparente): il tasto resta ancorato in cima allo scorrimento verticale, e se fosse
      trasparente le schede dei pasti ci scorrerebbero sotto a vista invece che restarne coperte. */
   background: var(--sfondo);
   border: 1px solid var(--bordo);
 }
-.schermo-settimana .testa-giorno strong {
+.calendario-lettura .testa-giorno strong {
   font-size: 1.3rem;
 }
-.schermo-settimana .testa-pasto-settimana {
+.calendario-lettura .testa-pasto-settimana {
   gap: 0;
   padding: 0 2px;
 }
-.schermo-settimana .testa-pasto-settimana span {
+.calendario-lettura .testa-pasto-settimana span {
   font-size: 1rem;
 }
 
@@ -4569,13 +4664,9 @@ details.sezione {
 
 /* Telefono: un giorno sopra l'altro, non affiancati come nella griglia del tablet. */
 .schermo-giorni {
-  min-height: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 92%, transparent);
-  mask-image: linear-gradient(to bottom, #000 92%, transparent);
 }
 .schermo-giorno {
   all: unset;
@@ -4635,3 +4726,98 @@ details.sezione {
   white-space: nowrap;
 }
 
+
+/* Revisione UI: nomi dei piatti su due righe, righe dei pasti più alte, raccolta col nome, testata del telefono compatta. */
+.calendario-lettura .riquadro.cella .nome-piatto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.tipo-raccolta-cella {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.nome-tipo-raccolta {
+  display: none;
+}
+.cella-raccolta-settimana {
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.cella-raccolta-settimana .nome-tipo-raccolta {
+  display: block;
+  font-size: 0.7rem;
+  line-height: 1.1;
+  color: var(--testo-tenue);
+  text-align: center;
+}
+.icona-raccolta.tipo-vetro {
+  color: #5f8a86;
+}
+.oggi-raccolta.nessuna {
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+@media (max-width: 480px) {
+  /* Telefono: titolo e orologio in alto, la riga dei tasti a tutta larghezza sotto. */
+  .calendario-testata {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 0;
+  }
+  .calendario-titolo-blocco {
+    display: contents;
+  }
+  .calendario-titolo-blocco > .sopratitolo,
+  .calendario-titolo-blocco > .calendario-titolo {
+    grid-column: 1;
+  }
+  .calendario-orologio {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .calendario-navigazione {
+    grid-column: 1 / -1;
+  }
+  .calendario-titolo {
+    font-size: 1.25rem;
+  }
+  .calendario-navigazione {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .calendario-navigazione .torna-oggi {
+    padding: 0 10px;
+  }
+  .calendario-navigazione .riempi-vuoti {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px;
+    overflow: hidden;
+  }
+  .calendario-navigazione .riempi-vuoti .estensione {
+    display: none;
+  }
+  .calendario-orologio strong {
+    font-size: 1.3rem;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .calendario-lettura .settimana-griglia {
+    min-height: calc(100dvh - 270px);
+    grid-template-rows: auto repeat(var(--pasti, 3), minmax(76px, 1fr)) auto;
+  }
+  .calendario-orologio strong {
+    font-size: 1.3rem;
+  }
+  .calendario-titolo {
+    font-size: 1.75rem;
+  }
+}

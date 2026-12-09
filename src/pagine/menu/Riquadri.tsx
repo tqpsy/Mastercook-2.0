@@ -27,7 +27,11 @@ export function CellaRaccolta({ giorno, calendario }: { giorno: string; calendar
   return (
     <span aria-label={`Raccolta ${dataLunga(giorno)}: ${tipi.map(nomeTipoRaccolta).join(', ')}`}>
       {tipi.map((t) => (
-        <IconaRaccolta key={t} tipo={t} grandezza={18} />
+        <span key={t} className="tipo-raccolta-cella">
+          <IconaRaccolta tipo={t} grandezza={18} />
+          {/* Il nome si vede solo nella griglia del tablet (CSS); sul telefono bastano le icone. */}
+          <small className="nome-tipo-raccolta">{nomeTipoRaccolta(t)}</small>
+        </span>
       ))}
     </span>
   );
@@ -140,6 +144,12 @@ export function RiquadroMenu({
                     {formattaPorzioni(d.porzioni)}
                     {d.eccezioni.length > 0 && ` · ${chiLoMangia(dati, d.eccezioni)}`}
                   </span>
+                  {/* Come in Oggi: la matita dice che il piatto si apre per modificarlo (il bottone è tutto il riquadro). */}
+                  {!cella && (
+                    <span className="matita" aria-hidden>
+                      ✎
+                    </span>
+                  )}
                 </button>
                 {/* I piatti a parte (Sara mangia altro) con la sua sigla: si aprono sulla scheda del piatto.
                     Non in cella, per restare compatti: si vedono aprendo il giorno o il piatto. */}

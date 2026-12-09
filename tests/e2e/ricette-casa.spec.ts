@@ -2,7 +2,9 @@
  * Ricette e casa sul flusso reale: catalogo dal database, comandi veri, telefono e tablet.
  */
 import { expect, test } from '@playwright/test';
-import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, scriviData, sql } from './aiuti';
+import { dataLunga } from '../../src/dominio/menu';
+import { oggi } from '../../src/dominio/scadenze';
+import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, scegliGiorno, scriviData, sql } from './aiuti';
 
 const domani = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 
@@ -173,6 +175,7 @@ test('casa: aggiunge, mostra cosa usare presto, scala la quantità usata e stima
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Dispensa');
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
 
   await page.getByRole('button', { name: '+ Aggiungi' }).click();
@@ -382,6 +385,7 @@ test('foto del frigo: prima l’avviso su Google, poi si controlla e in casa ent
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Foto');
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
   // Casa vuota: «Foto» porta dritto alla foto del frigo.
   await page.getByRole('button', { name: '📷 Foto', exact: true }).click();
@@ -404,6 +408,7 @@ test('foto del frigo: prima l’avviso su Google, poi si controlla e in casa ent
   await expect(chiave).toContainText('Chiave della famiglia inserita e attiva (finisce con …1234)');
   await expect(page.getByLabel('Chiave Gemini della famiglia')).toHaveValue('');
 
+  await page.evaluate(() => window.scrollTo(0, 0)); // sul telefono la barra riappare in cima
   await page.getByRole('button', { name: 'Casa', exact: true }).click();
   await page.getByRole('button', { name: '📷 Foto', exact: true }).click();
   await foglio.getByLabel('Foto del frigo').setInputFiles(foto);
@@ -473,8 +478,8 @@ test('ricette ⭐ preferite e 💫 da ospiti, cerca per ingrediente e suggerite,
   await expect(page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toHaveCount(0);
 
   // Nella scelta del piatto: il filtro ⭐ trova la carbonara.
-  await page.getByRole('button', { name: 'Calendario', exact: true }).click();
-  await page.getByRole('button', { name: /^Aggiungi a cena di / }).first().click();
+  await scegliGiorno(page, oggi());
+  await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   const foglio = page.getByRole('dialog');
   const tablet = info.project.name === 'tablet';
   // Sul tablet i filtri stanno già nella colonna a sinistra; sul telefono si apre un foglio «Filtri» sopra questo.

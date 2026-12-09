@@ -14,7 +14,6 @@ import { Invito } from './pagine/Invito';
 import { Menu } from './pagine/Menu';
 import { NuovaFamiglia } from './pagine/NuovaFamiglia';
 import { Consenso, VERSIONE_PRIVACY } from './pagine/Privacy';
-import { Oggi } from './pagine/Oggi';
 import { Ricette } from './pagine/Ricette';
 import { Scadenze } from './pagine/Scadenze';
 import { Spesa } from './pagine/Spesa';
@@ -28,13 +27,14 @@ import { aggiungiPasso, togliPasso } from './ui/indietro';
 import { AvvisoMancanti } from './ui/AvvisoMancanti';
 import { AvvisoSync, useStatoBreve } from './ui/StatoSync';
 import { AvvisoLetturaFoto } from './ui/AvvisoLetturaFoto';
-import { ModalitaSchermo } from './ui/ModalitaSchermo';
-import { apriSempreInModalitaSchermo } from './ui/schermoAvvio';
 import { riprendiLettura } from './piattaforma/letturaFoto';
+import { useLargo } from './pagine/menu/gesti';
 
 const CHIAVE_INVITO = 'mc-invito';
 const CHIAVE_FAMIGLIA = 'mc-famiglia';
-const CHIAVE_SCHERMO = 'mc-schermo';
+const CHIAVE_BARRA_CHIUSA = 'mc-barra-chiusa';
+// Stessa condizione del CSS che trasforma la barra delle schede in barra laterale.
+const SCHERMO_LARGO = '(min-width: 900px), (orientation: landscape) and (min-width: 560px) and (max-height: 600px)';
 
 function leggi<T>(chiave: string): T | null {
   try {
@@ -229,8 +229,8 @@ function ConAccesso() {
   }
 }
 
-type Scheda = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze' | 'famiglia' | 'statistiche' | 'impostazioni';
-type SchedaPrincipale = 'oggi' | 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze';
+type Scheda = 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze' | 'famiglia' | 'statistiche' | 'impostazioni';
+type SchedaPrincipale = 'menu' | 'spesa' | 'ricette' | 'casa' | 'scadenze';
 
 /**
  * Le cinque schede della barra restano montate (React `Activity`): quella nascosta non si vede, non ha effetti attivi
@@ -245,7 +245,7 @@ function useSchedePreparate(attuale: Scheda): Set<SchedaPrincipale> {
   const pronta = vista.pronta;
   useEffect(() => {
     if (!pronta) return;
-    const tutte = () => setPreparate(new Set(['oggi', 'menu', 'spesa', 'casa', 'ricette', 'scadenze']));
+    const tutte = () => setPreparate(new Set(['menu', 'spesa', 'casa', 'ricette', 'scadenze']));
     if ('requestIdleCallback' in window) {
       const id = requestIdleCallback(tutte, { timeout: 4000 });
       return () => cancelIdleCallback(id);
@@ -258,7 +258,7 @@ function useSchedePreparate(attuale: Scheda): Set<SchedaPrincipale> {
 
 /**
  * Gli avvisi dentro l'app (non notifiche): in Casa i prodotti scaduti o da usare oggi secondo la data
- * registrata; in Oggi i pasti dei giorni prima ancora da confermare.
+ * registrata; nel Calendario i pasti dei giorni prima ancora da confermare.
  */
 function useAvvisi(): Partial<Record<Scheda, { n: number; testo: string }>> {
   const { conferma_pasto, portata } = useVista().righe;
@@ -272,22 +272,13 @@ function useAvvisi(): Partial<Record<Scheda, { n: number; testo: string }>> {
     const pasti = (portata ?? []).filter((p) => !p.eliminato_il && String(p.data) >= dal && String(p.data) < giorno && !attive.has(p.id)).length;
     return {
       ...(casa ? { casa: { n: casa, testo: casa === 1 ? '1 prodotto scaduto o da usare oggi' : `${casa} prodotti scaduti o da usare oggi` } } : {}),
-      ...(pasti ? { oggi: { n: pasti, testo: pasti === 1 ? '1 pasto da confermare' : `${pasti} pasti da confermare` } } : {}),
+      ...(pasti ? { menu: { n: pasti, testo: pasti === 1 ? '1 pasto da confermare' : `${pasti} pasti da confermare` } } : {}),
     };
   }, [lotti, conferma_pasto, portata, giorno]);
 }
 
 function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famiglia: string) => void }) {
   const [scheda, setScheda] = useState<Scheda>('menu');
-  // Modalità schermo: solo la settimana, a tutto schermo (tablet in cucina, o telefono).
-  // Non è un passo della cronologia apposta: si entra ed esce solo toccando il logo, mai con Indietro.
-  // Se questo dispositivo ha «apri sempre in modalità schermo» (Impostazioni), si parte da lì a ogni avvio,
-  // qualunque fosse lo stato lasciato dall'ultima volta.
-  const [schermo, setSchermo] = useState(() => apriSempreInModalitaSchermo() || (leggi<boolean>(CHIAVE_SCHERMO) ?? false));
-  const attivaSchermo = (attivo: boolean) => {
-    setSchermo(attivo);
-    scrivi(CHIAVE_SCHERMO, attivo);
-  };
   // Ogni cambio di scheda è un passo: il tasto Indietro torna alla scheda di prima, nell'ordine visitato.
   const passiSchede = useRef<number[]>([]);
   // `vai` resta la stessa funzione: le schede montate non si ridisegnano solo perché è cambiata la scheda attiva.
@@ -312,6 +303,51 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
     [],
   );
   const { sync, utenteId, archivio, dove, famiglia } = useFamiglia();
+  // Barra delle schede a scomparsa. Tablet: si chiude con un tasto e si riapre dal bordo (scelta ricordata).
+  // Telefono: scende fuori schermo scorrendo verso il basso e ricompare scorrendo verso l'alto.
+  const [barraChiusaScelta, setBarraChiusa] = useState(() => leggi<boolean>(CHIAVE_BARRA_CHIUSA) === true);
+  // La barra si chiude solo a schermo largo: in verticale (o a schermo diviso) la barra in basso resta sempre.
+  const largo = useLargo();
+  const barraChiusa = barraChiusaScelta && largo;
+  const [giuPer, setGiuPer] = useState<string | null>(null);
+  const schedaCorrente = useRef(scheda);
+  useEffect(() => {
+    schedaCorrente.current = scheda;
+  }, [scheda]);
+  // Cambiando scheda la barra torna sempre visibile (aggiustamento dello stato durante il disegno, come da documentazione React).
+  const [schedaVista, setSchedaVista] = useState(scheda);
+  if (schedaVista !== scheda) {
+    setSchedaVista(scheda);
+    setGiuPer(null);
+  }
+  const barraGiu = giuPer === scheda;
+  // Il focus segue il tasto che compare: chiudendo o riaprendo la barra non resta sul tasto sparito.
+  const apriBarraRef = useRef<HTMLButtonElement>(null);
+  const chiudiBarraRef = useRef<HTMLButtonElement>(null);
+  const cambioBarra = useRef(false);
+  useEffect(() => {
+    if (!cambioBarra.current) return;
+    cambioBarra.current = false;
+    (barraChiusa ? apriBarraRef.current : chiudiBarraRef.current)?.focus();
+  }, [barraChiusa]);
+  useEffect(() => {
+    scrivi(CHIAVE_BARRA_CHIUSA, barraChiusaScelta ? true : null);
+  }, [barraChiusaScelta]);
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-barra-chiusa', barraChiusa);
+  }, [barraChiusa]);
+  useEffect(() => {
+    let ultimo = window.scrollY;
+    const alScorrimento = () => {
+      const y = window.scrollY;
+      if (window.matchMedia(SCHERMO_LARGO).matches) setGiuPer(null);
+      else if (y < 60 || y < ultimo - 6) setGiuPer(null);
+      else if (y > ultimo + 10) setGiuPer(schedaCorrente.current);
+      ultimo = y;
+    };
+    window.addEventListener('scroll', alScorrimento, { passive: true });
+    return () => window.removeEventListener('scroll', alScorrimento);
+  }, []);
   // Se la lettura di una foto era in corso quando l'app si è chiusa, il risultato si ritrova dal server.
   useEffect(() => {
     riprendiLettura(famiglia);
@@ -324,7 +360,6 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
     () =>
       [
         { id: 'menu', nome: 'Calendario' },
-        { id: 'oggi', nome: 'Oggi' },
         { id: 'casa', nome: 'Casa' },
         { id: 'ricette', nome: 'Ricette' },
         { id: 'scadenze', nome: 'Scadenze' },
@@ -336,7 +371,7 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   const statoBreve = useStatoBreve();
   const preparate = useSchedePreparate(scheda);
   // Sempre gli stessi elementi: React ridisegna una scheda solo quando cambiano i dati che legge.
-  const pagine = useMemo(() => ({ oggi: <Oggi vai={vai} />, menu: <Menu />, spesa: <Spesa />, ricette: <Ricette />, casa: <Casa />, scadenze: <Scadenze vai={vai} /> }), [vai]);
+  const pagine = useMemo(() => ({ menu: <Menu vai={vai} />, spesa: <Spesa />, ricette: <Ricette />, casa: <Casa />, scadenze: <Scadenze vai={vai} /> }), [vai]);
   const pagina = (id: SchedaPrincipale, contenuto: ReactNode) =>
     preparate.has(id) && (
       <Activity key={id} mode={scheda === id ? 'visible' : 'hidden'}>
@@ -377,7 +412,6 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
         <AvvisoLetturaFoto vai={vai} />
         <AvvisoMancanti />
         <CopiaAutomatica apriFamiglia={apriFamiglia} />
-        {pagina('oggi', pagine.oggi)}
         {pagina('menu', pagine.menu)}
         {pagina('spesa', pagine.spesa)}
         {pagina('ricette', pagine.ricette)}
@@ -414,11 +448,24 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
           />
         )}
       </main>
-      {schermo && <ModalitaSchermo esci={() => attivaSchermo(false)} />}
-      <nav className="schede" aria-label="Schede">
-        <button className="logo-barra" aria-label="Modalità schermo: la settimana a tutto schermo" onClick={() => attivaSchermo(true)}>
-          <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
+      {barraChiusa && (
+        <button className="apri-barra" aria-label="Mostra la barra delle schede" aria-expanded="false" aria-controls="barra-schede" onClick={() => {
+            cambioBarra.current = true;
+            setBarraChiusa(false);
+          }}
+          ref={apriBarraRef}>
+          ›
         </button>
+      )}
+      <nav
+        className={`schede${barraGiu ? ' giu' : ''}${barraChiusa ? ' chiusa' : ''}`}
+        id="barra-schede"
+        aria-label="Schede"
+        inert={barraChiusa || barraGiu || undefined}
+      >
+        <div className="logo-barra">
+          <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
+        </div>
         {/* Il nome della famiglia: solo spazio per vederlo nella barra laterale (tablet, telefono girato). */}
         {famigliaRiga && <p className="tenue nome-famiglia-attiva">{String(famigliaRiga.nome)}</p>}
         {schede.map((s) => (
@@ -457,6 +504,15 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
           <span id="stato-salvataggio" hidden>
             Stato del salvataggio: {statoBreve.testo}
           </span>
+        </button>
+        <button className="chiudi-barra" ref={chiudiBarraRef} aria-label="Nascondi la barra delle schede" aria-expanded="true" aria-controls="barra-schede" onClick={() => {
+            cambioBarra.current = true;
+            setBarraChiusa(true);
+          }}>
+          <span className="icona" aria-hidden>
+            ‹
+          </span>
+          <span className="nome-scheda">Nascondi barra</span>
         </button>
       </nav>
     </>

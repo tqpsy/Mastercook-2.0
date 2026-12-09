@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { dataLunga } from '../../src/dominio/menu';
 import { oggi } from '../../src/dominio/scadenze';
-import { apri, nuovoUtente, sql } from './aiuti';
+import { apri, nuovoUtente, scegliGiorno, sql } from './aiuti';
 
 test('solo su questo telefono: i dati restano qui e il server non ne sa nulla', async ({ browser }, info) => {
   test.setTimeout(180_000);
@@ -17,6 +17,7 @@ test('solo su questo telefono: i dati restano qui e il server non ne sa nulla', 
   // Si apre sul Calendario: il nome della famiglia si vede solo nella barra laterale (tablet), non qui.
   await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 120_000 });
 
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
   await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ }).click();
@@ -29,6 +30,8 @@ test('solo su questo telefono: i dati restano qui e il server non ne sa nulla', 
 
   // Dopo la ricarica la famiglia e il piatto ci sono ancora.
   await page.reload();
+  await expect(page.getByRole('button', { name: 'Calendario', exact: true })).toBeVisible({ timeout: 60_000 });
+  await scegliGiorno(page, oggi());
   await expect(page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toBeVisible({ timeout: 60_000 });
 
   await page.getByRole('button', { name: 'Impostazioni' }).click();

@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { dataLunga, lunedi } from '../../src/dominio/menu';
 import { oggi, piuGiorni } from '../../src/dominio/scadenze';
-import { aggiungiPersona, apri, creaFamiglia, nuovoUtente, scegliGiorno, scorri, sql, vaiAllaSettimanaDi } from './aiuti';
+import { aggiungiPersona, apri, apriOggi, creaFamiglia, nuovoUtente, scegliGiorno, sql, vaiAllaSettimanaDi } from './aiuti';
 
 test('menu: un piatto per cena, Sara mangia altro, nessun movimento in casa', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
@@ -18,6 +18,7 @@ test('menu: un piatto per cena, Sara mangia altro, nessun movimento in casa', as
   await page.getByRole('button', { name: 'Chiudi' }).click();
 
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   const nuovo = page.getByRole('dialog');
   await nuovo.getByLabel('Cosa si mangia').fill('carbonara');
@@ -45,8 +46,8 @@ test('menu: un piatto per cena, Sara mangia altro, nessun movimento in casa', as
   await expect(chiAltro.getByRole('checkbox', { name: /Luca/ })).not.toBeChecked();
   await altro.getByLabel('Cosa si mangia').fill('aglio');
   await altro.getByRole('button', { name: /^(Aggiungi )?Spaghetti aglio, olio e peperoncino/ }).click();
-  await expect(page.getByRole('button', { name: 'Apri Spaghetti aglio, olio e peperoncino' })).toContainText('per Sara');
-  await expect(page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toContainText('per Luca');
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Apri Spaghetti aglio, olio e peperoncino' }) })).toContainText('per Sara');
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' }) })).toContainText('per Luca');
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
 
   const famiglia = `(select famiglia_id from utente_famiglia where utente_id = $1)`;
@@ -59,7 +60,7 @@ test('menu: un piatto per cena, Sara mangia altro, nessun movimento in casa', as
   expect(r).toEqual({ portate: 2, eccezioni: 'non_mangia:-,non_mangia:-', movimenti: 0 });
 
   // Oggi: la cena con i due piatti, ognuno per chi lo mangia, e le ricette che si aprono con un tocco.
-  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  await apriOggi(page);
   const cena = page.getByRole('region', { name: 'Oggi si mangia' }).getByRole('region', { name: 'Cena' });
   await expect(cena.getByText('Spaghetti alla carbonara')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Colazione' })).toContainText('Niente in menu');
@@ -94,20 +95,18 @@ test('menu: ripeti la settimana prima, accendi la merenda', async ({ browser }, 
   await creaFamiglia(page, 'Casa Settimane');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
   const lun = lunedi(oggi());
+  await scegliGiorno(page, lun);
   await page.getByRole('button', { name: `Aggiungi a pranzo di ${dataLunga(lun)}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('Pizza da asporto');
   await page.getByRole('dialog').getByRole('button', { name: 'Scrivi «Pizza da asporto» senza ricetta' }).click();
   await expect(page.getByRole('button', { name: 'Apri Pizza da asporto' })).toBeVisible();
 
-  // Niente frecce: si passa alla settimana dopo col dito (sul telefono, dalla fine della griglia che scorre).
-  const griglia = page.getByRole('region', { name: 'Settimana' });
-  await griglia.evaluate((el) => (el.scrollLeft = el.scrollWidth));
-  await scorri(griglia, 'avanti');
-  await expect(page.getByRole('button', { name: 'Apri Pizza da asporto' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: `Aggiungi a pranzo di ${dataLunga(piuGiorni(lun, 7))}` })).toBeVisible();
+  // Con le frecce si passa alla settimana dopo: la pizza è di quella prima.
+  await vaiAllaSettimanaDi(page, piuGiorni(lun, 7));
+  await expect(page.getByText('Pizza da asporto')).toHaveCount(0);
   await page.getByRole('button', { name: 'Altre azioni' }).click();
   await page.getByRole('button', { name: '↻ Ripeti la settimana prima' }).click();
-  await expect(page.getByRole('button', { name: 'Apri Pizza da asporto' })).toBeVisible();
+  await expect(page.getByText('Pizza da asporto').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Altre azioni' }).click();
   await page.getByRole('button', { name: 'Tipi di pasti', exact: true }).click();
@@ -115,6 +114,7 @@ test('menu: ripeti la settimana prima, accendi la merenda', async ({ browser }, 
   await merenda.click();
   await expect(merenda).toBeChecked();
   await page.getByRole('button', { name: 'Chiudi' }).click();
+  await scegliGiorno(page, piuGiorni(lun, 7));
   await expect(page.getByRole('button', { name: `Aggiungi a merenda di ${dataLunga(piuGiorni(lun, 7))}` })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Impostazioni' })).toHaveAccessibleDescription('Stato del salvataggio: Tutto salvato');
 
@@ -127,7 +127,7 @@ test('menu: ripeti la settimana prima, accendi la merenda', async ({ browser }, 
     { data: piuGiorni(lun, 7), origine: 'ripetuta' },
   ]);
 
-  // Sul telefono la pagina non scorre di lato: scorre solo la griglia, dentro di sé.
+  // Sul telefono la pagina non scorre di lato.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -136,6 +136,7 @@ test('colazione fissa: ogni giorno da oggi, cambiata da un giorno in poi, poi fe
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Colazione');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a colazione di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('Latte e caffè');
   await page.getByRole('dialog').getByRole('button', { name: 'Scrivi «Latte e caffè» senza ricetta' }).click();
@@ -161,8 +162,7 @@ test('colazione fissa: ogni giorno da oggi, cambiata da un giorno in poi, poi fe
     [luca.id, dopodomani],
   );
   await scegliGiorno(page, dopodomani);
-  const fogliaDopodomani = page.getByRole('dialog', { name: dataLunga(dopodomani) });
-  await fogliaDopodomani.getByRole('button', { name: 'Apri Latte e caffè' }).click();
+  await page.getByRole('button', { name: 'Apri Latte e caffè' }).click();
   const scheda = page.getByRole('dialog', { name: 'Latte e caffè' });
   await expect(scheda).toContainText(dataLunga(dopodomani));
   await scheda.getByRole('button', { name: 'Cambia piatto' }).click();
@@ -178,10 +178,8 @@ test('colazione fissa: ogni giorno da oggi, cambiata da un giorno in poi, poi fe
   // Togliere la spunta oggi ferma il latte e caffè dal giorno dopo: quello di oggi resta.
   // (il piatto nel frattempo è stato rinominato: non si cerca più per nome «Latte e caffè» ma per l'ultimo foglio apparso).
   await page.getByRole('dialog').last().getByRole('button', { name: 'Chiudi' }).click();
-  await fogliaDopodomani.getByRole('button', { name: 'Chiudi' }).click();
   await scegliGiorno(page, oggi());
-  const fogliaOggi = page.getByRole('dialog', { name: dataLunga(oggi()) });
-  await fogliaOggi.getByRole('button', { name: 'Apri Latte e caffè' }).click();
+  await page.getByRole('button', { name: 'Apri Latte e caffè' }).click();
   const diOggi = page.getByRole('dialog', { name: 'Latte e caffè' });
   page.once('dialog', (d) => void d.accept());
   await diOggi.getByRole('checkbox', { name: '🔁 Ogni giorno, da questo giorno in poi' }).click();
@@ -200,6 +198,7 @@ test('torta che dura più giorni: avanzo domani, la conferma la mette in casa', 
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Torta');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('torta di mele');
   await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Torta di mele/ }).first().click();
@@ -213,12 +212,10 @@ test('torta che dura più giorni: avanzo domani, la conferma la mette in casa', 
   await page.getByRole('button', { name: 'Chiudi' }).click();
   if (lunedi(domani) === lunedi(oggi())) {
     await scegliGiorno(page, domani);
-    const fogliaDomani = page.getByRole('dialog', { name: dataLunga(domani) });
-    await expect(fogliaDomani.getByRole('button', { name: 'Apri Torta di mele' })).toContainText('avanzo');
-    await fogliaDomani.getByRole('button', { name: 'Chiudi' }).click();
+    await expect(page.getByRole('button', { name: 'Apri Torta di mele' })).toContainText('avanzo');
   }
 
-  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  await apriOggi(page);
   await page.getByRole('button', { name: 'Mangiato come previsto: Torta di mele' }).click();
   // Le porzioni messe nel menu di domani sono già proposte come avanzo.
   const avanzi = page.getByRole('dialog', { name: 'È avanzato qualcosa?' });
@@ -279,6 +276,7 @@ test('ospiti a cena: porzioni che crescono, allergia controllata, niente nomi', 
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Ospiti');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('carbonara');
   await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti alla carbonara/ }).click();
@@ -311,7 +309,7 @@ test('ospiti a cena: porzioni che crescono, allergia controllata, niente nomi', 
   await page.getByRole('button', { name: 'Ospiti: 2 adulti e 1 bambino' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Nessun ospite' }).click();
   await expect(page.getByRole('button', { name: /^Ospiti:/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Apri Spaghetti alla carbonara' })).toContainText('1 porzione');
+  await expect.poll(() => sql(`select interno.porzioni_portata(id)::float as p from portata where famiglia_id = ${famiglia}`, [luca.id])).toEqual([{ p: 1 }]);
 });
 
 test('menu: la griglia si apre sulla settimana di oggi; si passa alla prossima e si aggiunge un piatto', async ({ browser }, info) => {
@@ -325,10 +323,12 @@ test('menu: la griglia si apre sulla settimana di oggi; si passa alla prossima e
   const lunediProssimo = piuGiorni(lunedi(oggi()), 7);
   // Col dito (sul telefono, dalla fine della griglia che scorre) o subito (sul tablet) si passa alla settimana prossima.
   await vaiAllaSettimanaDi(page, lunediProssimo);
+  await scegliGiorno(page, lunediProssimo);
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(lunediProssimo)}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('Pizza');
   await page.getByRole('dialog').getByRole('button', { name: 'Scrivi «Pizza» senza ricetta' }).click();
   await expect(page.getByRole('button', { name: 'Apri Pizza' })).toBeVisible();
+  await page.getByRole('button', { name: 'Torna al calendario' }).click();
   await expect(page.getByRole('button', { name: 'Antonino, riempi la settimana' })).toBeVisible();
 });
 
@@ -338,6 +338,7 @@ test('scelta del piatto: filtri per categoria e ingrediente, un’idea alla volt
   await creaFamiglia(page, 'Casa Filtri');
   await aggiungiPersona(page, 'Sara');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   const foglio = page.getByRole('dialog', { name: `Cena di ${dataLunga(oggi())}` });
   const tablet = info.project.name === 'tablet';
@@ -403,6 +404,7 @@ test('Antonino: «mai più» toglie un’idea, in Impostazioni si riprende e si 
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Antonino');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a cena di ${dataLunga(oggi())}` }).click();
   const tablet = info.project.name === 'tablet';
   const foglio = page.getByRole('dialog', { name: `Cena di ${dataLunga(oggi())}` });
@@ -441,6 +443,7 @@ test('menu: il ricettario nella scheda del piatto apre la ricetta da leggere', a
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Ricettario');
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
+  await scegliGiorno(page, oggi());
   await page.getByRole('button', { name: `Aggiungi a pranzo di ${dataLunga(oggi())}` }).click();
   await page.getByRole('dialog').getByLabel('Cosa si mangia').fill('aglio');
   await page.getByRole('dialog').getByRole('button', { name: /^(Aggiungi )?Spaghetti aglio, olio e peperoncino/ }).click();
@@ -460,7 +463,7 @@ test('menu: il ricettario nella scheda del piatto apre la ricetta da leggere', a
   await scheda.getByRole('button', { name: 'Chiudi' }).click();
 
   // In Oggi, nei dettagli del pasto, il piatto mostra il ricettario e si apre con un tocco.
-  await page.getByRole('button', { name: 'Oggi', exact: true }).click();
+  await apriOggi(page);
   await page.getByRole('button', { name: /Dettagli di pranzo/ }).click();
   const dettaglio = page.getByRole('dialog', { name: 'Pranzo di oggi' });
   await expect(dettaglio.locator('.ricettario-piatto')).toBeVisible();
