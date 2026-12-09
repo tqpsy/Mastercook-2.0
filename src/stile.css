@@ -1303,6 +1303,9 @@ button.etichetta {
     white-space: nowrap;
   }
   /* Il numero degli avvisi sta dentro la striscia, con almeno 4 px di margine dal bordo. */
+  .schede.chiusa .apri-barra + .scheda-impostazioni {
+    margin-top: 0;
+  }
   .schede.chiusa .contatore {
     top: -9px;
     right: 0;
@@ -1313,12 +1316,12 @@ button.etichetta {
     line-height: 16px;
     font-size: 0.65rem;
   }
-  /* Il tasto che riapre la barra sta a metà dello spazio libero tra le schede e Impostazioni (che non si muove). */
+  /* Il tasto che riapre la barra sta in basso, subito sopra Impostazioni (che non si muove): riga alta come le altre. */
   .schede .apri-barra {
     display: block;
     flex: none;
     margin-top: auto;
-    height: 72px;
+    height: 52px;
     min-height: 0;
     padding: 0;
     border-radius: 0;
