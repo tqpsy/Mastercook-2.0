@@ -56,20 +56,28 @@ export function suggerisciIngrediente(descrizione: string, indice: Indice, memor
       // ci fosse: la stessa tolleranza, sulla stessa lunghezza minima, dei tentativi (sopra) con l'ultima lettera tolta.
       .map((w): [number, number] => { const c = p.filter((x) => w.includes(x) || (x.length >= 5 && w.includes(x.slice(0, -1)))).length; return [c * 100 - (w.length - c), c]; })
       .reduce((a, b) => (b[0] > a[0] ? b : a));
-  for (const t of tentativi) {
-    if (!t) continue;
-    // Solo se una parola del nome inizia con il testo cercato: «latte» sì, «atte» no.
-    const buoni = indice
-      .cercaIngredienti(t)
-      .filter((i) => [i.nome, ...i.sinonimi].map(normalizza).some((n) => n.split(' ').some((w) => w.startsWith(t.split(' ')[0]))));
-    if (!buoni.length) continue;
-    // A parità di punteggio resta il primo della ricerca (nome uguale prima di nome che inizia così): è comunque un
-    // indizio vero, anche debole. Ma se il massimo non ha nemmeno una parola vera in comune, e più prodotti diversi
-    // arrivano lì solo per coincidenza, non si indovina: meglio lasciare la riga scritta com'è, da correggere a mano.
-    const punti = Math.max(...buoni.map((i) => comuni(i)[0]));
-    const migliori = buoni.filter((i) => comuni(i)[0] === punti);
-    if (migliori.every((i) => comuni(i)[1] === 0) && new Set(migliori.map((i) => i.id)).size > 1) return undefined;
-    return migliori[0];
+  // Due passate: prima solo le parole intere (o con almeno 5 lettere in comune), poi anche i prefissi corti. Un'abbreviazione
+  // corta («VALT» del «VALT LATTE» di Iperal) è l'inizio di «valtellina» (bresaola): se vincesse subito sulla coppia di parole,
+  // coprirebbe la parola vera («latte») che viene dopo.
+  for (const stretto of [true, false]) {
+    for (const t of tentativi) {
+      if (!t) continue;
+      // Solo se una parola del nome inizia con il testo cercato: «latte» sì, «atte» no. Nella passata stretta un testo corto
+      // (meno di 5 lettere) vale solo come parola intera o come inizio del nome («yog» di yogurt), non di un sinonimo
+      // («valt» di «bresaola della valtellina»).
+      const primo = t.split(' ')[0];
+      const corto = stretto && primo.length < 5;
+      const inizia = (n: string, daNome: boolean) => normalizza(n).split(' ').some((w) => (corto && !daNome ? w === primo : w.startsWith(primo)));
+      const buoni = indice.cercaIngredienti(t).filter((i) => inizia(i.nome, true) || i.sinonimi.some((n) => inizia(n, false)));
+      if (!buoni.length) continue;
+      // A parità di punteggio resta il primo della ricerca (nome uguale prima di nome che inizia così): è comunque un
+      // indizio vero, anche debole. Ma se il massimo non ha nemmeno una parola vera in comune, e più prodotti diversi
+      // arrivano lì solo per coincidenza, non si indovina: meglio lasciare la riga scritta com'è, da correggere a mano.
+      const punti = Math.max(...buoni.map((i) => comuni(i)[0]));
+      const migliori = buoni.filter((i) => comuni(i)[0] === punti);
+      if (migliori.every((i) => comuni(i)[1] === 0) && new Set(migliori.map((i) => i.id)).size > 1) return undefined;
+      return migliori[0];
+    }
   }
   return undefined;
 }
