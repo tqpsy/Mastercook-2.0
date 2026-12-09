@@ -91,8 +91,10 @@ export function useScorrimento(passo: (verso: 1 | -1, bersaglio: Element) => voi
         window.getSelection()?.removeAllRanges();
       }
     },
-    onPointerCancel() {
-      inizio.current = null;
+    onPointerCancel(e: PointerEvent) {
+      // Col dito il browser annulla il puntatore appena prende in mano lo scorrimento della pagina, ma il tocco
+      // prosegue (touchend arriva lo stesso): azzerare qui farebbe perdere il gesto.
+      if (e.pointerType === 'mouse') inizio.current = null;
     },
     /** Dopo un trascinamento col mouse il clic che segue il rilascio non deve toccare ciò che c'è sotto. */
     onClickCapture(e: MouseEvent) {

@@ -4628,6 +4628,10 @@ details.sezione {
   grid-template-columns: var(--schermo-gutter) repeat(var(--giorni, 7), minmax(0, 1fr));
   grid-template-rows: auto repeat(var(--pasti), auto);
 }
+.pagina-giorno-aperto {
+  /* Quasi tutto lo schermo: si scorre di lato per cambiare giorno anche dal vuoto sotto i pasti. */
+  min-height: 80dvh;
+}
 .pagina-giorno-aperto > .torna {
   margin-bottom: 6px;
 }
