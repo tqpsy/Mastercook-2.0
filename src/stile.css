@@ -1396,7 +1396,9 @@ button.etichetta {
     opacity: 0;
     transition: opacity 0.06s;
   }
-  .schede .apri-barra {
+  /* La freccia sta al centro della striscia: niente spazio a sinistra come le icone. */
+  .schede.chiusa .apri-barra {
+    padding: 0;
     animation: compare-freccia 0.2s 0.14s ease-out backwards;
   }
   .testata,
