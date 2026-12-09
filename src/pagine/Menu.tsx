@@ -56,6 +56,13 @@ export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
   const dueSettimane = piuGiorni(giorno, 13);
   useProlungaFissi(fineSettimana > dueSettimane ? fineSettimana : dueSettimane);
   const scorrimento = useScorrimento((verso) => setLun((l) => piuGiorni(l, 7 * verso)));
+  // Nel giorno aperto si scorre di giorno in giorno (anche oltre la settimana, che segue).
+  const scorrimentoGiorno = useScorrimento((verso) => {
+    if (!giornoAperto) return;
+    const nuovo = piuGiorni(giornoAperto, verso);
+    setGiornoAperto(nuovo);
+    setLun(lunedi(nuovo));
+  });
 
   // Il tasto Indietro del telefono chiude il giorno e torna alla settimana.
   const chiudiGiorno = useRef(() => setGiornoAperto(null));
@@ -136,7 +143,7 @@ export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
   return (
     <>
       {giornoAperto && (
-        <div className="pagina-giorno-aperto">
+        <div className="pagina-giorno-aperto" {...scorrimentoGiorno}>
           <button className="link torna" aria-label="Torna al calendario" onClick={() => setGiornoAperto(null)}>
             <Icona nome="indietro" grandezza={20} />
             Calendario
@@ -144,7 +151,7 @@ export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
           {giornoAperto === giorno ? (
             <Oggi vai={vai} />
           ) : (
-            <GiornoMenu giorno={giornoAperto} oggiData={giorno} indice={indice} dati={dati} categorie={categorie} largo={largo} raccolta={calendarioRaccolta} />
+            <GiornoMenu key={giornoAperto} giorno={giornoAperto} oggiData={giorno} indice={indice} dati={dati} categorie={categorie} largo={largo} raccolta={calendarioRaccolta} />
           )}
         </div>
       )}
