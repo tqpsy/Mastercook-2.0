@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import Dexie from 'dexie';
-import { Activity, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Activity, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { configurato } from './config';
 import { Archivio } from './dati/archivio';
 import { FamigliaAperta, nomeArchivio, righeAttive, type Sessione, useFamiglia, useVista } from './dati/contesto';
@@ -343,7 +343,8 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
   useEffect(() => {
     scrivi(CHIAVE_BARRA_CHIUSA, barraChiusaScelta ? true : null);
   }, [barraChiusaScelta]);
-  useEffect(() => {
+  // Prima del primo disegno: all'avvio il contenuto non deve «scorrere» verso la barra già chiusa.
+  useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-barra-chiusa', barraChiusa);
   }, [barraChiusa]);
   useEffect(() => {
@@ -501,7 +502,9 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
               setBarraChiusa(false);
             }}
           >
-            ›
+            <span className="freccia-barra" aria-hidden>
+              <Icona nome="avanti" grandezza={22} />
+            </span>
           </button>
         )}
         <button

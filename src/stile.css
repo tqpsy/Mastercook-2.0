@@ -1185,7 +1185,7 @@ button.etichetta {
   }
   /* Barra chiusa: resta una striscia stretta con le sole icone, ognuna nello stesso punto di prima. */
   html[data-barra-chiusa] {
-    --larghezza-barra: calc(32px + env(safe-area-inset-left, 0px));
+    --larghezza-barra: calc(54px + env(safe-area-inset-left, 0px));
   }
   .testata {
     padding-right: calc(16px + env(safe-area-inset-right));
@@ -1264,7 +1264,7 @@ button.etichetta {
 }
 
 /*
- * Barra laterale chiusa (tablet e telefono girato): è la stessa barra senza le scritte, larga 32 px. Le righe, il logo e gli
+ * Barra laterale chiusa (tablet e telefono girato): è la stessa barra senza le scritte, larga 54 px. Le righe, il logo e gli
  * spazi non cambiano altezza, così ogni icona resta dov'era e sembra che la barra si richiuda su di loro.
  */
 @media (min-width: 900px),
@@ -1284,6 +1284,11 @@ button.etichetta {
     width: 100%;
     margin-left: 0;
   }
+  /* Logo e icone (24 px) stanno al centro della striscia, a circa 15 px dal bordo. */
+  .schede.chiusa .logo-barra img {
+    width: 24px;
+    height: 24px;
+  }
   /* Il nome della famiglia non si vede, ma tiene il suo spazio. */
   .schede.chiusa .nome-famiglia-attiva {
     visibility: hidden;
@@ -1297,26 +1302,127 @@ button.etichetta {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .schede.chiusa .contatore {
-    right: -4px;
+  .schede.chiusa .apri-barra + .scheda-impostazioni {
+    margin-top: 0;
   }
-  /* Il tasto che riapre la barra sta a metà dello spazio libero tra le schede e Impostazioni (che non si muove). */
+  /* Il numero degli avvisi sta dentro la striscia, con almeno 4 px di margine dal bordo. */
+  .schede.chiusa .contatore {
+    top: -9px;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 8px;
+    line-height: 16px;
+    font-size: 0.65rem;
+  }
+  /* Il tasto che riapre la barra sta in basso, subito sopra Impostazioni (che non si muove): riga alta come le altre. */
   .schede .apri-barra {
     display: block;
     flex: none;
     margin-top: auto;
-    height: 72px;
+    height: 52px;
     min-height: 0;
     padding: 0;
     border-radius: 0;
     background: transparent;
     color: var(--barra-testo);
-    font-size: 1.3rem;
     cursor: pointer;
+  }
+  /* La freccia: l'icona a linea come le altre, in un tondo chiaro ben visibile sulla striscia scura. */
+  .schede .apri-barra .freccia-barra {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .schede .apri-barra:active .freccia-barra {
+    background: rgba(255, 255, 255, 0.26);
   }
   .schede .apri-barra:focus-visible {
     outline: 2px solid var(--primario);
     outline-offset: -2px;
+  }
+}
+
+/*
+ * Tablet vero: la barra si allarga e si stringe con un movimento dolce (0,26 s). Il contenuto scorre insieme a lei, le
+ * scritte compaiono dopo che la barra si è aperta e spariscono prima che si chiuda. Le icone non cambiano altezza.
+ */
+@media (min-width: 900px) and (min-height: 601px) {
+  .schede {
+    overflow: hidden;
+    transition:
+      width 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+      padding 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .schede button {
+    transition:
+      padding 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+      border-radius 0.26s,
+      transform 0.08s ease-out,
+      filter 0.08s ease-out;
+  }
+  .schede .logo-barra {
+    transition: margin 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .schede .logo-barra img {
+    transition:
+      width 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+      height 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  /* Le scritte: dissolvenza dopo l'apertura (aperta) e subito via in chiusura. */
+  .schede .nome-scheda {
+    transition: opacity 0.14s 0.1s;
+  }
+  .schede.chiusa button {
+    justify-content: flex-start;
+    padding: 0 0 0 15px;
+  }
+  .schede.chiusa .logo-barra {
+    width: 48px;
+    margin-left: 3px;
+  }
+  .schede.chiusa .nome-scheda {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 0.06s;
+  }
+  .schede .apri-barra {
+    animation: compare-freccia 0.2s 0.14s ease-out backwards;
+  }
+  .testata,
+  .pagina {
+    transition:
+      margin-left 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+      padding 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+}
+@keyframes compare-freccia {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .schede,
+  .schede button,
+  .schede .logo-barra,
+  .schede .logo-barra img,
+  .schede .nome-scheda,
+  .testata,
+  .pagina {
+    transition: none !important;
+  }
+  .schede .apri-barra {
+    animation: none !important;
   }
 }
 
