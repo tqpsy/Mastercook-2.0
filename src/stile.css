@@ -1302,10 +1302,10 @@ button.etichetta {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  /* Il numero degli avvisi sta dentro la striscia, con almeno 4 px di margine dal bordo. */
   .schede.chiusa .apri-barra + .scheda-impostazioni {
     margin-top: 0;
   }
+  /* Il numero degli avvisi sta dentro la striscia, con almeno 4 px di margine dal bordo. */
   .schede.chiusa .contatore {
     top: -9px;
     right: 0;
@@ -1346,6 +1346,83 @@ button.etichetta {
   .schede .apri-barra:focus-visible {
     outline: 2px solid var(--primario);
     outline-offset: -2px;
+  }
+}
+
+/*
+ * Tablet vero: la barra si allarga e si stringe con un movimento dolce (0,26 s). Il contenuto scorre insieme a lei, le
+ * scritte compaiono dopo che la barra si è aperta e spariscono prima che si chiuda. Le icone non cambiano altezza.
+ */
+@media (min-width: 900px) and (min-height: 601px) {
+  .schede {
+    overflow: hidden;
+    transition:
+      width 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+      padding 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .schede button {
+    transition:
+      padding 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+      border-radius 0.26s,
+      transform 0.08s ease-out,
+      filter 0.08s ease-out;
+  }
+  .schede .logo-barra {
+    transition: margin 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .schede .logo-barra img {
+    transition:
+      width 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+      height 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  /* Le scritte: dissolvenza dopo l'apertura (aperta) e subito via in chiusura. */
+  .schede .nome-scheda {
+    transition: opacity 0.14s 0.1s;
+  }
+  .schede.chiusa button {
+    justify-content: flex-start;
+    padding: 0 0 0 15px;
+  }
+  .schede.chiusa .logo-barra {
+    width: 48px;
+    margin-left: 3px;
+  }
+  .schede.chiusa .nome-scheda {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 0.06s;
+  }
+  .schede .apri-barra {
+    animation: compare-freccia 0.2s 0.14s ease-out backwards;
+  }
+  .testata,
+  .pagina {
+    transition:
+      margin-left 0.26s cubic-bezier(0.3, 0.7, 0.2, 1),
+      padding 0.26s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+}
+@keyframes compare-freccia {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .schede,
+  .schede button,
+  .schede .logo-barra,
+  .schede .logo-barra img,
+  .schede .nome-scheda,
+  .testata,
+  .pagina {
+    transition: none !important;
+  }
+  .schede .apri-barra {
+    animation: none !important;
   }
 }
 
