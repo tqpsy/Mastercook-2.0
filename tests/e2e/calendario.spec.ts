@@ -110,8 +110,9 @@ test('la barra delle schede è a scomparsa: sul tablet si chiude con un tocco su
     // Un tocco sulla schermata chiude la barra: restano le sole icone, nello stesso punto di prima.
     await page.locator('main.pagina').click({ position: { x: 300, y: 300 } });
     await expect(apriBarra).toBeVisible();
-    expect((await barra.boundingBox())!.width).toBeLessThan(larghezzaAperta / 3);
-    expect((await casa.locator('.icona').boundingBox())!.y).toBeCloseTo(altezzaIcona, 0);
+    // La barra si stringe con un'animazione: si aspetta che finisca.
+    await expect.poll(async () => (await barra.boundingBox())!.width).toBeLessThan(larghezzaAperta / 3);
+    await expect.poll(async () => (await casa.locator('.icona').boundingBox())!.y).toBeCloseTo(altezzaIcona, 0);
     // La scelta resta dopo aver ricaricato.
     await page.reload();
     await expect(apriBarra).toBeVisible();
@@ -128,7 +129,7 @@ test('la barra delle schede è a scomparsa: sul tablet si chiude con un tocco su
     await expect(apriBarra).toBeVisible();
     await apriBarra.click();
     await expect(apriBarra).toHaveCount(0);
-    expect((await barra.boundingBox())!.width).toBeCloseTo(larghezzaAperta, 0);
+    await expect.poll(async () => (await barra.boundingBox())!.width).toBeCloseTo(larghezzaAperta, 0);
   } else {
     await expect(barra.getByRole('button', { name: 'Mostra la barra delle schede' })).toHaveCount(0);
     await page.evaluate(() => {
