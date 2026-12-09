@@ -321,15 +321,25 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
     setGiuPer(null);
   }
   const barraGiu = giuPer === scheda;
-  // Il focus segue il tasto che compare: chiudendo o riaprendo la barra non resta sul tasto sparito.
-  const apriBarraRef = useRef<HTMLButtonElement>(null);
-  const chiudiBarraRef = useRef<HTMLButtonElement>(null);
+  // Il focus segue la barra che si riapre: va sulla scheda in cui si è, perché il tasto › sparisce.
+  const barraRef = useRef<HTMLElement>(null);
   const cambioBarra = useRef(false);
   useEffect(() => {
     if (!cambioBarra.current) return;
     cambioBarra.current = false;
-    (barraChiusa ? apriBarraRef.current : chiudiBarraRef.current)?.focus();
+    barraRef.current?.querySelector<HTMLElement>('button[aria-current="page"]')?.focus();
   }, [barraChiusa]);
+  // Barra aperta (tablet): un tocco sulla schermata, fuori dalla barra, la chiude lasciando solo le icone.
+  useEffect(() => {
+    if (!largo || barraChiusaScelta) return;
+    const alTocco = (e: MouseEvent) => {
+      // Il percorso dell'evento, non `contains`: il tasto toccato può essere già sparito dalla pagina (il › che riapre).
+      if (barraRef.current && e.composedPath().includes(barraRef.current)) return;
+      setBarraChiusa(true);
+    };
+    document.addEventListener('click', alTocco);
+    return () => document.removeEventListener('click', alTocco);
+  }, [largo, barraChiusaScelta]);
   useEffect(() => {
     scrivi(CHIAVE_BARRA_CHIUSA, barraChiusaScelta ? true : null);
   }, [barraChiusaScelta]);
@@ -448,20 +458,12 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
           />
         )}
       </main>
-      {barraChiusa && (
-        <button className="apri-barra" aria-label="Mostra la barra delle schede" aria-expanded="false" aria-controls="barra-schede" onClick={() => {
-            cambioBarra.current = true;
-            setBarraChiusa(false);
-          }}
-          ref={apriBarraRef}>
-          ›
-        </button>
-      )}
       <nav
         className={`schede${barraGiu ? ' giu' : ''}${barraChiusa ? ' chiusa' : ''}`}
         id="barra-schede"
         aria-label="Schede"
-        inert={barraChiusa || barraGiu || undefined}
+        ref={barraRef}
+        inert={barraGiu || undefined}
       >
         <div className="logo-barra">
           <img src={`${import.meta.env.BASE_URL}icona.svg`} alt="" />
@@ -487,6 +489,21 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
             )}
           </button>
         ))}
+        {/* Barra chiusa: restano le sole icone, e questo tasto (a metà dello spazio libero) la riapre. */}
+        {barraChiusa && (
+          <button
+            className="apri-barra"
+            aria-label="Mostra la barra delle schede"
+            aria-expanded="false"
+            aria-controls="barra-schede"
+            onClick={() => {
+              cambioBarra.current = true;
+              setBarraChiusa(false);
+            }}
+          >
+            ›
+          </button>
+        )}
         <button
           className="scheda-impostazioni"
           aria-label="Impostazioni"
@@ -504,15 +521,6 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
           <span id="stato-salvataggio" hidden>
             Stato del salvataggio: {statoBreve.testo}
           </span>
-        </button>
-        <button className="chiudi-barra" ref={chiudiBarraRef} aria-label="Nascondi la barra delle schede" aria-expanded="true" aria-controls="barra-schede" onClick={() => {
-            cambioBarra.current = true;
-            setBarraChiusa(true);
-          }}>
-          <span className="icona" aria-hidden>
-            ‹
-          </span>
-          <span className="nome-scheda">Nascondi barra</span>
         </button>
       </nav>
     </>

@@ -94,7 +94,7 @@ test('la raccolta differenziata, se impostata, sta in cima alla pagina di ogni g
   await expect(page.getByRole('region', { name: 'Raccolta differenziata' })).toBeVisible();
 });
 
-test('la barra delle schede è a scomparsa: sul tablet si chiude e si riapre dal bordo (e resta chiusa), sul telefono scende scorrendo', async ({ browser }, info) => {
+test('la barra delle schede è a scomparsa: sul tablet si chiude con un tocco sulla schermata, restano le icone e la freccia la riapre (e resta chiusa), sul telefono scende scorrendo', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Barra');
@@ -102,26 +102,35 @@ test('la barra delle schede è a scomparsa: sul tablet si chiude e si riapre dal
   await page.getByRole('button', { name: 'Calendario', exact: true }).click();
 
   if (info.project.name === 'tablet') {
-    await barra.getByRole('button', { name: 'Nascondi la barra delle schede' }).click();
-    await expect(barra).toBeHidden();
-    const apriBarra = page.getByRole('button', { name: 'Mostra la barra delle schede' });
+    const apriBarra = barra.getByRole('button', { name: 'Mostra la barra delle schede' });
+    const casa = barra.getByRole('button', { name: 'Casa', exact: true });
+    await expect(apriBarra).toHaveCount(0);
+    const larghezzaAperta = (await barra.boundingBox())!.width;
+    const altezzaIcona = (await casa.locator('.icona').boundingBox())!.y;
+    // Un tocco sulla schermata chiude la barra: restano le sole icone, nello stesso punto di prima.
+    await page.locator('main.pagina').click({ position: { x: 300, y: 300 } });
     await expect(apriBarra).toBeVisible();
+    expect((await barra.boundingBox())!.width).toBeLessThan(larghezzaAperta / 3);
+    expect((await casa.locator('.icona').boundingBox())!.y).toBeCloseTo(altezzaIcona, 0);
     // La scelta resta dopo aver ricaricato.
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Mostra la barra delle schede' })).toBeVisible();
-    await expect(barra).toBeHidden();
+    await expect(apriBarra).toBeVisible();
+    // Con la barra chiusa le icone portano direttamente alla scheda, senza riaprirla.
+    await casa.click();
+    await expect(casa).toHaveAttribute('aria-current', 'page');
+    await expect(apriBarra).toBeVisible();
     // Finestra stretta (telefono in verticale, schermo diviso): la barra in basso torna e funziona, anche se era chiusa.
     await page.setViewportSize({ width: 700, height: 900 });
-    await expect(barra).toBeVisible();
-    await barra.getByRole('button', { name: 'Casa', exact: true }).click();
-    await expect(barra.getByRole('button', { name: 'Casa', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(apriBarra).toHaveCount(0);
+    await barra.getByRole('button', { name: 'Ricette', exact: true }).click();
+    await expect(barra.getByRole('button', { name: 'Ricette', exact: true })).toHaveAttribute('aria-current', 'page');
     await page.setViewportSize({ width: 1180, height: 820 });
-    await expect(barra).toBeHidden();
-    await page.getByRole('button', { name: 'Mostra la barra delle schede' }).click();
-    await expect(barra).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Mostra la barra delle schede' })).toHaveCount(0);
+    await expect(apriBarra).toBeVisible();
+    await apriBarra.click();
+    await expect(apriBarra).toHaveCount(0);
+    expect((await barra.boundingBox())!.width).toBeCloseTo(larghezzaAperta, 0);
   } else {
-    await expect(barra.getByRole('button', { name: 'Nascondi la barra delle schede' })).toBeHidden();
+    await expect(barra.getByRole('button', { name: 'Mostra la barra delle schede' })).toHaveCount(0);
     await page.evaluate(() => {
       document.body.style.minHeight = '3000px';
     });
