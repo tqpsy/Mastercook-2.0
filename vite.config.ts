@@ -1,10 +1,21 @@
+import { execSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import pacchetto from './package.json';
+import { leggiNovita } from './src/ui/novita';
 
 /** Data e ora di questa costruzione: la stessa nella pagina (`__COSTRUITA_IL__`) e in `versione.json`. */
 const costruitaIl = new Date().toISOString();
+
+/** Gli ultimi aggiornamenti, dai titoli dei commit; senza git (o senza storia) la lista resta vuota e la tendina non si mostra. */
+function novita() {
+  try {
+    return leggiNovita(execSync('git log --no-merges -n 80 --format=%cs%x09%s', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+  } catch {
+    return [];
+  }
+}
 
 export default defineConfig({
   base: '/Mastercook-2.0/',
@@ -19,7 +30,10 @@ export default defineConfig({
     },
   },
   // Numero di versione (da package.json) e data della versione, mostrati in Impostazioni accanto a «Aggiorna l’app».
-  define: { __COSTRUITA_IL__: JSON.stringify(costruitaIl), __VERSIONE_PACCHETTO__: JSON.stringify(pacchetto.version) },
+  define: {
+    __COSTRUITA_IL__: JSON.stringify(costruitaIl), __VERSIONE_PACCHETTO__: JSON.stringify(pacchetto.version),
+    __NOVITA__: JSON.stringify(novita()),
+  },
   plugins: [
     react(),
     // Il tasto «Aggiorna l’app» chiede al server questa data per capire se la pagina aperta è rimasta indietro
