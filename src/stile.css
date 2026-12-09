@@ -4855,7 +4855,6 @@ details.sezione {
   white-space: nowrap;
 }
 
-
 /* Revisione UI: nomi dei piatti su due righe, righe dei pasti più alte, raccolta col nome, testata del telefono compatta. */
 .calendario-lettura .riquadro.cella .nome-piatto {
   display: -webkit-box;
@@ -4970,6 +4969,8 @@ details.sezione {
 @media (max-width: 700px) {
   .giorno-info .prefisso-raccolta {
     display: none;
+  }
+}
 
 /* Calendario: la pagina non scorre mai. La testata (settimana, frecce, Oggi) e la barra delle schede restano
    ferme; scorrono, dentro di sé e solo se non ci stanno, i giorni (telefono) o la griglia (tablet), oppure i pasti
