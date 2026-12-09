@@ -3188,19 +3188,11 @@ details > summary:has(.primo-presto) {
 .comandi-menu .torna-oggi:disabled {
   opacity: 0.4;
 }
-/* Rete di sicurezza: se per qualche pixel la pagina riuscisse comunque a scorrere (tra la casella dei comandi
-   e il fondo c'è anche il margine riservato alla barra delle schede sotto), l'area della griglia resta ancorata
-   subito sotto la casella invece di scorrere via con la pagina: a scorrere restano solo le celle, dentro di sé. */
-.area-scorrevole {
-  position: sticky;
-  top: 64px;
-  z-index: 1;
-}
 .settimana-scroll {
   /* Lo scorrimento verticale (quando i piatti sono tanti) sta qui, non sulla griglia: altrimenti un browser
      tratta la griglia come «contenitore con scorrimento» e le righe non crescono più coi piatti (l'altezza
      automatica dei suoi elementi diventa zero), sconfinando l'una nell'altra invece di allungarsi. L'altezza
-     (min e max uguali, calcolati da useFinoInFondo) sta in riga, impostata da lì. */
+     la dà la colonna del Calendario (vedi .pagina-fissa in fondo). */
   overflow-y: auto;
   /* Un filo di margine prima del taglio: senza, quando il contenuto sfiora l'altezza disponibile, l'ultima
      riga (di solito la raccolta differenziata) resta a metà fuori e serve scorrere apposta per vederla. */
@@ -4737,8 +4729,17 @@ details.sezione {
   grid-template-rows: auto repeat(var(--pasti), auto);
 }
 .pagina-giorno-aperto {
-  /* Quasi tutto lo schermo: si scorre di lato per cambiare giorno anche dal vuoto sotto i pasti. */
-  min-height: 80dvh;
+  /* Tutto lo spazio della pagina: si scorre di lato per cambiare giorno anche dal vuoto sotto i pasti. */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.giorno-aperto-corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .pagina-giorno-aperto > .torna {
   margin-bottom: 6px;
@@ -4935,7 +4936,6 @@ details.sezione {
 }
 @media (min-width: 900px) and (min-height: 600px) {
   .calendario-lettura .settimana-griglia {
-    min-height: calc(100dvh - 270px);
     grid-template-rows: auto repeat(var(--pasti, 3), minmax(76px, 1fr)) auto;
   }
   .calendario-orologio strong {
@@ -4943,5 +4943,72 @@ details.sezione {
   }
   .calendario-titolo {
     font-size: 1.75rem;
+  }
+}
+
+/* Calendario: la pagina non scorre mai. La testata (settimana, frecce, Oggi) e la barra delle schede restano
+   ferme; scorrono, dentro di sé e solo se non ci stanno, i giorni (telefono) o la griglia (tablet), oppure i pasti
+   del giorno aperto. Uno scorrimento solo, senza altezze calcolate: la colonna riempie lo spazio che resta. */
+.pagina.pagina-fissa {
+  box-sizing: border-box;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pagina-fissa > .calendario-corpo,
+.pagina-fissa > .pagina-giorno-aperto {
+  flex: 1;
+  min-height: 0;
+}
+.calendario-corpo {
+  display: flex;
+  flex-direction: column;
+}
+.calendario-corpo[hidden] {
+  display: none;
+}
+.calendario-corpo > .calendario-testata {
+  flex: none;
+}
+.calendario-corpo > .calendario-lettura {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.calendario-lettura > .schermo-giorni {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.calendario-lettura > .area-scorrevole {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.calendario-lettura .settimana-scroll {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: contain;
+}
+.calendario-lettura .settimana-scroll .settimana-griglia {
+  flex: 1 0 auto;
+}
+/* Il fondo della pagina fissa: sul telefono quanto la barra delle schede (più un respiro), sul largo la barra è a
+   lato e basta un margine. */
+@media (max-width: 899.98px) and (not ((orientation: landscape) and (min-width: 560px) and (max-height: 600px))) {
+  .pagina.pagina-fissa {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 900px), (orientation: landscape) and (min-width: 560px) and (max-height: 600px) {
+  .pagina.pagina-fissa {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
