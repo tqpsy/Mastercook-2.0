@@ -501,7 +501,9 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
               setBarraChiusa(false);
             }}
           >
-            ›
+            <span className="freccia-barra" aria-hidden>
+              <Icona nome="avanti" grandezza={22} />
+            </span>
           </button>
         )}
         <button

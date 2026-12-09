@@ -1185,7 +1185,7 @@ button.etichetta {
   }
   /* Barra chiusa: resta una striscia stretta con le sole icone, ognuna nello stesso punto di prima. */
   html[data-barra-chiusa] {
-    --larghezza-barra: calc(32px + env(safe-area-inset-left, 0px));
+    --larghezza-barra: calc(54px + env(safe-area-inset-left, 0px));
   }
   .testata {
     padding-right: calc(16px + env(safe-area-inset-right));
@@ -1264,7 +1264,7 @@ button.etichetta {
 }
 
 /*
- * Barra laterale chiusa (tablet e telefono girato): è la stessa barra senza le scritte, larga 32 px. Le righe, il logo e gli
+ * Barra laterale chiusa (tablet e telefono girato): è la stessa barra senza le scritte, larga 54 px. Le righe, il logo e gli
  * spazi non cambiano altezza, così ogni icona resta dov'era e sembra che la barra si richiuda su di loro.
  */
 @media (min-width: 900px),
@@ -1284,7 +1284,7 @@ button.etichetta {
     width: 100%;
     margin-left: 0;
   }
-  /* Logo e icone (24 px) lasciano 4 px per lato nella striscia: niente contro il bordo. */
+  /* Logo e icone (24 px) stanno al centro della striscia, a circa 15 px dal bordo. */
   .schede.chiusa .logo-barra img {
     width: 24px;
     height: 24px;
@@ -1324,8 +1324,21 @@ button.etichetta {
     border-radius: 0;
     background: transparent;
     color: var(--barra-testo);
-    font-size: 1.3rem;
     cursor: pointer;
+  }
+  /* La freccia: l'icona a linea come le altre, in un tondo chiaro ben visibile sulla striscia scura. */
+  .schede .apri-barra .freccia-barra {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .schede .apri-barra:active .freccia-barra {
+    background: rgba(255, 255, 255, 0.26);
   }
   .schede .apri-barra:focus-visible {
     outline: 2px solid var(--primario);
