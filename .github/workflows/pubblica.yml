@@ -1,6 +1,7 @@
 name: Pubblica
 
-# A ogni modifica di main: applica le migrazioni al database Supabase, poi pubblica l'app su GitHub Pages.
+# A ogni modifica di main: applica le migrazioni al database Supabase, alza la patch di `version` in package.json (1.0.1 → 1.0.2, il major lo decide Luca a mano),
+# poi pubblica l'app su GitHub Pages con quel numero.
 # Segreti richiesti (Settings → Secrets → Actions): SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD; facoltativo GEMINI_API_KEY (foto del frigo), VAPID_CHIAVE_PRIVATA e VAPID_SOGGETTO (notifiche push della raccolta: senza, l'iscrizione funziona ma nessuna notifica arriva). Il progetto (mxotaznwiuysvwswbrrs) è pubblico, è nell'indirizzo.
 # Variabili pubbliche facoltative (Settings → Variables → Actions): SUPABASE_URL, SUPABASE_CHIAVE, VAPID_CHIAVE_PUBBLICA; senza, si usa il progetto di Luca.
 
@@ -35,11 +36,36 @@ jobs:
           # Più rami lavorano insieme: una migrazione con data precedente all'ultima applicata si applica lo stesso.
           supabase db push --include-all --password "$SUPABASE_DB_PASSWORD"
 
-  app:
+  # Una versione per ogni pubblicazione. Il commit del numero lo fa il robot (con GITHUB_TOKEN non fa ripartire altri workflow, niente giri a vuoto)
+  # e l'app si costruisce da quel commit, così il numero in «Aggiorna l'app» è quello appena salito. Solo dopo le migrazioni: se falliscono, il numero non sale.
+  versione:
     needs: database
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.alza.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: alza
+        run: |
+          NUOVA=$(npm version patch --no-git-tag-version)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Versione ${NUOVA#v} [skip ci]"
+          git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  app:
+    needs: [database, versione]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.versione.outputs.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

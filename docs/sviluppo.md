@@ -43,9 +43,11 @@ Se le porte sono occupate: `MC_PORTA_SERVER=54410 MC_PORTA_APP=5183 npm run test
 
 ## Versione
 
-`version` in `package.json` parte da `1.0.0`. Ogni PR pubblicata (mergiata) su `main` alza il numero di patch
-(`1.0.0` → `1.0.1` → `1.0.2`, ...). Il passaggio a una versione minore o major (`1.1.0`, `2.0.0`, ...) non è
-automatico: lo decide Luca a mano, quando lo ritiene opportuno.
+`version` in `package.json` parte da `1.0.0`. A ogni pubblicazione su `main` il workflow `pubblica.yml` alza da solo
+il numero di patch (`1.0.1` → `1.0.2`, ...) con un commit del robot, e l'app si costruisce da quel commit:
+il numero si vede in Impostazioni, accanto a «Aggiorna l'app». **Non alzarlo a mano nelle PR** (andrebbe in conflitto
+con quello del robot). Il passaggio a una versione minore o major (`1.1.0`, `2.0.0`, ...) lo decide Luca: si cambia
+a mano `version` in un commit su `main` e da lì il robot riparte a contare.
 
 ## Librerie caricate solo quando servono
 
