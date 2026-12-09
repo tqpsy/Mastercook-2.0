@@ -220,6 +220,42 @@ describe('scontrini', () => {
   });
 });
 
+describe('importa_scontrino segna acquistate le voci della lista (anche senza spuntare nel carrello)', () => {
+  async function statoVoce(famiglia: string, ingrediente_id: string) {
+    const [v] = await banco.sql<{ stato: string }>('select stato from voce_spesa where famiglia_id = $1 and ingrediente_id = $2', [famiglia, ingrediente_id]);
+    return v?.stato;
+  }
+
+  // La corrispondenza con la lista si guarda solo per uno scontrino di questi giorni: «oggi» qui è la data vera del server.
+  const oggi = '2026-12-08';
+
+  it('una riga che entra subito in casa (misura nota) segna acquistata la voce, anche se non era nel carrello', async () => {
+    const { u, famiglia } = await famigliaCon();
+    await u.applica(comando('aggiungi_voce', famiglia, { id: randomUUID(), ingrediente_id: 'ing:banana', quantita: 500, unita: 'g' }));
+    expect(await statoVoce(famiglia, 'ing:banana')).toBe('da_acquistare');
+    const c = scontrino(famiglia, [{ descrizione: 'BANANE', prezzo: 1.8, nuova: nuova('ing:banana', 600, 'g') }], { data: oggi });
+    expect(await u.applica(c)).toMatchObject({ esito: 'applicato' });
+    expect(await statoVoce(famiglia, 'ing:banana')).toBe('acquistata');
+  });
+
+  it('una riga «da completare» (la misura non si sa ancora: carote al kg, un vasetto senza formato letto) segna acquistata la voce lo stesso', async () => {
+    const { u, famiglia } = await famigliaCon();
+    await u.applica(comando('aggiungi_voce', famiglia, { id: randomUUID(), ingrediente_id: 'ing:carota', quantita: 500, unita: 'g' }));
+    await u.applica(comando('aggiungi_voce', famiglia, { id: randomUUID(), ingrediente_id: 'ing:concentrato', quantita: 140, unita: 'g' }));
+    const c = scontrino(
+      famiglia,
+      [
+        { descrizione: 'CAROTE', prezzo: 1.5, nuova: { id: randomUUID(), lotto_id: randomUUID(), ingrediente_id: 'ing:carota', luogo: 'frigo' } },
+        { descrizione: 'CONCENTRATO POMODORO', prezzo: 0.9, nuova: { id: randomUUID(), lotto_id: randomUUID(), ingrediente_id: 'ing:concentrato', luogo: 'dispensa' } },
+      ],
+      { data: oggi, totale: 2.4 },
+    );
+    expect(await u.applica(c)).toMatchObject({ esito: 'applicato', dettaglio: { da_completare: 2 } });
+    expect(await statoVoce(famiglia, 'ing:carota')).toBe('acquistata');
+    expect(await statoVoce(famiglia, 'ing:concentrato')).toBe('acquistata');
+  });
+});
+
 describe('memoria delle correzioni (descrizione_nota)', () => {
   async function memoria(famiglia: string) {
     return banco.sql<{ chiave: string; ingrediente_id: string }>('select chiave, ingrediente_id from descrizione_nota where famiglia_id = $1 order by chiave', [famiglia]);
