@@ -4887,10 +4887,6 @@ details.sezione {
 .icona-raccolta.tipo-vetro {
   color: #5f8a86;
 }
-.oggi-raccolta.nessuna {
-  padding: 6px 14px;
-  font-size: 0.9rem;
-}
 @media (max-width: 480px) {
   /* Telefono: titolo e orologio in alto, la riga dei tasti a tutta larghezza sotto. */
   .calendario-testata {
