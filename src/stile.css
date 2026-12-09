@@ -823,19 +823,19 @@ details > summary {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Telefono: sei tasti in 412 px, «Calendario» non deve tagliarsi. */
-@media (max-width: 480px) {
+/* Telefono: sei tasti in 412 px, le sole icone (come nella barra laterale stretta). */
+@media (max-width: 899px) {
   .schede button {
     padding: 0 2px;
-    font-size: 0.72rem;
   }
-  .schede button[aria-current='page'] {
-    font-weight: 500;
-  }
-}
-@media (max-width: 400px) {
-  .schede button {
-    font-size: 0.72rem;
+  /* Il nome resta per il lettore dello schermo. */
+  .schede .nome-scheda {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 .foto {
