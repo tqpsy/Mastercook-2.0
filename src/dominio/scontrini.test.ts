@@ -214,6 +214,15 @@ describe('ingredienti e abbinamenti', () => {
     expect(id('SHOPPER')).toBeUndefined();
   });
 
+  it('un’abbreviazione corta non copre la parola vera: «IPERAL VALT LATTE» è latte, non bresaola (valtellina)', () => {
+    const id = (d: string) => suggerisciIngrediente(d, indice)?.id;
+    expect(id('IPERAL VALT LATTE PS')).toBe('ing:latte');
+    expect(id('IPERAL VALT LATTE')).toBe('ing:latte');
+    // I prefissi corti restano buoni da soli o quando non c'è di meglio.
+    expect(id('MOZZ BUFALA')).toBe('ing:mozzarella_bufala');
+    expect(id('YOG BIANCO')).toBe('ing:yogurt');
+  });
+
   it('sceglie l’ingrediente con più parole in comune: il macinato di pollo non è carne macinata', () => {
     const id = (d: string) => suggerisciIngrediente(d, indice)?.id;
     expect(id('MACINATO DI TACCHINO E POLLO')).toBe('ing:macinato_pollo');
