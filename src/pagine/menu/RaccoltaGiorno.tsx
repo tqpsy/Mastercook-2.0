@@ -20,7 +20,7 @@ export function RaccoltaGiorno({ giorno, calendario }: { giorno: string; calenda
             ))}
           </>
         ) : (
-          <span className="tenue">Nessuna raccolta</span>
+          <span className="tenue">Niente da portare fuori</span>
         )}
       </p>
     </section>
