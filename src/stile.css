@@ -5038,3 +5038,50 @@ details.sezione {
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
+
+/* Confezioni a livelli: il rettangolo che si svuota dal basso, verde → rosso. */
+.confezione-livello {
+  width: 22px;
+  height: 32px;
+  flex: none;
+}
+.confezione-livello.piccola {
+  width: 18px;
+  height: 26px;
+}
+.confezioni-riga {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+.numero-grosso {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primario);
+  min-width: 1.5ch;
+  text-align: center;
+  flex: none;
+}
+.livelli-aperta {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.livelli-aperta button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  font-size: 0.78rem;
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: inherit;
+}
+.livelli-aperta button[aria-pressed='true'] {
+  border-color: var(--primario);
+  box-shadow: 0 0 0 2px var(--primario);
+}

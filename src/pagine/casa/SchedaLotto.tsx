@@ -13,6 +13,9 @@ import { daPrendere, elencoConfezioni, gruppoDi, quanteConfezioni, riassuntoConf
 import { ALLERGENI_UE } from '../../dominio/vincoli';
 import { CampoQuantita } from '../../ui/CampoQuantita';
 import { LivelloScorta } from '../../ui/LivelloScorta';
+import { ConfezioneLivello } from '../../ui/ConfezioneLivello';
+import { modoDiConteggio } from '../../dominio/conteggio';
+import { quantitaConStato, STATI, statoAperta } from '../../dominio/stato';
 import { type Livello, puoAOcchio } from '../../dominio/livello';
 import { useProdotti } from '../../ui/CodiceProdotto';
 import { Scanner } from '../../ui/Scanner';
@@ -96,6 +99,28 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
     if (l.quantita > 1) return cambiaLivello({ pezzi: l.quantita - 1, livello: 'tanto' });
     await esegui('cambia_livello', { lotto_id: l.id, livello: l.livello, pezzi: 0 });
     chiudi();
+  }
+
+  // Come lo conto: a confezioni con il livello della aperta, oppure a pezzi (solo il numero).
+  const modo = occhio || !ing ? null : modoDiConteggio(ing);
+  const statoOra = statoAperta(g.primo);
+  /** Com'è quella aperta: la quantità va al centro della fascia scelta (le chiuse restano). */
+  async function impostaStato(stato: (typeof STATI)[number]['id']) {
+    const x = g.primo;
+    const nuova = quantitaConStato(x, stato);
+    if (nuova === null || nuova === x.quantita) return;
+    await esegui('correggi_lotto', { lotto_id: x.id, quantita_vista: x.quantita, quantita_nuova: nuova });
+    if (nuova === 0) chiudi();
+  }
+  /** Finita: si toglie la confezione aperta; se sono tutte chiuse, si apre e si finisce una. */
+  async function finita() {
+    const quanto = g.aperte.length ? g.aperte[0]! : g.taglia;
+    for (const p of daPrendere(g, quanto)) {
+      const x = g.lotti.find((y) => y.id === p.lotto_id)!;
+      if (p.quantita < x.quantita && !x.confezione) await esegui('modifica_lotto', { id: x.id, versione_attesa: x.versione, campi: { confezione: x.quantita } });
+      await esegui('scarica_lotto', { lotto_id: x.id, causale: 'consumo', quantita: p.quantita });
+    }
+    if (quanto >= totale) chiudi();
   }
 
   /** Non era mai stato davvero questo alimento (un errore dello scontrino, della foto del frigo o di chi l’ha aggiunto a mano): esce dalla casa. */
@@ -252,11 +277,24 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
       <p>
         <strong>{occhio ? quantitaLotto(l) : f(totale)}</strong> in {NOME_LUOGO[l.luogo].toLowerCase()} · <EtichettaData lotto={l} giorno={giorno} />
       </p>
-      {!occhio && !azione && (
+      {!occhio && !azione && modo !== 'confezione' && (
         <button className="bottone primario pieno" style={{ marginBottom: 12 }} onClick={() => apri('usa')}>
           Ho usato…
         </button>
       )}
+      {modo === 'confezione' && !azione && g.primo.confezione ? (
+        <section className="scheda" style={{ background: 'var(--superficie-2)' }} aria-label="Com’è quella aperta">
+          <h3 style={{ marginTop: 0 }}>Com’è quella aperta?</h3>
+          <div className="livelli-aperta">
+            {STATI.filter((x) => x.id !== 'finita').map((x) => (
+              <button key={x.id} type="button" aria-pressed={statoOra === x.id} onClick={() => void impostaStato(x.id)}>
+                <ConfezioneLivello stato={x.id} />
+                {x.nome}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {!occhio && !azione && (confezioni.length > 1 || confezioni.some((c) => c.aperta)) && (
         // Le confezioni una per una, per sapere cosa c'è: chiuse e quella aperta. Con una sola chiusa basta la riga sopra.
         <section className="scheda confezioni" aria-label="Confezioni" style={{ background: 'var(--superficie-2)' }}>
@@ -337,20 +375,30 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
       {!azione && (
         <>
           <div className="riga" style={{ flexWrap: 'wrap' }}>
-            <button className="bottone" onClick={() => apri('spreco')}>
-              Buttato
-            </button>
+            {!occhio && (
+              <button className="bottone" onClick={() => void finita()}>
+                Finita
+              </button>
+            )}
             <button className="bottone" onClick={() => apri('sposta')}>
               Sposta
-            </button>
-            <button className="bottone" onClick={() => apri('data')}>
-              Cambia data
             </button>
           </div>
           {/* Le cose che servono di rado, chiuse di base. */}
           <details className="altro-lotto" style={{ marginTop: 12 }}>
             <summary>Altro</summary>
             <div className="riga" style={{ flexWrap: 'wrap', marginTop: 8 }}>
+              {modo === 'confezione' && (
+                <button className="bottone" onClick={() => apri('usa')}>
+                  Ho usato…
+                </button>
+              )}
+              <button className="bottone" onClick={() => apri('spreco')}>
+                Buttato
+              </button>
+              <button className="bottone" onClick={() => apri('data')}>
+                Cambia data
+              </button>
               {!occhio && (
                 <button className="bottone" onClick={() => apri('confezione')}>
                   Quanto contiene una confezione
