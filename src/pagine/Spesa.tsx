@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { LUOGHI, NOME_LUOGO } from '../catalogo/tipi';
 import { righeAttive, useFamiglia, useStatoSync, useVista, type Vista } from '../dati/contesto';
 import { useIndice } from '../dati/indice';
+import { useDatiMenu } from '../dati/menu';
 import { type Indice, type Ingrediente, numeroONull } from '../dominio/ricette';
 import { type Luogo, oggi, piuGiorni } from '../dominio/scadenze';
 import {
@@ -9,6 +10,8 @@ import {
   giorniScelti,
   type Osservazione,
   periodoSpesa,
+  type PiattoDellaVoce,
+  piattiPerIngrediente,
   prezziOsservati,
   quantitaVoce,
   type RigaAcquisto,
@@ -93,6 +96,11 @@ export function Spesa() {
   const famiglia = righeAttive(vista, 'famiglia')[0];
   const salvati = (famiglia?.impostazioni as { spesa_giorni?: unknown } | undefined)?.spesa_giorni;
   const scelti = useMemo(() => giorniScelti(finestra, salvati), [finestra, salvati]);
+  const dati = useDatiMenu(vista);
+  const piatti = useMemo(
+    () => (indice ? piattiPerIngrediente(indice, dati.portate, scelti, dati.persone, dati.eccezioni, dati.ospiti) : new Map<string, PiattoDellaVoce[]>()),
+    [indice, dati.portate, scelti, dati.persone, dati.eccezioni, dati.ospiti],
+  );
   const ricalcolata = useRef(false);
   const ricalcola = (giorni: string[]) => esegui('ricalcola_spesa', periodoSpesa(finestra, giorni));
 
@@ -182,7 +190,7 @@ export function Spesa() {
           </div>
           <ul className="elenco">
             {carrello.map((v) => (
-              <RigaVoce key={v.id} indice={indice} voce={v} prezzi={prezzi} apri={() => setAperta(v.id)} />
+              <RigaVoce key={v.id} indice={indice} voce={v} prezzi={prezzi} piatti={v.ingrediente_id ? piatti.get(v.ingrediente_id) : undefined} apri={() => setAperta(v.id)} />
             ))}
           </ul>
           <p className="tenue" style={{ marginBottom: 0 }}>
@@ -402,7 +410,7 @@ function raggruppa(indice: Indice, voci: VoceSpesa[]) {
     .map((r) => [r, (gruppi.get(r.id) ?? []).sort((a, b) => nomeVoce(indice, a).localeCompare(nomeVoce(indice, b)))] as const);
 }
 
-function RigaVoce({ indice, voce: v, prezzi, apri }: { indice: Indice; voce: VoceSpesa; prezzi: Map<string, Osservazione[]>; apri: () => void }) {
+function RigaVoce({ indice, voce: v, prezzi, piatti, apri }: { indice: Indice; voce: VoceSpesa; prezzi: Map<string, Osservazione[]>; piatti?: PiattoDellaVoce[]; apri: () => void }) {
   const { esegui } = useFamiglia();
   const nome = nomeVoce(indice, v);
   const nelCarrello = v.stato === 'nel_carrello';
@@ -424,11 +432,20 @@ function RigaVoce({ indice, voce: v, prezzi, apri }: { indice: Indice; voce: Voc
           <span className="tenue" style={{ display: 'block', fontSize: '0.85rem' }}>
             {[quantitaNegozio(v, perNegozio(indice, v.ingrediente_id)), v.tipo === 'manuale' && 'aggiunta a mano', v.nota, prezzo && `~${formattaEuro(prezzo.euro)}`, v.in_attesa && 'in invio'].filter(Boolean).join(' · ')}
           </span>
+          {piatti && piatti.length > 0 && v.tipo === 'derivata' && <span className="per-piatti">{descriviPiatti(piatti)}</span>}
         </span>
         {v.non_piu_necessaria && <span className="etichetta avviso-data">non più necessaria</span>}
       </button>
     </li>
   );
+}
+
+/** «per Minestrone (lun), Ragù (mer)»: al massimo due piatti, poi «e altri 2 piatti». Una riga sola. */
+function descriviPiatti(piatti: PiattoDellaVoce[]): string {
+  const giorno = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'short' }).replace('.', '');
+  const qui = piatti.slice(0, 2).map((p) => `${p.titolo} (${giorno(p.data)})`);
+  const altri = piatti.length - qui.length;
+  return `per ${qui.join(', ')}${altri > 0 ? ` e altri ${altri} ${altri === 1 ? 'piatto' : 'piatti'}` : ''}`;
 }
 
 function NuovaVoce({ indice, chiudi }: { indice: Indice; chiudi: () => void }) {

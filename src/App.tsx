@@ -416,7 +416,7 @@ function Guscio({ email, apriFamiglia }: { email: string; apriFamiglia: (famigli
 
   return (
     <>
-      <main className="pagina">
+      <main className={`pagina${scheda === 'menu' ? ' pagina-fissa' : ''}`}>
         {/* Il nome della scheda si vede già evidenziato nella barra: qui resta solo per il lettore dello schermo. */}
         <h1 className="solo-lettore">{titoloScheda}</h1>
         <AvvisoSync />

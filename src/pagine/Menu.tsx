@@ -148,14 +148,17 @@ export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
             <Icona nome="indietro" grandezza={20} />
             Calendario
           </button>
-          {giornoAperto === giorno ? (
-            <Oggi vai={vai} />
-          ) : (
-            <GiornoMenu key={giornoAperto} giorno={giornoAperto} oggiData={giorno} indice={indice} dati={dati} categorie={categorie} largo={largo} raccolta={calendarioRaccolta} />
-          )}
+          {/* Il tasto «Calendario» resta fermo: scorrono solo i pasti, e solo se non ci stanno nello schermo. */}
+          <div className="giorno-aperto-corpo">
+            {giornoAperto === giorno ? (
+              <Oggi vai={vai} />
+            ) : (
+              <GiornoMenu key={giornoAperto} giorno={giornoAperto} oggiData={giorno} indice={indice} dati={dati} categorie={categorie} largo={largo} raccolta={calendarioRaccolta} />
+            )}
+          </div>
         </div>
       )}
-      <div hidden={aperto}>
+      <div className="calendario-corpo" hidden={aperto}>
         <header className="calendario-testata">
           <div className="calendario-titolo-blocco">
             <p className="sopratitolo">Calendario</p>
@@ -180,7 +183,6 @@ export function Menu({ vai }: { vai: (scheda: 'spesa' | 'casa') => void }) {
           {largo ? (
             <div className="area-scorrevole">
               <SettimanaGriglia
-                riserva={16}
                 largo
                 giorni={giorni}
                 categorie={categorie}

@@ -1,5 +1,5 @@
-/** Menu: schermo largo o stretto e gesti col dito o col mouse (scorrimento, riquadri fino in fondo). */
-import { type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject, type TouchEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+/** Menu: schermo largo o stretto e gesti col dito o col mouse (scorrimento). */
+import { type KeyboardEvent, type MouseEvent, type PointerEvent, type TouchEvent, useEffect, useRef, useState } from 'react';
 
 /** Tablet e telefono girato: la stessa soglia dei fogli di stile. */
 const LARGO = '(min-width: 900px), (orientation: landscape) and (min-width: 560px) and (max-height: 600px)';
@@ -118,33 +118,4 @@ export function useScorrimento(passo: (verso: 1 | -1, bersaglio: Element) => voi
       passo(verso, bersaglio);
     },
   };
-}
-
-/**
- * Allunga un elemento fino in fondo allo schermo (sopra la barra delle schede, lasciando `riserva` px per ciò che
- * sta sotto), così i riquadri usano tutto lo spazio senza far scorrere la pagina. Se lo spazio è poco resta com'è
- * e la pagina scorre; se invece il contenuto è più alto dello spazio disponibile, è l'elemento stesso a scorrere
- * (gli basta un `overflow-y: auto` nel suo stile): così una riga ancorata in cima (per esempio quella dei giorni,
- * con `position: sticky`) resta sempre in vista.
- */
-export function useFinoInFondo(ref: RefObject<HTMLElement | null>, riserva: number, attivo: boolean, chiave: string) {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!attivo) {
-      el.style.minHeight = '';
-      el.style.maxHeight = '';
-      return;
-    }
-    const calcola = () => {
-      const barra = document.querySelector('.schede')?.getBoundingClientRect();
-      const sotto = barra && barra.top > window.innerHeight / 2 ? window.innerHeight - barra.top : 0;
-      const libera = window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - sotto - riserva;
-      el.style.minHeight = libera > 220 ? `${Math.floor(libera)}px` : '';
-      el.style.maxHeight = libera > 220 ? `${Math.floor(libera)}px` : '';
-    };
-    calcola();
-    window.addEventListener('resize', calcola);
-    return () => window.removeEventListener('resize', calcola);
-  }, [ref, riserva, attivo, chiave]);
 }

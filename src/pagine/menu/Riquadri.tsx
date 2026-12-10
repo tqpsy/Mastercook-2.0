@@ -9,7 +9,6 @@ import { ICONA_ESITO } from '../Ricette';
 import { IconaPasto, IconaRaccolta } from '../../ui/Icona';
 import { Sigla, type SiglaPersona } from '../../ui/Sigla';
 import { chiLoMangia, type DatiMenu, descrivi } from '../../dati/menu';
-import { useFinoInFondo } from './gesti';
 import { EtichettaOspiti } from './ChiMangia';
 
 const nomeTipoRaccolta = (valore: string) => TIPI_RACCOLTA.find((t) => t.valore === valore)?.nome ?? valore;
@@ -194,7 +193,6 @@ export function RiquadroMenu({
  * giorno si apre la sua finestra (`apriGiorno`).
  */
 export function SettimanaGriglia({
-  riserva,
   largo,
   giorni,
   categorie,
@@ -204,7 +202,6 @@ export function SettimanaGriglia({
   apriGiorno,
   raccolta,
 }: {
-  riserva: number;
   largo: boolean;
   giorni: string[];
   categorie: CategoriaPasto[];
@@ -219,7 +216,6 @@ export function SettimanaGriglia({
   const [pagina, setPagina] = useState(0);
   const pagine = 3;
   const righe = categorie.length + (raccolta ? 1 : 0);
-  useFinoInFondo(scorre, riserva, true, `${largo}|${righe}`);
   // Sul telefono si parte dal giorno scelto (di solito oggi). Solo quando cambiano settimana o giorno scelto:
   // `giorni` è un elenco nuovo a ogni disegno, e riportare la griglia a oggi a ogni disegno impediva di scorrerla.
   const elencoGiorni = giorni.join(',');
@@ -244,7 +240,7 @@ export function SettimanaGriglia({
   }, [largo, elencoGiorni, scelto]);
   return (
     <>
-      {/* Lo scorrimento (e l'altezza di useFinoInFondo) stanno su questo involucro, non sulla griglia stessa:
+      {/* Lo scorrimento verticale sta su questo involucro, non sulla griglia stessa:
           se la griglia fosse lei lo scorrevole, perderebbe la crescita automatica delle righe coi piatti (le
           celle piene sconfinerebbero in quelle sotto invece di allungare la riga). */}
       <div
