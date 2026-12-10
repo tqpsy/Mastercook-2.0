@@ -39,7 +39,7 @@ import { SpiegazioneDrive, spiegaErroreDrive } from '../ui/Drive';
 import { Ripristino } from '../ui/Ripristino';
 import { TestoPrivacy } from './Privacy';
 import { leggiTema, scegliTema, type Tema } from '../ui/tema';
-import { COSTRUITA_IL, VERSIONE_PACCHETTO, cercaAggiornamento, type EsitoAggiornamento } from '../ui/aggiornamento';
+import { COSTRUITA_IL, NOVITA, VERSIONE_PACCHETTO, cercaAggiornamento, type EsitoAggiornamento } from '../ui/aggiornamento';
 
 export function Impostazioni({
   email,
@@ -1510,6 +1510,22 @@ function Aggiornamento() {
           {esito}
         </p>
       )}
+      {NOVITA.length > 0 && (
+        <details className="novita">
+          <summary>Novità recenti</summary>
+          <ul>
+            {NOVITA.map((n) => (
+              <li key={n.titolo}>
+                <span className="data">{dataNovita(n.data)}</span> {n.titolo}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
+}
+
+function dataNovita(data: string): string {
+  return new Date(`${data}T12:00:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 }
