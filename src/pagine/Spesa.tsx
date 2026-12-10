@@ -209,7 +209,7 @@ export function Spesa() {
             </h3>
             <ul className="elenco">
               {elenco.map((v) => (
-                <RigaVoce key={v.id} indice={indice} voce={v} prezzi={prezzi} apri={() => setAperta(v.id)} />
+                <RigaVoce key={v.id} indice={indice} voce={v} prezzi={prezzi} piatti={v.ingrediente_id ? piatti.get(v.ingrediente_id) : undefined} apri={() => setAperta(v.id)} />
               ))}
             </ul>
           </section>
