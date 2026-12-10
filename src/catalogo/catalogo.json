@@ -1225,8 +1225,7 @@
    "id": "ing:cime_rapa",
    "nome": "Cime di rapa",
    "sinonimi": [
-    "broccoletti",
-    "friarielli"
+    "broccoletti"
    ],
    "reparto": "frutta_verdura",
    "sottocategoria": "Insalate e verdure a foglia",
@@ -1238,6 +1237,33 @@
    "genitore": null,
    "base": false,
    "mesi": [
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "peso_pz": null,
+   "emoji": "🥦"
+  },
+  {
+   "id": "ing:friarielli",
+   "nome": "Friarielli",
+   "sinonimi": [
+    "friariello",
+    "broccoli di rapa napoletani"
+   ],
+   "reparto": "frutta_verdura",
+   "sottocategoria": "Insalate e verdure a foglia",
+   "dimensione": "massa",
+   "luogo": "frigo",
+   "giorni": 4,
+   "allergeni": [],
+   "classi": [],
+   "genitore": null,
+   "base": false,
+   "mesi": [
+    10,
     11,
     12,
     1,
@@ -17576,7 +17602,7 @@
      "testo": "Salsiccia"
     },
     {
-     "ingrediente_id": "ing:cime_rapa",
+     "ingrediente_id": "ing:friarielli",
      "quantita": 800,
      "unita": "g",
      "qb": false,
