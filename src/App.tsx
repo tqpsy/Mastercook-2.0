@@ -33,7 +33,6 @@ import { useLargo } from './pagine/menu/gesti';
 const CHIAVE_INVITO = 'mc-invito';
 const CHIAVE_FAMIGLIA = 'mc-famiglia';
 const CHIAVE_BARRA_CHIUSA = 'mc-barra-chiusa';
-// Stessa condizione del CSS che trasforma la barra delle schede in barra laterale.
 
 function leggi<T>(chiave: string): T | null {
   try {
