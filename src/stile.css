@@ -5050,23 +5050,49 @@ details.sezione {
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
-/* «Novità recenti» sotto «Aggiorna l'app»: una tendina discreta con gli ultimi aggiornamenti. */
+/* «Novità recenti» sotto «Aggiorna l'app»: un riquadro con la freccia, si vede che si tocca e si apre. */
+details.novita {
+  margin-top: 12px;
+}
 details.novita > summary {
-  min-height: 40px;
-  font-size: 0.9rem;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--testo);
+  font-weight: 600;
+  justify-content: space-between;
+  list-style: none;
+}
+details.novita > summary::-webkit-details-marker {
+  display: none;
+}
+details.novita > summary::after {
+  content: '▾';
+  color: var(--testo-tenue);
+  transition: transform 0.15s;
+}
+details.novita[open] > summary::after {
+  transform: rotate(180deg);
 }
 details.novita ul {
   list-style: none;
-  margin: 0 0 4px;
-  padding: 0;
-  font-size: 0.85rem;
-  color: var(--testo-tenue);
+  margin: 6px 0 0;
+  padding: 0 4px;
+  font-size: 0.9rem;
 }
 details.novita li {
-  padding: 3px 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bordo);
 }
-details.novita .data {
+details.novita li:last-child {
+  border-bottom: 0;
+}
+details.novita .meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--testo-tenue);
   font-variant-numeric: tabular-nums;
-  margin-right: 6px;
-  color: var(--testo);
 }

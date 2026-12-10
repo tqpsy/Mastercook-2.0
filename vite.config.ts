@@ -8,10 +8,47 @@ import { leggiNovita } from './src/ui/novita';
 /** Data e ora di questa costruzione: la stessa nella pagina (`__COSTRUITA_IL__`) e in `versione.json`. */
 const costruitaIl = new Date().toISOString();
 
-/** Gli ultimi aggiornamenti, dai titoli dei commit; senza git (o senza storia) la lista resta vuota e la tendina non si mostra. */
+function git(argomenti: string): string {
+  return execSync(`git ${argomenti}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+}
+
+/**
+ * Gli ultimi aggiornamenti, dai titoli dei commit. A ogni pubblicazione il robot mette un commit «Versione X»
+ * e l'app si costruisce da lì: le modifiche tra un commit di versione e il precedente sono quelle della versione.
+ * Il numero della PR è nel titolo (squash) o nel commit di unione «Merge pull request #N». Senza git la lista è vuota.
+ */
 function novita() {
   try {
-    return leggiNovita(execSync('git log --no-merges -n 80 --format=%cs%x09%s', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    const versioni = git('log --grep="^Versione [0-9]" --format=%H%x09%s -n 60')
+      .split('\n')
+      .map((riga) => {
+        const [hash = '', titolo = ''] = riga.split('\t');
+        return { hash, versione: /^Versione (\d+\.\d+\.\d+)/.exec(titolo)?.[1] ?? '' };
+      })
+      .filter((v) => v.hash && v.versione)
+      // Dal più recente: ogni commit di versione parte da quello precedente, quindi l'ordine dei numeri è anche quello della storia.
+      .sort((a, b) => b.versione.localeCompare(a.versione, 'en', { numeric: true }));
+    const righe: string[] = [];
+    // Dopo l'ultimo commit di versione (solo in sviluppo): modifiche non ancora pubblicate, senza numero.
+    const tratti = [{ versione: '', fine: 'HEAD', inizio: versioni[0]?.hash }];
+    // Il tratto più vecchio non ha un commit di versione prima: con una storia tagliata sarebbe una versione sbagliata, meglio nessun numero.
+    versioni.forEach((v, i) => tratti.push({ versione: versioni[i + 1] ? v.versione : '', fine: v.hash, inizio: versioni[i + 1]?.hash }));
+    for (const { versione, fine, inizio } of tratti) {
+      const intervallo = inizio ? `${inizio}..${fine}` : fine;
+      const prDelleUnioni = new Map<string, string>();
+      for (const unione of git(`log --merges --format=%H%x09%s ${intervallo}`).split('\n')) {
+        const [hash = '', titolo = ''] = unione.split('\t');
+        const pr = /^Merge pull request #(\d+)/.exec(titolo)?.[1];
+        if (!pr) continue;
+        for (const commit of git(`rev-list ${hash}^1..${hash}^2`).split('\n')) if (commit) prDelleUnioni.set(commit, pr);
+      }
+      for (const riga of git(`log --no-merges --format=%H%x09%cs%x09%s -n 60 ${intervallo}`).split('\n')) {
+        const [hash = '', data = '', ...titolo] = riga.split('\t');
+        if (hash) righe.push([versione, data, titolo.join('\t'), prDelleUnioni.get(hash) ?? ''].join('\t'));
+      }
+      if (righe.length >= 60) break;
+    }
+    return leggiNovita(righe.join('\n'));
   } catch {
     return [];
   }

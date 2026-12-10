@@ -11,4 +11,4 @@ declare const __COSTRUITA_IL__: string | undefined;
 /** Numero di versione dell'app, da `version` in package.json (vite.config.ts). */
 declare const __VERSIONE_PACCHETTO__: string | undefined;
 /** Gli ultimi aggiornamenti (titoli dei commit), preparati da vite.config.ts. */
-declare const __NOVITA__: { data: string; titolo: string }[] | undefined;
+declare const __NOVITA__: { versione: string; data: string; titolo: string; pr: number | null }[] | undefined;
