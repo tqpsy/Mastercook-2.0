@@ -779,6 +779,16 @@ html.foglio-aperto body {
   width: 100%;
   min-height: 48px;
 }
+/* Lista della spesa: i piatti per cui serve il prodotto, in piccolo e su una riga sola. */
+.per-piatti {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--testo-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
 /* Il nome resta leggibile anche nelle colonne strette del tablet: l'etichetta della data va a capo, non lo schiaccia. */
 .voce > .cresce {
   min-width: 45%;

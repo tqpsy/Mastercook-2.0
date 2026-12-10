@@ -3,7 +3,7 @@ import catalogo from '../catalogo/catalogo.json';
 import type { Catalogo } from '../catalogo/tipi';
 import { Indice } from './ricette';
 import type { PortataMenu } from './menu';
-import { type Acquisto, giorniScelti, periodoSpesa, prezziOsservati, type RigaAcquisto, righeDaConfermare, spesaDelGiorno, stimaPrezzo, totaleStimato, type VoceSpesa } from './spesa';
+import { type Acquisto, giorniScelti, periodoSpesa, prezziOsservati, type RigaAcquisto, piattiPerIngrediente, righeDaConfermare, spesaDelGiorno, stimaPrezzo, totaleStimato, type VoceSpesa } from './spesa';
 
 const indice = new Indice(catalogo as Catalogo);
 
@@ -137,5 +137,21 @@ describe('giorni della spesa', () => {
   it('manda i giorni solo se non sono tutti', () => {
     expect(periodoSpesa(finestra, finestra)).toEqual({ dal: '2026-10-31', al: '2026-11-03' });
     expect(periodoSpesa(finestra, ['2026-11-02', '2026-10-31'])).toEqual({ dal: '2026-10-31', al: '2026-11-03', giorni: ['2026-10-31', '2026-11-02'] });
+  });
+});
+
+describe('piattiPerIngrediente', () => {
+  const p = (id: string, data: string, extra: Partial<PortataMenu> = {}): PortataMenu => ({ id, data, categoria: 'cena', ricetta_id: 'sys:carbonara', testo: null, porzioni: 4, origine: 'manuale', bloccata: false, ordine: 0, note: null, ...extra });
+
+  it('elenca i piatti dei giorni scelti che usano l’ingrediente, anche come ingrediente generico, senza avanzi né ripetizioni', () => {
+    const portate = [p('a', '2026-11-04'), p('b', '2026-11-03'), p('c', '2026-11-05', { avanzo_di: 'a' }), p('d', '2026-11-09')];
+    const r = piattiPerIngrediente(indice, portate, ['2026-11-03', '2026-11-04', '2026-11-05'], [], [], []);
+    const titolo = indice.perId.get('sys:carbonara')?.titolo;
+    expect(r.get('ing:guanciale')).toEqual([{ data: '2026-11-03', titolo }]);
+    expect(r.get('ing:pasta')?.length).toBe(1);
+  });
+
+  it('non mette il piatto dove l’ingrediente non c’è', () => {
+    expect(piattiPerIngrediente(indice, [p('a', '2026-11-03')], ['2026-11-04'], [], [], []).size).toBe(0);
   });
 });
