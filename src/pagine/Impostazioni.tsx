@@ -1516,7 +1516,12 @@ function Aggiornamento() {
           <ul>
             {NOVITA.map((n) => (
               <li key={n.titolo}>
-                <span className="data">{dataNovita(n.data)}</span> {n.titolo}
+                {n.titolo}
+                <span className="meta">
+                  {[n.versione && `versione ${n.versione}${n.pr ? ` (#${n.pr})` : ''}`, !n.versione && n.pr && `(#${n.pr})`, dataNovita(n.data)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
               </li>
             ))}
           </ul>
