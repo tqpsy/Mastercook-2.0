@@ -371,7 +371,8 @@ p {
 .schede .logo-barra {
   all: unset;
   box-sizing: border-box;
-  display: grid;
+  /* Nella barra in basso le icone occupano tutto lo spazio: il logo c'è solo nella barra laterale. */
+  display: none;
   place-items: center;
   flex: none;
   width: 40px;
@@ -833,19 +834,19 @@ details > summary {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Telefono: sei tasti in 412 px, «Calendario» non deve tagliarsi. */
-@media (max-width: 480px) {
+/* Telefono: sei tasti in 412 px, le sole icone (come nella barra laterale stretta). */
+@media (max-width: 899px) {
   .schede button {
     padding: 0 2px;
-    font-size: 0.72rem;
   }
-  .schede button[aria-current='page'] {
-    font-weight: 500;
-  }
-}
-@media (max-width: 400px) {
-  .schede button {
-    font-size: 0.72rem;
+  /* Il nome resta per il lettore dello schermo. */
+  .schede .nome-scheda {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 .foto {
@@ -1174,6 +1175,7 @@ button.etichetta {
     font-size: 1rem;
   }
   .schede .logo-barra {
+    display: grid;
     width: 48px;
     height: 48px;
     margin: 0 0 4px 8px;
@@ -2467,7 +2469,7 @@ details > summary:has(.primo-presto) {
   margin: 0;
 }
 .schede .scheda-impostazioni {
-  flex: 0 0 52px;
+  flex: 1;
 }
 .schede .scheda-impostazioni .nome-scheda {
   display: none;
@@ -5047,4 +5049,24 @@ details.sezione {
   .pagina.pagina-fissa {
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
+}
+/* «Novità recenti» sotto «Aggiorna l'app»: una tendina discreta con gli ultimi aggiornamenti. */
+details.novita > summary {
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+details.novita ul {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--testo-tenue);
+}
+details.novita li {
+  padding: 3px 0;
+}
+details.novita .data {
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
+  color: var(--testo);
 }
