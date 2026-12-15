@@ -328,14 +328,8 @@ p {
 .schede {
   transition: transform 0.2s ease, visibility 0s;
 }
-.schede.giu {
-  transform: translateY(100%);
-  visibility: hidden;
-  transition: transform 0.2s ease, visibility 0s 0.2s;
-}
 @media (prefers-reduced-motion: reduce) {
   .schede,
-  .schede.giu,
   .schede.chiusa {
     transition: none;
   }

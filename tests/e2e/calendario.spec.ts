@@ -94,7 +94,7 @@ test('la raccolta differenziata, se impostata, sta in cima alla pagina di ogni g
   await expect(page.getByRole('region', { name: 'Raccolta differenziata' })).toBeVisible();
 });
 
-test('la barra delle schede è a scomparsa: sul tablet si chiude con un tocco sulla schermata, restano le icone e la freccia la riapre (e resta chiusa), sul telefono scende scorrendo', async ({ browser }, info) => {
+test('la barra delle schede è a scomparsa sul tablet: si chiude con un tocco sulla schermata, restano le icone e la freccia la riapre (e resta chiusa); sul telefono resta sempre ferma', async ({ browser }, info) => {
   const luca = await nuovoUtente('Luca');
   const { page } = await apri(browser, luca, info.project.use);
   await creaFamiglia(page, 'Casa Barra');
@@ -135,17 +135,13 @@ test('la barra delle schede è a scomparsa: sul tablet si chiude con un tocco su
     await page.evaluate(() => {
       document.body.style.minHeight = '3000px';
     });
+    // Sul telefono la barra resta sempre ferma, anche scorrendo in giù o in su.
     await page.evaluate(() => window.scrollTo(0, 600));
-    await expect(barra).not.toBeInViewport();
-    await page.evaluate(() => window.scrollTo(0, 400));
     await expect(barra).toBeInViewport();
-    // Scesa la barra, cambiando scheda e tornando indietro non resta nascosta e inattiva.
     await page.evaluate(() => window.scrollTo(0, 700));
-    await expect(barra).not.toBeInViewport();
-    // (il tocco arriva dal codice: a barra nascosta non c'è nulla da toccare con il dito)
-    await page.locator('nav.schede button', { hasText: /^Casa$/ }).dispatchEvent('click');
-    await page.locator('nav.schede button', { hasText: /^Calendario$/ }).dispatchEvent('click');
     await expect(barra).toBeInViewport();
     await expect(barra.getByRole('button', { name: 'Casa', exact: true })).toBeEnabled();
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect(barra).toBeInViewport();
   }
 });
