@@ -14,7 +14,8 @@ import { ALLERGENI_UE } from '../../dominio/vincoli';
 import { CampoQuantita } from '../../ui/CampoQuantita';
 import { LivelloScorta } from '../../ui/LivelloScorta';
 import { ConfezioneLivello } from '../../ui/ConfezioneLivello';
-import { modoDiConteggio } from '../../dominio/conteggio';
+import { type ModoConteggio, modoDiConteggio } from '../../dominio/conteggio';
+import { useModiConteggio } from '../../dati/modi';
 import { quantitaConStato, STATI, statoAperta } from '../../dominio/stato';
 import { type Livello, puoAOcchio } from '../../dominio/livello';
 import { useProdotti } from '../../ui/CodiceProdotto';
@@ -29,7 +30,7 @@ import { EtichettaData, useConsiglioPosto } from './comuni';
 
 const DATA_MOVIMENTO = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
 
-type Azione = 'usa' | 'spreco' | 'correggi' | 'sposta' | 'data' | 'occhio' | 'misura' | 'confezione' | 'reparto' | 'allergeni' | null;
+type Azione = 'usa' | 'spreco' | 'correggi' | 'sposta' | 'data' | 'occhio' | 'misura' | 'confezione' | 'conteggio' | 'reparto' | 'allergeni' | null;
 
 const TITOLI: Record<Exclude<Azione, null>, string> = {
   usa: 'Quanto ne hai usato?',
@@ -40,6 +41,7 @@ const TITOLI: Record<Exclude<Azione, null>, string> = {
   occhio: 'A occhio: quanto ne hai?',
   misura: 'Quanto pesa adesso?',
   confezione: 'Quanto contiene una confezione chiusa?',
+  conteggio: 'Come la conti?',
   reparto: 'Correggi la categoria',
   allergeni: 'Correggi gli allergeni',
 };
@@ -102,7 +104,9 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
   }
 
   // Come lo conto: a confezioni con il livello della aperta, oppure a pezzi (solo il numero).
-  const modo = occhio || !ing ? null : modoDiConteggio(ing);
+  const modiScelti = useModiConteggio();
+  const modo = occhio || !ing ? null : modoDiConteggio(ing, modiScelti);
+  const [modoNuovo, setModoNuovo] = useState<ModoConteggio>('confezione');
   const statoOra = statoAperta(g.primo);
   /** Com'è quella aperta: la quantità va al centro della fascia scelta (le chiuse restano). */
   async function impostaStato(stato: (typeof STATI)[number]['id']) {
@@ -134,6 +138,7 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
     setAzione(a);
     setErrore(null);
     setEraScaduto(false);
+    if (a === 'conteggio') setModoNuovo(modo === 'pezzi' ? 'pezzi' : 'confezione');
     if (a === 'reparto') setRepartoScelto(ing?.reparto ?? 'altro');
     if (a === 'allergeni') {
       setAllergeniNoti(ing?.allergeni_noti ?? null);
@@ -223,6 +228,9 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
       if (typeof q === 'string') return setErrore(q);
       await esegui('cambia_livello', { lotto_id: l.id, livello: null, quantita: q.valore, unita: q.unita, nuovo_id: crypto.randomUUID() });
       return chiudi();
+    } else if (azione === 'conteggio') {
+      if (!ing) return setErrore('Ingrediente non trovato.');
+      await esegui('imposta_modo_conteggio', { ingrediente_id: ing.id, modo: modoNuovo });
     } else if (azione === 'reparto') {
       if (!ing) return setErrore('Ingrediente non trovato.');
       // Un ingrediente di sistema non si modifica (la correzione sta nelle impostazioni della famiglia) e ha
@@ -422,6 +430,11 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
                   Pesa
                 </button>
               )}
+              {!occhio && ing && (
+                <button className="bottone" onClick={() => apri('conteggio')}>
+                  Come la conti?
+                </button>
+              )}
               <button className="bottone" onClick={() => apri('reparto')}>
                 Correggi la categoria
               </button>
@@ -513,6 +526,21 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
                   }}
                 />
               )}
+            </>
+          )}
+          {azione === 'conteggio' && (
+            <>
+              <p className="tenue" style={{ marginTop: 0 }}>Vale per questo prodotto, su tutti i telefoni. Le quantità restano giuste: cambia solo come le vedi.</p>
+              <div className="scelte">
+                <button type="button" aria-pressed={modoNuovo === 'pezzi'} onClick={() => setModoNuovo('pezzi')}>
+                  A pezzi
+                  <span className="tenue piccolo" style={{ display: 'block' }}>un numero: 2 mozzarelle</span>
+                </button>
+                <button type="button" aria-pressed={modoNuovo === 'confezione'} onClick={() => setModoNuovo('confezione')}>
+                  A confezione
+                  <span className="tenue piccolo" style={{ display: 'block' }}>quanto resta di quella aperta</span>
+                </button>
+              </div>
             </>
           )}
           {azione === 'reparto' && (

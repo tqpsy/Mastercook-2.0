@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import catalogo from '../catalogo/catalogo.json';
 import type { Catalogo } from '../catalogo/tipi';
-import { ECCEZIONI_MODO, MODO_PER_GRUPPO, type ModoConteggio, modoDiConteggio, suggerisciCambioModo } from './conteggio';
+import { ECCEZIONI_MODO, MODO_PER_GRUPPO, type ModoConteggio, modiCorrettiDa, modoDiConteggio, suggerisciCambioModo } from './conteggio';
 
 const c = catalogo as Catalogo;
 const per = (id: string) => modoDiConteggio(c.ingredienti.find((i) => i.id === id)!);
@@ -85,5 +85,15 @@ describe('se l’app sbaglia il modo, lo propone cambiato dopo due volte', () =>
   it('un segnale che non smentisce il modo attuale non propone niente', () => {
     expect(suggerisciCambioModo('pezzi', ['finita_subito', 'finita_subito'])).toBeNull();
     expect(suggerisciCambioModo('confezione', ['resto_parziale', 'resto_parziale'])).toBeNull();
+  });
+});
+
+describe('scelta della famiglia («Come la conti?»)', () => {
+  const pasta = { id: 'ing:spaghetti', reparto: 'pasta_riso', sottocategoria: 'Pasta secca', dimensione: 'massa' as const };
+  it('batte il modo del catalogo e si legge dalle impostazioni, ignorando i valori strani', () => {
+    const scelti = modiCorrettiDa({ modi_conteggio: { 'ing:spaghetti': 'pezzi', 'ing:x': 'a_occhio', 'ing:y': 3 } });
+    expect([...scelti.entries()]).toEqual([['ing:spaghetti', 'pezzi']]);
+    expect(modoDiConteggio(pasta, scelti)).toBe('pezzi');
+    expect(modoDiConteggio(pasta)).toBe('confezione');
   });
 });

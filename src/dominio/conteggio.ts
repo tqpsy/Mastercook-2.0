@@ -141,7 +141,9 @@ export interface IngredientePerModo {
  * per natura (dimensione «pezzi»: uova, carta igienica) sono a pezzi. `null` se non si sa (ingrediente della famiglia
  * senza gruppo): allora l'app chiede una volta «Come lo conti?» e ricorda la risposta.
  */
-export function modoDiConteggio(ing: IngredientePerModo): ModoConteggio | null {
+export function modoDiConteggio(ing: IngredientePerModo, corretti?: ReadonlyMap<string, ModoConteggio>): ModoConteggio | null {
+  const scelto = corretti?.get(ing.id);
+  if (scelto) return scelto;
   const eccezione = ECCEZIONI_MODO[ing.id];
   if (eccezione) return eccezione;
   const gruppo = ing.reparto && ing.sottocategoria ? MODO_PER_GRUPPO[`${ing.reparto}|${ing.sottocategoria}`] : undefined;
@@ -167,4 +169,11 @@ export function suggerisciCambioModo(modo: ModoConteggio, storico: readonly Esit
   if (modo === 'confezione' && ultimi.every((e) => e === 'finita_subito')) return 'pezzi';
   if (modo === 'pezzi' && ultimi.every((e) => e === 'resto_parziale')) return 'confezione';
   return null;
+}
+
+/** Le scelte della famiglia («Come la conti?») lette dalle impostazioni: ingrediente → modo. Valori strani si ignorano. */
+export function modiCorrettiDa(impostazioni: unknown): Map<string, ModoConteggio> {
+  const r = (impostazioni as Record<string, unknown> | null | undefined)?.modi_conteggio;
+  if (!r || typeof r !== 'object') return new Map();
+  return new Map(Object.entries(r as Record<string, unknown>).filter((e): e is [string, ModoConteggio] => e[1] === 'pezzi' || e[1] === 'confezione'));
 }

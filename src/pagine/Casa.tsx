@@ -12,6 +12,7 @@ import { confrontaUrgenza, daUsarePresto, type Luogo, oggi, piuGiorni, scadutoVe
 import { formatta, type UnitaBase } from '../dominio/unita';
 import { chiaveGruppo, quanteConfezioni, raggruppa } from '../dominio/confezioni';
 import { modoDiConteggio } from '../dominio/conteggio';
+import { useModiConteggio } from '../dati/modi';
 import { ConfezioniRiga, NumeroPezzi } from '../ui/ConfezioneLivello';
 import { eBasso } from '../dominio/livello';
 import { consumaApertura, useLetture } from '../piattaforma/letturaFoto';
@@ -338,6 +339,7 @@ export const ElencoLotti = memo(function ElencoLotti({
   conLuogo?: boolean;
 }) {
   const frigo = useFrigo();
+  const modiScelti = useModiConteggio();
   // Le confezioni uguali (stesso prodotto, posto e data) in una riga: «500 g × 2».
   const righe = useMemo(() => raggruppa(lotti), [lotti]);
   return (
@@ -347,7 +349,7 @@ export const ElencoLotti = memo(function ElencoLotti({
         const ing = indice.ingrediente(l.ingrediente_id);
         const posto = postoDelLotto(frigo, l);
         // A destra: le confezioni con il livello, oppure solo il numero per ciò che si conta a pezzi.
-        const modo = l.livello || !ing ? null : modoDiConteggio(ing);
+        const modo = l.livello || !ing ? null : modoDiConteggio(ing, modiScelti);
         return (
           <li key={g.chiave}>
             <button className="voce" onClick={() => apri(l.id)} aria-label={`Apri ${l.nome ?? ing?.nome}`}>
