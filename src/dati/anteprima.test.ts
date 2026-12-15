@@ -42,6 +42,12 @@ describe('anteprima della coda', () => {
     expect((v.famiglia?.[0].impostazioni as Record<string, unknown>).reparti_corretti).toEqual({});
   });
 
+  it('«Come la conti?» si vede subito nelle impostazioni', () => {
+    const famiglia = { id: F, famiglia_id: F, seq: 1, impostazioni: {} };
+    const v = vistaConAnteprima({ famiglia: [famiglia] }, [voce('imposta_modo_conteggio', { ingrediente_id: 'ing:mozzarella', modo: 'pezzi' })]);
+    expect(v.famiglia?.[0]).toMatchObject({ impostazioni: { modi_conteggio: { 'ing:mozzarella': 'pezzi' } }, in_attesa: true });
+  });
+
   it('un comando da sistemare non ha effetto in anteprima', () => {
     const v = vistaConAnteprima({ membro: [membro] }, [voce('modifica_membro', { id: 'm1', campi: { nome: 'X' } }, 'da_sistemare')]);
     expect(v.membro?.[0].nome).toBe('Luca');
