@@ -8,6 +8,8 @@
  * (il nuovo è già attivo): per questo si confronta anche la versione della pagina con quella pubblicata.
  */
 
+import type { Novita } from './novita';
+
 export type EsitoAggiornamento = 'aggiornata' | 'gia_ultima' | 'senza_rete';
 
 /** Quando è stata preparata la versione che si sta usando (scritta durante la costruzione dell'app). */
@@ -15,6 +17,9 @@ export const COSTRUITA_IL: string = typeof __COSTRUITA_IL__ === 'string' ? __COS
 
 /** Numero di versione dell'app (`version` in package.json), per esempio «1.0.0». */
 export const VERSIONE_PACCHETTO: string = typeof __VERSIONE_PACCHETTO__ === 'string' ? __VERSIONE_PACCHETTO__ : '';
+
+/** Gli ultimi aggiornamenti fatti all'app, dal più recente (vuoto se la costruzione non aveva la storia di git). */
+export const NOVITA: Novita[] = typeof __NOVITA__ === 'undefined' ? [] : __NOVITA__;
 
 /** Indirizzo del file con la data della versione pubblicata (scritto da vite.config.ts, fuori dalla cache del service worker). */
 const FILE_VERSIONE = 'versione.json';

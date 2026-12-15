@@ -29,7 +29,7 @@ import { RaccoltaGiorno } from './menu/RaccoltaGiorno';
 const titoloDi = (indice: Indice, p: PortataMenu) => (p.ricetta_id ? indice.perId.get(p.ricetta_id)?.titolo : null) ?? p.testo ?? 'Piatto';
 
 /** «✓ Mangiato» (chiede se è avanzato qualcosa) oppure apre le domande; a conferma fatta, l'esito e «Correggi». */
-function StatoPasto({
+export function StatoPasto({
   titolo,
   conferma,
   apri,
@@ -608,6 +608,9 @@ function Riquadro({
       {fatto ? (
         <p className="esito-riquadro">
           <Icona nome="spunta" /> {esiti.size === 1 ? NOME_ESITO[[...esiti][0]] : 'Confermato'}
+          <button className="link correggi-riquadro" onClick={apriDettaglio} aria-label={`Correggi ${c.nome.toLowerCase()}: era stato confermato per errore?`}>
+            Correggi
+          </button>
         </p>
       ) : (
         daConfermare &&

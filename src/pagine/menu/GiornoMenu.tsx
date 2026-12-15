@@ -12,6 +12,10 @@ import { RiquadroMenu } from './Riquadri';
 import { NuovoPiatto } from './NuovoPiatto';
 import { SchedaPiatto } from './SchedaPiatto';
 import { SchedaOspiti } from './ChiMangia';
+import { useVista } from '../../dati/contesto';
+import { ConfermaPasto, SegnaMangiato, useConferme } from '../ConfermaPasto';
+import { StatoPasto } from '../Oggi';
+import { descrivi } from '../../dati/menu';
 
 export function GiornoMenu({
   giorno,
@@ -34,6 +38,12 @@ export function GiornoMenu({
   const [nuova, setNuova] = useState<{ data: string; categoria: string; per?: string[] } | null>(null);
   const [aperta, setAperta] = useState<string | null>(null);
   const [ospiti, setOspiti] = useState<{ data: string; categoria: string } | null>(null);
+  const vista = useVista();
+  const { attive } = useConferme(vista);
+  /** Giorno passato: si può confermare (o correggere) ogni piatto, senza limite di giorni. */
+  const passato = giorno < oggiData;
+  const [segnati, setSegnati] = useState<string[] | null>(null);
+  const [daCorreggere, setDaCorreggere] = useState<string | null>(null);
   const sigle = sigleDi(dati.persone);
   const piatti = (categoria: string) => dati.portate.filter((p) => p.data === giorno && p.categoria === categoria);
   const portataAperta = aperta ? dati.portate.find((p) => p.id === aperta) : undefined;
@@ -71,6 +81,29 @@ export function GiornoMenu({
             </span>
           ))}
         </div>
+      )}
+      {passato && dati.portate.some((p) => p.data === giorno) && (
+        <section className="scheda pasti-da-confermare" aria-label="Pasti del giorno da confermare">
+          <h3 style={{ marginTop: 0 }}>Com’è andata?</h3>
+          <p className="tenue" style={{ marginTop: 0 }}>
+            Confermare toglie dalla casa ciò che è stato usato; se avevi sbagliato, puoi correggere.
+          </p>
+          <ul className="elenco">
+            {categorie.flatMap((c) =>
+              piatti(c.valore).map((p) => {
+                const titolo = descrivi(indice, dati, p).titolo;
+                return (
+                  <li key={p.id} className="riga" style={{ flexWrap: 'wrap' }}>
+                    <span className="cresce">
+                      {titolo} <span className="tenue">· {c.nome.toLowerCase()}</span>
+                    </span>
+                    <StatoPasto titolo={titolo} conferma={attive.get(p.id)} apri={() => setDaCorreggere(p.id)} segna={() => setSegnati([p.id])} />
+                  </li>
+                );
+              }),
+            )}
+          </ul>
+        </section>
       )}
       <div
         className={`riquadri${largo ? ' riquadri-menu-largo' : categorie.length >= 5 ? ' fitto' : ''}`}
@@ -119,6 +152,33 @@ export function GiornoMenu({
             setNuova({ data: portataAperta.data, categoria: portataAperta.categoria, per });
             setAperta(null);
           }}
+        />
+      )}
+      {segnati && (
+        <SegnaMangiato
+          indice={indice}
+          dati={dati}
+          portate={dati.portate.filter((p) => segnati.includes(p.id) && !attive.has(p.id))}
+          titolo={(p) => descrivi(indice, dati, p).titolo}
+          altro={
+            segnati.length === 1
+              ? () => {
+                  setDaCorreggere(segnati[0]);
+                  setSegnati(null);
+                }
+              : undefined
+          }
+          chiudi={() => setSegnati(null)}
+        />
+      )}
+      {daCorreggere && dati.portate.some((p) => p.id === daCorreggere) && (
+        <ConfermaPasto
+          indice={indice}
+          dati={dati}
+          portata={dati.portate.find((p) => p.id === daCorreggere)!}
+          titolo={descrivi(indice, dati, dati.portate.find((p) => p.id === daCorreggere)!).titolo}
+          attiva={attive.get(daCorreggere)}
+          chiudi={() => setDaCorreggere(null)}
         />
       )}
       {ospiti && <SchedaOspiti dati={dati} {...ospiti} chiudi={() => setOspiti(null)} />}

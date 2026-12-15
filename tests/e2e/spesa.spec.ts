@@ -23,6 +23,8 @@ test('spesa: la lista nasce dal menu, il carrello non tocca la casa, la conferma
   await expect(page.getByRole('button', { name: 'Apri Guanciale' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Apri Spaghetti' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Apri Sale' })).toHaveCount(0);
+  // Sotto ogni prodotto, in piccolo, il piatto del menu per cui serve.
+  await expect(page.getByRole('button', { name: 'Apri Guanciale' })).toContainText('per Spaghetti alla carbonara');
 
   const guanciale = page.getByRole('checkbox', { name: 'Metti Guanciale nel carrello' });
   await guanciale.click();

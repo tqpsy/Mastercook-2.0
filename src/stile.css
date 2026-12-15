@@ -328,14 +328,8 @@ p {
 .schede {
   transition: transform 0.2s ease, visibility 0s;
 }
-.schede.giu {
-  transform: translateY(100%);
-  visibility: hidden;
-  transition: transform 0.2s ease, visibility 0s 0.2s;
-}
 @media (prefers-reduced-motion: reduce) {
   .schede,
-  .schede.giu,
   .schede.chiusa {
     transition: none;
   }
@@ -371,7 +365,8 @@ p {
 .schede .logo-barra {
   all: unset;
   box-sizing: border-box;
-  display: grid;
+  /* Nella barra in basso le icone occupano tutto lo spazio: il logo c'è solo nella barra laterale. */
+  display: none;
   place-items: center;
   flex: none;
   width: 40px;
@@ -779,6 +774,16 @@ html.foglio-aperto body {
   width: 100%;
   min-height: 48px;
 }
+/* Lista della spesa: i piatti per cui serve il prodotto, in piccolo e su una riga sola. */
+.per-piatti {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--testo-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
 /* Il nome resta leggibile anche nelle colonne strette del tablet: l'etichetta della data va a capo, non lo schiaccia. */
 .voce > .cresce {
   min-width: 45%;
@@ -823,19 +828,19 @@ details > summary {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Telefono: sei tasti in 412 px, «Calendario» non deve tagliarsi. */
-@media (max-width: 480px) {
+/* Telefono: sei tasti in 412 px, le sole icone (come nella barra laterale stretta). */
+@media (max-width: 899px) {
   .schede button {
     padding: 0 2px;
-    font-size: 0.72rem;
   }
-  .schede button[aria-current='page'] {
-    font-weight: 500;
-  }
-}
-@media (max-width: 400px) {
-  .schede button {
-    font-size: 0.72rem;
+  /* Il nome resta per il lettore dello schermo. */
+  .schede .nome-scheda {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 .foto {
@@ -1164,6 +1169,7 @@ button.etichetta {
     font-size: 1rem;
   }
   .schede .logo-barra {
+    display: grid;
     width: 48px;
     height: 48px;
     margin: 0 0 4px 8px;
@@ -2457,7 +2463,7 @@ details > summary:has(.primo-presto) {
   margin: 0;
 }
 .schede .scheda-impostazioni {
-  flex: 0 0 52px;
+  flex: 1;
 }
 .schede .scheda-impostazioni .nome-scheda {
   display: none;
@@ -5084,4 +5090,61 @@ details.sezione {
 .livelli-aperta button[aria-pressed='true'] {
   border-color: var(--primario);
   box-shadow: 0 0 0 2px var(--primario);
+}
+
+/* «Novità recenti» sotto «Aggiorna l'app»: un riquadro con la freccia, si vede che si tocca e si apre. */
+details.novita {
+  margin-top: 12px;
+}
+details.novita > summary {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--testo);
+  font-weight: 600;
+  justify-content: space-between;
+  list-style: none;
+}
+details.novita > summary::-webkit-details-marker {
+  display: none;
+}
+details.novita > summary::after {
+  content: '▾';
+  color: var(--testo-tenue);
+  transition: transform 0.15s;
+}
+details.novita[open] > summary::after {
+  transform: rotate(180deg);
+}
+details.novita ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0 4px;
+  font-size: 0.9rem;
+}
+details.novita li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bordo);
+}
+details.novita li:last-child {
+  border-bottom: 0;
+}
+details.novita .meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--testo-tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.esito-riquadro .correggi-riquadro {
+  margin-left: 8px;
+  font-size: 0.85em;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }

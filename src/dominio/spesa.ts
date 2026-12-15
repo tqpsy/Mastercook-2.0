@@ -159,6 +159,39 @@ export function righeDaConfermare(
   });
 }
 
+export interface PiattoDellaVoce {
+  data: string;
+  titolo: string;
+}
+
+/**
+ * Per ogni ingrediente, i piatti dei giorni scelti che lo usano (in ordine di giorno, senza ripetizioni):
+ * si ricostruisce dal menu perché la voce della lista non salva il piatto d'origine. Gli avanzi non contano.
+ * Una voce generica (pasta) prende anche i piatti che usano un ingrediente più specifico (spaghetti).
+ */
+export function piattiPerIngrediente(
+  indice: Indice,
+  portate: PortataMenu[],
+  giorni: string[],
+  persone: Persona[],
+  eccezioni: Eccezione[],
+  ospiti: OspitiPasto[],
+): Map<string, PiattoDellaVoce[]> {
+  const risultato = new Map<string, PiattoDellaVoce[]>();
+  const ordinate = portate.filter((p) => giorni.includes(p.data) && !p.avanzo_di && p.ricetta_id).sort((a, b) => a.data.localeCompare(b.data));
+  for (const p of ordinate) {
+    const titolo = indice.perId.get(p.ricetta_id as string)?.titolo ?? p.testo ?? 'Piatto';
+    for (const c of previstoPortata(indice, p, persone, eccezioni, portate, ospiti)) {
+      for (const id of indice.antenati(c.ingrediente_id)) {
+        const elenco = risultato.get(id) ?? [];
+        if (!elenco.some((x) => x.titolo === titolo)) elenco.push({ data: p.data, titolo });
+        risultato.set(id, elenco);
+      }
+    }
+  }
+  return risultato;
+}
+
 export interface BisognoDelGiorno {
   ingrediente_id: string;
   unita: UnitaBase;
