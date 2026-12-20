@@ -282,6 +282,7 @@ const EFFETTI: Record<string, Effetto> = {
     ordine: d.ordine ?? 0,
     note: d.note ?? null,
     senza: Array.isArray(d.senza) ? d.senza : [],
+    aggiunte: Array.isArray(d.aggiunte) ? d.aggiunte : [],
     versione: 1,
   })),
   aggiungi_avanzo: (righe, d, famiglia) => {
@@ -302,11 +303,12 @@ const EFFETTI: Record<string, Effetto> = {
     }))(righe, d, famiglia);
   },
   modifica_portata: (righe, d, famiglia) => {
-    // Cambiando ricetta, ciò che era tolto dalla vecchia non vale più (come nel database).
+    // Cambiando ricetta, ciò che era tolto o aggiunto alla vecchia non vale più (come nel database).
     const campi = (d.campi ?? {}) as Record<string, unknown>;
     const prima = (righe.portata ?? []).find((r) => r.id === d.id);
-    const nuova = 'ricetta_id' in campi && !('senza' in campi) && prima && campi.ricetta_id !== prima.ricetta_id;
-    modifica('portata')(righe, nuova ? { ...d, campi: { ...campi, senza: [] } } : d, famiglia);
+    const cambiata = 'ricetta_id' in campi && prima && campi.ricetta_id !== prima.ricetta_id;
+    const azzera = { ...(cambiata && !('senza' in campi) ? { senza: [] } : {}), ...(cambiata && !('aggiunte' in campi) ? { aggiunte: [] } : {}) };
+    modifica('portata')(righe, Object.keys(azzera).length ? { ...d, campi: { ...campi, ...azzera } } : d, famiglia);
   },
   rimuovi_portata: (righe, d, famiglia) => {
     elimina('portata')(righe, d, famiglia);

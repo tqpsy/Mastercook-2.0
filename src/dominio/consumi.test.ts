@@ -52,6 +52,27 @@ describe('previsto (come il server)', () => {
   });
 });
 
+describe('piatto ritoccato: ingredienti tolti e aggiunti', () => {
+  it('l’ingrediente tolto per tutti non c’è, quello aggiunto sì, con la quantità scritta', () => {
+    const p = portata('p', '2026-11-03', {
+      porzioni: 4,
+      senza: [{ ingrediente_id: 'ing:guanciale', membro_id: null }],
+      aggiunte: [{ ingrediente_id: 'ing:zucchina', quantita: 100, unita: 'g' }],
+    });
+    const r = previstoPortata(indice, p, persone, []);
+    expect(r.find((c) => c.ingrediente_id === 'ing:guanciale')).toBeUndefined();
+    expect(r.find((c) => c.ingrediente_id === 'ing:zucchina')).toEqual({ ingrediente_id: 'ing:zucchina', unita: 'g', quantita: 100 });
+    expect(r.find((c) => c.ingrediente_id === 'ing:spaghetti')?.quantita).toBe(320);
+  });
+
+  it('un’aggiunta che la ricetta ha già si somma; l’avanzo del giorno dopo non ha aggiunte sue', () => {
+    const primo = portata('p', '2026-11-03', { porzioni: 4, aggiunte: [{ ingrediente_id: 'ing:pecorino', quantita: 40, unita: 'g' }] });
+    expect(previstoPortata(indice, primo, persone, []).find((c) => c.ingrediente_id === 'ing:pecorino')?.quantita).toBe(100);
+    const dopo = portata('q', '2026-11-04', { avanzo_di: 'p', aggiunte: [{ ingrediente_id: 'ing:zucchina', quantita: 100, unita: 'g' }] });
+    expect(previstoPortata(indice, dopo, persone, [], [primo, dopo])).toEqual([{ ingrediente_id: 'ing:avanzo', unita: 'pz', quantita: 1.5 }]);
+  });
+});
+
 describe('da confermare e avanzi', () => {
   it('solo fino a oggi, al più tre giorni indietro, senza conferma attiva', () => {
     const conferme: ConfermaPasto[] = [
