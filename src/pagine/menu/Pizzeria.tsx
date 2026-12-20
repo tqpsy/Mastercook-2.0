@@ -7,17 +7,55 @@
 import { useState } from 'react';
 import { useFamiglia } from '../../dati/contesto';
 import { condimentiDisponibili, dosePerPizza, impastiDisponibili, pizzeDiDefault, titoloPizza } from '../../dominio/pizzeria';
-import type { Indice } from '../../dominio/ricette';
-import { leggiNumero } from '../../dominio/unita';
+import type { Indice, Ricetta } from '../../dominio/ricette';
+import { leggiNumero, totaleScritta, type Unita, UNITA_BASE } from '../../dominio/unita';
+import { CampoQuantita } from '../../ui/CampoQuantita';
+import { CercaIngrediente } from '../../ui/CercaIngrediente';
 import { Foglio } from '../../ui/Foglio';
+
+/** Un ingrediente del condimento di una pizza, come lo si scrive. */
+interface RigaIng {
+  chiave: string;
+  ingrediente_id: string;
+  numero: string;
+  unita: Unita;
+  quante: string;
+  qb: boolean;
+  opzionale: boolean;
+  testo: string | null;
+}
 
 interface RigaPizza {
   chiave: string;
+  /** Il modello da cui sono partiti gli ingredienti (null: pizza bianca o composta da zero). */
   condimentoId: string | null;
   titoloExtra: string;
+  ingredienti: RigaIng[];
+  aggiungi: boolean;
 }
 
-const nuovaRiga = (condimentoId: string | null): RigaPizza => ({ chiave: crypto.randomUUID(), condimentoId, titoloExtra: '' });
+/** Gli ingredienti propri di un condimento (senza quelli che vengono da una base), da modificare a piacere. */
+const righeDaCondimento = (c: Ricetta | undefined | null): RigaIng[] =>
+  (c?.ingredienti ?? [])
+    .filter((g) => !g.da_ricetta_id)
+    .map((g) => ({
+      chiave: crypto.randomUUID(),
+      ingrediente_id: g.ingrediente_id,
+      numero: g.quantita == null ? '' : String(g.quantita).replace('.', ','),
+      unita: g.unita,
+      quante: '1',
+      qb: g.qb,
+      opzionale: g.opzionale,
+      testo: g.testo,
+    }));
+
+const nuovaRiga = (condimento: Ricetta | null, ingredienti?: RigaIng[]): RigaPizza => ({
+  chiave: crypto.randomUUID(),
+  condimentoId: condimento?.id ?? null,
+  titoloExtra: '',
+  ingredienti: ingredienti ?? righeDaCondimento(condimento),
+  aggiungi: false,
+});
 
 export function Pizzeria({
   indice,
@@ -54,8 +92,10 @@ export function Pizzeria({
   if (vistoPer !== chiave) {
     setVistoPer(chiave);
     if (Number.isInteger(numero) && numero >= 0 && numero !== pizze.length) {
-      const base = pizze.length ? pizze[pizze.length - 1].condimentoId : condimenti[0]?.id ?? null;
-      setPizze(numero < pizze.length ? pizze.slice(0, numero) : [...pizze, ...Array.from({ length: numero - pizze.length }, () => nuovaRiga(base))]);
+      const ultima = pizze[pizze.length - 1];
+      const modello = ultima ? (ultima.condimentoId ? indice.perId.get(ultima.condimentoId) ?? null : null) : condimenti[0] ?? null;
+      const copia = () => (ultima ? ultima.ingredienti.map((g) => ({ ...g, chiave: crypto.randomUUID() })) : undefined);
+      setPizze(numero < pizze.length ? pizze.slice(0, numero) : [...pizze, ...Array.from({ length: numero - pizze.length }, () => nuovaRiga(modello, copia()))]);
     }
   }
 
@@ -64,20 +104,42 @@ export function Pizzeria({
 
   const cambiaRiga = (chiaveRiga: string, campi: Partial<RigaPizza>) => setPizze((rs) => rs.map((r) => (r.chiave === chiaveRiga ? { ...r, ...campi } : r)));
 
+  const cambiaIngrediente = (chiavePizza: string, chiaveIng: string, campi: Partial<RigaIng>) =>
+    setPizze((rs) => rs.map((r) => (r.chiave === chiavePizza ? { ...r, ingredienti: r.ingredienti.map((g) => (g.chiave === chiaveIng ? { ...g, ...campi } : g)) } : r)));
+
   async function conferma() {
     if (!impasto) return setErrore('Scegli un impasto.');
     if (!(nDose > 0)) return setErrore('Quante dosi di impasto? Scrivi un numero maggiore di zero.');
     if (!Number.isInteger(numero) || numero < 1) return setErrore('In quante pizze? Scrivi un numero intero di almeno 1.');
+    // Gli ingredienti scritti a mano, con le quantità portate in unità base.
+    const problemi: string[] = [];
+    const righePronte = pizze.map((p, n) =>
+      p.ingredienti.map((g, i) => {
+        const ing = indice.ingrediente(g.ingrediente_id);
+        let quantita: number | null = null;
+        let unita = UNITA_BASE[ing?.dimensione ?? 'massa'];
+        if (!g.qb) {
+          const e = totaleScritta({ numero: g.numero, unita: g.unita, quante: g.quante }, ing?.dimensione ?? 'massa', ing?.peso_pz);
+          if (!e.ok) problemi.push(`Pizza ${n + 1}, ${ing?.nome ?? 'ingrediente'}: scrivi una quantità valida oppure scegli «q.b.».`);
+          else ({ valore: quantita, unita } = e.quantita);
+        }
+        return { id: crypto.randomUUID(), ingrediente_id: g.ingrediente_id, quantita, unita, qb: g.qb, opzionale: g.opzionale, testo: g.testo, ordine: i + 1 };
+      }),
+    );
+    pizze.forEach((p, n) => {
+      if (p.ingredienti.length === 0) problemi.push(`Pizza ${n + 1}: aggiungi almeno un ingrediente (anche solo l'olio), oppure scegli un condimento.`);
+      if (!p.condimentoId && p.ingredienti.length > 0 && !p.titoloExtra.trim()) problemi.push(`Pizza ${n + 1}: dai un nome alla tua pizza.`);
+    });
+    if (problemi.length) return setErrore(problemi[0]);
     setErrore(null);
     setSalvando(true);
     try {
       const doseOgnuna = dosePerPizza(nDose, numero);
       let ordine = ordineIniziale;
-      for (const p of pizze) {
+      for (const [n, p] of pizze.entries()) {
         const condimento = p.condimentoId ? indice.perId.get(p.condimentoId) : undefined;
         const titolo = (p.titoloExtra.trim() || titoloPizza(condimento ?? null)).slice(0, 120);
         const ricettaId = crypto.randomUUID();
-        const righeCondimento = (condimento?.ingredienti ?? []).filter((g) => !g.da_ricetta_id);
         await esegui('salva_ricetta', {
           id: ricettaId,
           nuova: true,
@@ -94,16 +156,7 @@ export function Pizzeria({
             foto: null,
           },
           ingredienti: {
-            aggiungi: righeCondimento.map((g, i) => ({
-              id: crypto.randomUUID(),
-              ingrediente_id: g.ingrediente_id,
-              quantita: g.quantita,
-              unita: g.unita,
-              qb: g.qb,
-              opzionale: g.opzionale,
-              testo: g.testo,
-              ordine: i + 1,
-            })),
+            aggiungi: righePronte[n],
             modifica: [],
             rimuovi: [],
           },
@@ -160,8 +213,11 @@ export function Pizzeria({
                   <div className="riga" style={{ flexWrap: 'wrap' }}>
                     <label className="campo cresce">
                       <span>Condimento pizza {i + 1}</span>
-                      <select value={p.condimentoId ?? ''} onChange={(e) => cambiaRiga(p.chiave, { condimentoId: e.target.value || null })}>
-                        <option value="">Pizza bianca (solo impasto)</option>
+                      <select value={p.condimentoId ?? ''} onChange={(e) => {
+                          const c = e.target.value ? indice.perId.get(e.target.value) : undefined;
+                          cambiaRiga(p.chiave, { condimentoId: c?.id ?? null, ingredienti: righeDaCondimento(c) });
+                        }}>
+                        <option value="">Pizza bianca / la compongo io</option>
                         {condimenti.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.titolo}
@@ -170,10 +226,55 @@ export function Pizzeria({
                       </select>
                     </label>
                     <label className="campo cresce">
-                      <span>Nome, se diverso</span>
+                      <span>Nome della pizza</span>
                       <input value={p.titoloExtra} onChange={(e) => cambiaRiga(p.chiave, { titoloExtra: e.target.value })} maxLength={120} placeholder={titoloPizza(p.condimentoId ? (indice.perId.get(p.condimentoId) ?? null) : null)} />
                     </label>
                   </div>
+                  <ul className="elenco">
+                    {p.ingredienti.map((g) => {
+                      const ing = indice.ingrediente(g.ingrediente_id);
+                      return (
+                        <li key={g.chiave}>
+                          <div className="riga spazio">
+                            <strong>{ing?.nome ?? 'Ingrediente'}</strong>
+                            <button type="button" className="bottone piccolo pericolo" aria-label={`Togli ${ing?.nome}`} onClick={() => cambiaRiga(p.chiave, { ingredienti: p.ingredienti.filter((x) => x.chiave !== g.chiave) })}>
+                              ✕
+                            </button>
+                          </div>
+                          <div className="riga" style={{ flexWrap: 'wrap' }}>
+                            <CampoQuantita
+                              compatto
+                              nome={ing?.nome}
+                              scritta={{ numero: g.qb ? '' : g.numero, unita: g.unita, quante: g.quante }}
+                              cambia={(x) => cambiaIngrediente(p.chiave, g.chiave, x)}
+                              dimensione={ing?.dimensione ?? 'massa'}
+                              pesoPz={ing?.peso_pz}
+                              disabilitato={g.qb}
+                            />
+                            <label className="riga">
+                              <input type="checkbox" checked={g.qb} onChange={(e) => cambiaIngrediente(p.chiave, g.chiave, { qb: e.target.checked })} /> q.b.
+                            </label>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {p.aggiungi ? (
+                    <CercaIngrediente
+                      indice={indice}
+                      autoFocus
+                      scegli={(i) =>
+                        cambiaRiga(p.chiave, {
+                          aggiungi: false,
+                          ingredienti: [...p.ingredienti, { chiave: crypto.randomUUID(), ingrediente_id: i.id, numero: '', unita: UNITA_BASE[i.dimensione], quante: '1', qb: false, opzionale: false, testo: null }],
+                        })
+                      }
+                    />
+                  ) : (
+                    <button type="button" className="bottone pieno" onClick={() => cambiaRiga(p.chiave, { aggiungi: true })}>
+                      + Ingrediente
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
