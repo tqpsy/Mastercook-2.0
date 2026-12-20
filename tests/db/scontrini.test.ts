@@ -227,10 +227,12 @@ describe('importa_scontrino segna acquistate le voci della lista (anche senza sp
   }
 
   // La corrispondenza con la lista si guarda solo per uno scontrino di questi giorni: «oggi» qui è la data vera del server.
-  const oggi = '2026-12-08';
+  // Si chiede al database, così il test non invecchia con i giorni (prima era una data fissa).
+  const dataDiOggi = async () => (await banco.sql<{ d: string }>('select current_date::text as d'))[0].d;
 
   it('una riga che entra subito in casa (misura nota) segna acquistata la voce, anche se non era nel carrello', async () => {
     const { u, famiglia } = await famigliaCon();
+    const oggi = await dataDiOggi();
     await u.applica(comando('aggiungi_voce', famiglia, { id: randomUUID(), ingrediente_id: 'ing:banana', quantita: 500, unita: 'g' }));
     expect(await statoVoce(famiglia, 'ing:banana')).toBe('da_acquistare');
     const c = scontrino(famiglia, [{ descrizione: 'BANANE', prezzo: 1.8, nuova: nuova('ing:banana', 600, 'g') }], { data: oggi });
@@ -240,6 +242,7 @@ describe('importa_scontrino segna acquistate le voci della lista (anche senza sp
 
   it('una riga «da completare» (la misura non si sa ancora: carote al kg, un vasetto senza formato letto) segna acquistata la voce lo stesso', async () => {
     const { u, famiglia } = await famigliaCon();
+    const oggi = await dataDiOggi();
     await u.applica(comando('aggiungi_voce', famiglia, { id: randomUUID(), ingrediente_id: 'ing:carota', quantita: 500, unita: 'g' }));
     await u.applica(comando('aggiungi_voce', famiglia, { id: randomUUID(), ingrediente_id: 'ing:concentrato', quantita: 140, unita: 'g' }));
     const c = scontrino(
