@@ -6,7 +6,7 @@ import { alPasto, type CategoriaPasto, categorieDellaFamiglia, type Eccezione, t
 import { avanziDi, porzioniPortata } from '../dominio/consumi';
 import { type Indice, numeroONull } from '../dominio/ricette';
 import { oggi, piuGiorni } from '../dominio/scadenze';
-import { leggiSenza, testoSenza } from '../dominio/senza';
+import { leggiAggiunte, leggiSenza, testoSenza } from '../dominio/senza';
 
 export interface DatiMenu {
   persone: Persona[];
@@ -52,6 +52,7 @@ export function useDatiMenu(vista: Vista): DatiMenu {
           ricetta_id: (p.ricetta_id as string | null) ?? null,
           testo: (p.testo as string | null) ?? null,
           senza: leggiSenza(p.senza),
+          aggiunte: leggiAggiunte(p.aggiunte),
         }))
         .sort((a, b) => a.ordine - b.ordine || String(a.id).localeCompare(String(b.id))),
       eccezioni: attive('eccezione_membro').map((e) => ({
@@ -81,7 +82,7 @@ export function descrivi(indice: Indice, dati: DatiMenu, p: PortataMenu) {
   const ricetta = p.ricetta_id ? (indice.perId.get(p.ricetta_id) ?? null) : null;
   const eccezioni = dati.eccezioni.filter((e) => e.portata_id === p.id);
   const alTavolo = alPasto(dati.persone, dati.vincoli, ospitiDel(dati.ospiti, p.data, p.categoria));
-  const valutazione = alTavolo.vincoli.length ? valutaPortata(indice, ricetta, alTavolo.persone, alTavolo.vincoli, eccezioni, dati.verifiche, p.senza) : null;
+  const valutazione = alTavolo.vincoli.length ? valutaPortata(indice, ricetta, alTavolo.persone, alTavolo.vincoli, eccezioni, dati.verifiche, p.senza, p.aggiunte) : null;
   const mangiano = dati.persone.filter((x) => !eccezioni.some((e) => e.membro_id === x.id));
   const gusti = ricetta ? gustiPerPiatto(indice, ricetta, mangiano, dati.gusti) : [];
   return {

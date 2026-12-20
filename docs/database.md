@@ -105,8 +105,8 @@ Il menu è un'**intenzione**: nessun comando del menu scrive lotti o movimenti (
 | `imposta_categoria` | `chiave` (colazione/spuntino/pranzo/merenda/cena), `attiva` |
 | `crea_categoria` | `id`, `nome`, `emoji`, `ordine` |
 | `modifica_categoria` | `id`, `versione_attesa`, `campi` (nome, emoji, ordine, attiva); non per le standard (`categoria_standard`) |
-| `aggiungi_portata` | `id`, `data`, `categoria` (chiave o id di una categoria della famiglia), `ricetta_id` **oppure** `testo`, `porzioni?`, `ordine?`, `note?` |
-| `modifica_portata` | `id`, `versione_attesa`, `campi` (data, categoria, ricetta_id, testo, porzioni, bloccata, ordine, note) |
+| `aggiungi_portata` | `id`, `data`, `categoria` (chiave o id di una categoria della famiglia), `ricetta_id` **oppure** `testo`, `porzioni?`, `ordine?`, `note?`, `senza?`, `aggiunte?` |
+| `modifica_portata` | `id`, `versione_attesa`, `campi` (data, categoria, ricetta_id, testo, porzioni, bloccata, ordine, note, senza, aggiunte) |
 | `rimuovi_portata` | `id` (toglie anche le sue eccezioni) |
 | `ripeti_portate` | `portate: [{da, id, data, categoria?}]`, `eccezioni: [{da, id, portata_id}]` → `{copiate, saltate}` |
 | `imposta_eccezione` | `id`, `portata_id`, `membro_id`, `tipo` (non_mangia/alternativa), `ricetta_id?`, `testo?`, `porzioni?`, `versione_attesa?` |
@@ -116,6 +116,12 @@ Il menu è un'**intenzione**: nessun comando del menu scrive lotti o movimenti (
 
 - **Pasti senza tabella propria**: una portata sta in un pasto identificato da (`data`, `categoria`); più portate
   nello stesso pasto convivono, anche aggiunte nello stesso momento da due telefoni (T-SYN-1).
+- **Ritocchi al piatto** (solo per quella portata, la ricetta non cambia): `senza` `[{ingrediente_id, membro_id}]`
+  toglie un ingrediente della ricetta (`membro_id` nullo = per tutti); `aggiunte` `[{ingrediente_id, quantita, unita}]`
+  aggiunge un ingrediente che la ricetta non ha, con la quantità totale per il piatto, nell'unità dell'ingrediente (max 20).
+  Spesa (`fabbisogno_menu`) e previsto (`previsto_portata`, usato da «Cucinato» e dalla conferma del pasto) li contano;
+  cambiando ricetta si azzerano, `ripeti_portate` li copia. Rifiutati: ingrediente inesistente (`ingrediente_non_trovato`),
+  unità sbagliata (`unita_incompatibile`), quantità non positiva (`quantita_non_valida`).
 - **Porzioni** nulle = automatiche: le calcola l'app sommando la porzione di chi mangia il piatto
   (`src/dominio/menu.ts`). Un numero scritto a mano resta quello.
 - **Eccezioni e gusti** sono uno per persona e portata (o per persona e alimento). Rimandare la stessa scelta è
