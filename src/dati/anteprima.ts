@@ -175,6 +175,19 @@ const EFFETTI: Record<string, Effetto> = {
     });
   },
 
+  // «Come la conti?»: la scelta della famiglia per un prodotto sta nelle impostazioni, come i reparti corretti.
+  imposta_modo_conteggio: (righe, d, famiglia) => {
+    righe.famiglia = (righe.famiglia ?? []).map((r) => {
+      if (r.id !== famiglia) return r;
+      const impostazioni = { ...((r.impostazioni as Record<string, unknown> | undefined) ?? {}) };
+      const correnti = { ...((impostazioni.modi_conteggio as Record<string, unknown> | undefined) ?? {}) };
+      if (d.modo == null) delete correnti[String(d.ingrediente_id)];
+      else correnti[String(d.ingrediente_id)] = d.modo;
+      impostazioni.modi_conteggio = correnti;
+      return { ...r, impostazioni, in_attesa: true };
+    });
+  },
+
   salva_ricetta: (righe, d, famiglia) => {
     if (d.nuova) aggiungi('ricetta', (x) => ({ ...(x.campi as object), archiviata: false, versione: 1 }))(righe, d, famiglia);
     else if (d.campi && Object.keys(d.campi as object).length) modifica('ricetta')(righe, d, famiglia);
