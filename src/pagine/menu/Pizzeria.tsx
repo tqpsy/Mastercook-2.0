@@ -107,6 +107,16 @@ export function Pizzeria({
   const cambiaIngrediente = (chiavePizza: string, chiaveIng: string, campi: Partial<RigaIng>) =>
     setPizze((rs) => rs.map((r) => (r.chiave === chiavePizza ? { ...r, ingredienti: r.ingredienti.map((g) => (g.chiave === chiaveIng ? { ...g, ...campi } : g)) } : r)));
 
+  /** Il nome se non lo scrivi: quello del condimento, con «con …» per gli ingredienti che hai aggiunto (non resta «Margherita» se ha altro sopra). */
+  function titoloAutomatico(p: RigaPizza): string {
+    const condimento = p.condimentoId ? indice.perId.get(p.condimentoId) : undefined;
+    const base = titoloPizza(condimento ?? null);
+    const originali = new Set(righeDaCondimento(condimento).map((g) => g.ingrediente_id));
+    const aggiunti = [...new Set(p.ingredienti.map((g) => g.ingrediente_id))].filter((id) => !originali.has(id)).map((id) => indice.ingrediente(id)?.nome.toLowerCase() ?? '');
+    if (!condimento) return aggiunti.length ? `Pizza con ${aggiunti.join(', ')}` : base;
+    return aggiunti.length ? `${base} con ${aggiunti.join(', ')}` : base;
+  }
+
   async function conferma() {
     if (!impasto) return setErrore('Scegli un impasto.');
     if (!(nDose > 0)) return setErrore('Quante dosi di impasto? Scrivi un numero maggiore di zero.');
@@ -128,7 +138,6 @@ export function Pizzeria({
     );
     pizze.forEach((p, n) => {
       if (p.ingredienti.length === 0) problemi.push(`Pizza ${n + 1}: aggiungi almeno un ingrediente (anche solo l'olio), oppure scegli un condimento.`);
-      if (!p.condimentoId && p.ingredienti.length > 0 && !p.titoloExtra.trim()) problemi.push(`Pizza ${n + 1}: dai un nome alla tua pizza.`);
     });
     if (problemi.length) return setErrore(problemi[0]);
     setErrore(null);
@@ -138,7 +147,7 @@ export function Pizzeria({
       let ordine = ordineIniziale;
       for (const [n, p] of pizze.entries()) {
         const condimento = p.condimentoId ? indice.perId.get(p.condimentoId) : undefined;
-        const titolo = (p.titoloExtra.trim() || titoloPizza(condimento ?? null)).slice(0, 120);
+        const titolo = (p.titoloExtra.trim() || titoloAutomatico(p)).slice(0, 120);
         const ricettaId = crypto.randomUUID();
         await esegui('salva_ricetta', {
           id: ricettaId,
@@ -227,7 +236,7 @@ export function Pizzeria({
                     </label>
                     <label className="campo cresce">
                       <span>Nome della pizza</span>
-                      <input value={p.titoloExtra} onChange={(e) => cambiaRiga(p.chiave, { titoloExtra: e.target.value })} maxLength={120} placeholder={titoloPizza(p.condimentoId ? (indice.perId.get(p.condimentoId) ?? null) : null)} />
+                      <input value={p.titoloExtra} onChange={(e) => cambiaRiga(p.chiave, { titoloExtra: e.target.value })} maxLength={120} placeholder={titoloAutomatico(p)} />
                     </label>
                   </div>
                   <ul className="elenco">
