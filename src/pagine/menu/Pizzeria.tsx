@@ -35,19 +35,25 @@ interface RigaPizza {
 }
 
 /** Gli ingredienti propri di un condimento (senza quelli che vengono da una base), da modificare a piacere. */
+const MOZZARELLA_PER_PIZZA_G = 50;
+
 const righeDaCondimento = (c: Ricetta | undefined | null): RigaIng[] =>
   (c?.ingredienti ?? [])
     .filter((g) => !g.da_ricetta_id)
-    .map((g) => ({
-      chiave: crypto.randomUUID(),
-      ingrediente_id: g.ingrediente_id,
-      numero: g.quantita == null ? '' : String(g.quantita).replace('.', ','),
-      unita: g.unita,
-      quante: '1',
-      qb: g.qb,
-      opzionale: g.opzionale,
-      testo: g.testo,
-    }));
+    .map((g) => {
+      // I condimenti sono scritti per una teglia da 4: per una pizza la mozzarella è sempre 50 g.
+      const mozzarella = g.ingrediente_id === 'ing:mozzarella' && !g.qb;
+      return {
+        chiave: crypto.randomUUID(),
+        ingrediente_id: g.ingrediente_id,
+        numero: mozzarella ? String(MOZZARELLA_PER_PIZZA_G) : g.quantita == null ? '' : String(g.quantita).replace('.', ','),
+        unita: mozzarella ? 'g' : g.unita,
+        quante: '1',
+        qb: g.qb,
+        opzionale: g.opzionale,
+        testo: g.testo,
+      };
+    });
 
 const nuovaRiga = (condimento: Ricetta | null, ingredienti?: RigaIng[]): RigaPizza => ({
   chiave: crypto.randomUUID(),
