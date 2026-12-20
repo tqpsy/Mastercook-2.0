@@ -227,7 +227,7 @@ describe('importa_scontrino segna acquistate le voci della lista (anche senza sp
   }
 
   // La corrispondenza con la lista si guarda solo per uno scontrino di questi giorni: «oggi» qui è la data vera del server.
-  const oggi = '2026-12-08';
+  const oggi = new Date().toISOString().slice(0, 10);
 
   it('una riga che entra subito in casa (misura nota) segna acquistata la voce, anche se non era nel carrello', async () => {
     const { u, famiglia } = await famigliaCon();
