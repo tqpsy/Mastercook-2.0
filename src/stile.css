@@ -5148,3 +5148,18 @@ details.novita .meta {
   border: 0;
   cursor: pointer;
 }
+
+/* Dopo il pasto: com'era → com'è, ingrediente per ingrediente. */
+.dopo-pasto {
+  margin: 12px 0;
+}
+.dopo-pasto .voce {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+.dopo-pasto .voce[aria-pressed='true'] {
+  opacity: 0.6;
+}

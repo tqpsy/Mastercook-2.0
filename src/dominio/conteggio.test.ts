@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import catalogo from '../catalogo/catalogo.json';
 import type { Catalogo } from '../catalogo/tipi';
-import { ECCEZIONI_MODO, MODO_PER_GRUPPO, type ModoConteggio, modiCorrettiDa, modoDiConteggio, suggerisciCambioModo } from './conteggio';
+import { ECCEZIONI_MODO, MODO_PER_GRUPPO, type ModoConteggio, esitiDiUso, modiCorrettiDa, modoDiConteggio, suggerisciCambioModo } from './conteggio';
 
 const c = catalogo as Catalogo;
 const per = (id: string) => modoDiConteggio(c.ingredienti.find((i) => i.id === id)!);
@@ -95,5 +95,26 @@ describe('scelta della famiglia («Come la conti?»)', () => {
     expect([...scelti.entries()]).toEqual([['ing:spaghetti', 'pezzi']]);
     expect(modoDiConteggio(pasta, scelti)).toBe('pezzi');
     expect(modoDiConteggio(pasta)).toBe('confezione');
+  });
+});
+
+describe('come è finita una confezione', () => {
+  const m = (lotto_id: string, variazione: number, nota: string | null, creato_il: string, causale = 'consumo') => ({ lotto_id, causale, variazione, nota, creato_il });
+  it('«Finita» a mano subito dopo un pasto è finita_subito; il resto no', () => {
+    const esiti = esitiDiUso([
+      m('a', 500, null, '2026-12-01', 'carico'),
+      m('a', -300, 'Pasto del 02/12', '2026-12-02'),
+      m('a', -200, null, '2026-12-02T20'),
+      m('b', 500, null, '2026-12-03', 'carico'),
+      m('b', -500, 'Pasto del 04/12', '2026-12-04'),
+      m('c', 500, null, '2026-12-05', 'carico'),
+      m('c', -100, 'Pasto del 06/12', '2026-12-06'),
+    ]);
+    // a: finita a mano dopo il pasto; b: finita dal pasto stesso; c: ancora in casa (non conta).
+    expect(esiti).toEqual(['finita_subito', 'altro']);
+  });
+  it('due «finita subito» di fila fanno proporre i pezzi', () => {
+    const una = (id: string, giorno: string) => [m(id, 500, null, `${giorno}`, 'carico'), m(id, -300, 'Pasto del 01/12', `${giorno}T1`), m(id, -200, null, `${giorno}T2`)];
+    expect(suggerisciCambioModo('confezione', esitiDiUso([...una('a', '2026-12-01'), ...una('b', '2026-12-08')]))).toBe('pezzi');
   });
 });

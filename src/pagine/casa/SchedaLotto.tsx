@@ -14,7 +14,7 @@ import { ALLERGENI_UE } from '../../dominio/vincoli';
 import { CampoQuantita } from '../../ui/CampoQuantita';
 import { LivelloScorta } from '../../ui/LivelloScorta';
 import { ConfezioneLivello } from '../../ui/ConfezioneLivello';
-import { type ModoConteggio, modoDiConteggio } from '../../dominio/conteggio';
+import { esitiDiUso, type ModoConteggio, modoDiConteggio, suggerisciCambioModo } from '../../dominio/conteggio';
 import { useModiConteggio } from '../../dati/modi';
 import { quantitaConStato, STATI, statoAperta } from '../../dominio/stato';
 import { type Livello, puoAOcchio } from '../../dominio/livello';
@@ -106,6 +106,15 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
   // Come lo conto: a confezioni con il livello della aperta, oppure a pezzi (solo il numero).
   const modiScelti = useModiConteggio();
   const modo = occhio || !ing ? null : modoDiConteggio(ing, modiScelti);
+  // Due volte di fila «Finita» subito dopo un pasto: forse si usa intera, e conviene contarla a pezzi. Solo se la famiglia non ha già scelto.
+  const suggerito = useMemo(() => {
+    if (modo !== 'confezione' || modiScelti.has(l.ingrediente_id)) return null;
+    const suoi = new Set((vista.righe.lotto ?? []).filter((x) => String(x.ingrediente_id) === l.ingrediente_id).map((x) => x.id));
+    const movimenti = (vista.righe.movimento ?? [])
+      .filter((m) => suoi.has(String(m.lotto_id)))
+      .map((m) => ({ lotto_id: String(m.lotto_id), causale: String(m.causale), variazione: Number(m.variazione), nota: (m.nota as string | null) ?? null, creato_il: (m.creato_il as string | null) ?? null }));
+    return suggerisciCambioModo('confezione', esitiDiUso(movimenti));
+  }, [modo, modiScelti, l.ingrediente_id, vista.righe.lotto, vista.righe.movimento]);
   const [modoNuovo, setModoNuovo] = useState<ModoConteggio>('confezione');
   const statoOra = statoAperta(g.primo);
   /** Com'è quella aperta: la quantità va al centro della fascia scelta (le chiuse restano). */
@@ -289,6 +298,21 @@ export function SchedaLotto({ indice, lotto: l, lotti, giorno, chiudi }: { indic
         <button className="bottone primario pieno" style={{ marginBottom: 12 }} onClick={() => apri('usa')}>
           Ho usato…
         </button>
+      )}
+      {suggerito === 'pezzi' && !azione && ing && (
+        <div className="avviso info" role="status">
+          <p style={{ margin: 0 }}>
+            <strong>Contarla a pezzi?</strong> Le ultime due volte l’hai finita subito dopo averla usata.
+          </p>
+          <div className="riga" style={{ marginTop: 8 }}>
+            <button type="button" className="bottone piccolo primario" onClick={() => void esegui('imposta_modo_conteggio', { ingrediente_id: ing.id, modo: 'pezzi' })}>
+              Sì, a pezzi
+            </button>
+            <button type="button" className="bottone piccolo" onClick={() => void esegui('imposta_modo_conteggio', { ingrediente_id: ing.id, modo: 'confezione' })}>
+              No, a confezione
+            </button>
+          </div>
+        </div>
       )}
       {modo === 'confezione' && !azione && g.primo.confezione ? (
         <section className="scheda" style={{ background: 'var(--superficie-2)' }} aria-label="Com’è quella aperta">

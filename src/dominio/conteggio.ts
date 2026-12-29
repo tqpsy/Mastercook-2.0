@@ -171,6 +171,37 @@ export function suggerisciCambioModo(modo: ModoConteggio, storico: readonly Esit
   return null;
 }
 
+/** Un movimento di un lotto, come sta nella vista: quanto basta per riconoscere come è finita una confezione. */
+export interface MovimentoUso {
+  lotto_id: string;
+  causale: string;
+  variazione: number;
+  nota?: string | null;
+  creato_il?: string | null;
+}
+
+/**
+ * Gli esiti di uso di un prodotto, dal più vecchio al più recente: una confezione che dopo un pasto («Pasto del …») è
+ * stata segnata «Finita» a mano (consumo senza nota) e ora non ha più niente è `finita_subito`; ogni altra confezione
+ * finita è `altro`. Le confezioni ancora in casa non contano. `movimenti` sono quelli dei lotti di un solo prodotto.
+ */
+export function esitiDiUso(movimenti: readonly MovimentoUso[]): EsitoUso[] {
+  const perLotto = new Map<string, MovimentoUso[]>();
+  for (const m of movimenti) perLotto.set(m.lotto_id, [...(perLotto.get(m.lotto_id) ?? []), m]);
+  const chiusi: { quando: string; esito: EsitoUso }[] = [];
+  for (const ms of perLotto.values()) {
+    ms.sort((a, b) => String(a.creato_il ?? '').localeCompare(String(b.creato_il ?? '')));
+    const resto = ms.reduce((t, m) => t + m.variazione, 0);
+    const ultimo = ms[ms.length - 1];
+    if (resto > 0.0005 || ultimo.causale !== 'consumo') continue;
+    const prima = ms[ms.length - 2];
+    const manuale = !ultimo.nota;
+    const dopoPasto = !!prima && prima.causale === 'consumo' && !!prima.nota?.startsWith('Pasto del');
+    chiusi.push({ quando: String(ultimo.creato_il ?? ''), esito: manuale && dopoPasto ? 'finita_subito' : 'altro' });
+  }
+  return chiusi.sort((a, b) => a.quando.localeCompare(b.quando)).map((c) => c.esito);
+}
+
 /** Le scelte della famiglia («Come la conti?») lette dalle impostazioni: ingrediente → modo. Valori strani si ignorano. */
 export function modiCorrettiDa(impostazioni: unknown): Map<string, ModoConteggio> {
   const r = (impostazioni as Record<string, unknown> | null | undefined)?.modi_conteggio;

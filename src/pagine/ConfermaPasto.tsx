@@ -14,6 +14,10 @@ import { usePronti } from './Cucinato';
 import { AggiornaAOcchio } from '../ui/AggiornaAOcchio';
 import type { DatiMenu } from '../dati/menu';
 import { useIcone } from './Ricette';
+import { useLotti } from '../dati/lotti';
+import { useModiConteggio } from '../dati/modi';
+import { cambiaInCasa, dopoPasto, type LottoPasto, type RigaDopoPasto } from '../dominio/dopoPasto';
+import { VistaStatoCasa } from '../ui/ConfezioneLivello';
 
 
 /** Le conferme dei pasti e le righe di consumo, come le vede l'app. */
@@ -201,6 +205,32 @@ export function SegnaMangiato({
     [portate, dati, indice, titolo, pronti, icone],
   );
   const [quante, setQuante] = useState<Record<string, string>>(() => Object.fromEntries(piatti.map((x) => [x.p.id, testoNumero(Math.round(x.perDopo * 2) / 2)])));
+  // Cosa cambia in casa: i consumi di ogni piatto si tolgono dai lotti, uno dopo l'altro. Un ingrediente si può togliere dal conto.
+  const lotti = useLotti();
+  const modi = useModiConteggio();
+  const [nonUsati, setNonUsati] = useState<Set<string>>(new Set());
+  const conti = useMemo(() => {
+    let attuali: LottoPasto[] = lotti;
+    const risultati: { id: string; righe: RigaDopoPasto[]; tutte: RigaDopoPasto[]; conto: boolean }[] = [];
+    for (const x of piatti) {
+      if (x.pronto || x.p.avanzo_di) {
+        risultati.push({ id: x.p.id, righe: [], tutte: [], conto: false });
+        continue;
+      }
+      const previsto = previstoPortata(indice, x.p, dati.persone, dati.eccezioni, dati.portate, dati.ospiti);
+      const tutte = dopoPasto(previsto, attuali, indice, modi).righe;
+      const usati = previsto.filter((c) => !nonUsati.has(`${c.ingrediente_id}|${c.unita}`));
+      const esito = dopoPasto(usati, attuali, indice, modi);
+      attuali = esito.lottiDopo;
+      risultati.push({ id: x.p.id, righe: esito.righe, tutte, conto: previsto.length > 0 });
+    }
+    return risultati;
+  }, [piatti, lotti, modi, indice, dati, nonUsati]);
+  const daMostrare = useMemo(() => {
+    const m = new Map<string, RigaDopoPasto>();
+    for (const c of conti) for (const r of c.tutte) if (!m.has(`${r.ingrediente_id}|${r.unita}`)) m.set(`${r.ingrediente_id}|${r.unita}`, r);
+    return [...m].filter(([, r]) => cambiaInCasa(r) || r.mancante > 0);
+  }, [conti]);
   // Ogni piatto il suo posto: la lasagna in frigo, il dolce in freezer.
   const [luoghi, setLuoghi] = useState<Record<string, 'frigo' | 'freezer'>>({});
   const [errore, setErrore] = useState<string | null>(null);
@@ -216,6 +246,8 @@ export function SegnaMangiato({
         id: crypto.randomUUID(),
         portata_id: x.p.id,
         esito: 'come_previsto',
+        // Le quantità come si vedono in casa: pezzi interi a pezzi, il peso esatto a confezione; senza conto, come previsto.
+        ...(conti.find((c) => c.id === x.p.id)?.conto ? { righe: conti.find((c) => c.id === x.p.id)!.righe.map((r) => ({ ingrediente_id: r.ingrediente_id, unita: r.unita, quantita: r.usata })) } : {}),
         // Sempre detto: 0 vuol dire finito tutto, anche per un piatto che durava più giorni.
         avanzi: x.q! > 0 ? [lottoAvanzo(x.titolo, x.q!, x.luogo, x.giorni)] : [],
       });
@@ -263,6 +295,36 @@ export function SegnaMangiato({
         ))}
       </ul>
       {totale > 0 && <p className="tenue piccolo">Gli avanzi li trovi in Casa, tra le cose da usare presto.</p>}
+      {daMostrare.length > 0 && (
+        <section className="dopo-pasto" aria-label="Cosa cambia in casa">
+          <span className="tenue piccolo">In casa cambia così. Se un ingrediente non l’hai usato, toccalo.</span>
+          <ul className="elenco">
+            {daMostrare.map(([chiaveRiga, r]) => {
+              const no = nonUsati.has(chiaveRiga);
+              return (
+                <li key={chiaveRiga}>
+                  <button
+                    type="button"
+                    className="voce"
+                    aria-pressed={no}
+                    aria-label={`${indice.nome(r.ingrediente_id)}: ${no ? 'non usato, tocca per toglierlo di nuovo' : 'tocca se non l’hai usato'}`}
+                    onClick={() => setNonUsati((n) => { const y = new Set(n); if (y.has(chiaveRiga)) y.delete(chiaveRiga); else y.add(chiaveRiga); return y; })}
+                  >
+                    <span className="cresce" style={no ? { textDecoration: 'line-through' } : undefined}>
+                      <strong>{indice.nome(r.ingrediente_id)}</strong>
+                      {r.mancante > 0 && !no && <span className="tenue piccolo" style={{ display: 'block' }}>in casa non c’è abbastanza: da comprare</span>}
+                      {no && <span className="tenue piccolo" style={{ display: 'block' }}>non usato</span>}
+                    </span>
+                    <VistaStatoCasa stato={r.prima} />
+                    <span aria-hidden>→</span>
+                    <VistaStatoCasa stato={no ? r.prima : r.dopo} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       <AggiornaAOcchio
         indice={indice}
         ingredienti={valori.flatMap((x) => (x.p.avanzo_di || x.pronto ? [] : ((x.p.ricetta_id && indice.perId.get(x.p.ricetta_id)?.ingredienti) || []).map((g) => g.ingrediente_id)))}

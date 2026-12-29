@@ -1,5 +1,6 @@
 /** Una confezione disegnata come un rettangolo smussato che si svuota dal basso: dal verde (tanto) al rosso (poco). */
 import type { Gruppo, LottoContato } from '../dominio/confezioni';
+import type { StatoCasa } from '../dominio/dopoPasto';
 import { NOME_STATO, type Stato, statiDelGruppo } from '../dominio/stato';
 
 /** Quanto è alto il riempimento (0–1) e di che colore, per ogni stato. */
@@ -61,3 +62,18 @@ export function NumeroPezzi({ pezzi }: { pezzi: number }) {
   return <span className="numero-grosso">{pezzi}</span>;
 }
 
+
+/** Come sta un ingrediente in casa: il numero dei pezzi, oppure le confezioni con il loro livello (al massimo 4). */
+export function VistaStatoCasa({ stato }: { stato: StatoCasa }) {
+  if (stato.tipo === 'pezzi') return <NumeroPezzi pezzi={stato.n} />;
+  if (!stato.stati.length) return <span className="tenue piccolo">niente</span>;
+  const viste = stato.stati.slice(0, MASSIMO_VISIBILI);
+  return (
+    <span className="confezioni-riga">
+      {viste.map((s, i) => (
+        <ConfezioneLivello key={i} stato={s} piccola />
+      ))}
+      {stato.stati.length > viste.length && <span className="tenue piccolo">+{stato.stati.length - viste.length}</span>}
+    </span>
+  );
+}
