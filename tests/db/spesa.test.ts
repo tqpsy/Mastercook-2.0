@@ -195,7 +195,7 @@ describe('fabbisogno e lista', () => {
     expect((await voci(famiglia)).find((v) => v.id === guanciale.id)?.npn).toBe(false);
   });
 
-  it('togliere dalla lista una voce dal menu: resta tolta anche se il menu la richiede ancora', async () => {
+  it('togliere dalla lista una voce dal menu: resta tolta finché il menu non cambia, torna con un piatto nuovo che la usa', async () => {
     const { u, famiglia } = await famigliaCon();
     await piatto(u, famiglia, 'sys:carbonara', 4);
     await ricalcola(u, famiglia);
@@ -203,10 +203,13 @@ describe('fabbisogno e lista', () => {
     await u.applica(comando('imposta_stato_voce', famiglia, { id: guanciale.id, stato: 'rimossa' }));
     for (let i = 0; i < 3; i++) await ricalcola(u, famiglia);
     expect((await voci(famiglia)).filter((v) => v.cosa === 'ing:guanciale')).toEqual([{ ...guanciale, stato: 'rimossa' }]);
-    // Più guanciale nel menu (un'altra carbonara): la voce tolta resta tolta.
+    // Un piatto nuovo che usa lo stesso ingrediente (un'altra carbonara): la voce torna, con la quantità del menu.
     await piatto(u, famiglia, 'sys:carbonara', 4, '2026-11-05');
     await ricalcola(u, famiglia);
-    expect((await voci(famiglia)).filter((v) => v.cosa === 'ing:guanciale')).toEqual([{ ...guanciale, stato: 'rimossa' }]);
+    const dopo = (await voci(famiglia)).filter((v) => v.cosa === 'ing:guanciale');
+    expect(dopo).toHaveLength(2);
+    expect(dopo.find((v) => v.id === guanciale.id)?.stato).toBe('rimossa');
+    expect(dopo.find((v) => v.id !== guanciale.id)?.stato).toBe('da_acquistare');
   });
 
   it('T-SPE-5 una voce a mano resta dopo qualsiasi ricalcolo e conta come già in lista', async () => {

@@ -371,6 +371,16 @@ describe('ricette collegate: una base dentro la ricetta', () => {
     expect(dentro.dettaglio.motivo).toBe('base_non_valida');
   });
 
+  it('una pizza bianca (solo impasto, nessun ingrediente proprio) si salva; senza impasto resta rifiutata', async () => {
+    const { u, famiglia } = await famigliaCon();
+    const { id, c } = nuovaRicetta(famiglia, { titolo: 'Pizza bianca', categoria: 'piatto_unico' }, []);
+    c.dati.basi = { imposta: [{ ricetta_id: 'sys:pasta_pizza_focaccia', dosi: 0.25 }] };
+    expect((await u.applica(c)).esito).toBe('applicato');
+    expect((await righeBase(id)).length).toBe(5);
+    const senza = nuovaRicetta(famiglia, { titolo: 'Niente', categoria: 'piatto_unico' }, []);
+    expect((await u.applica(senza.c)).dettaglio.motivo).toBe('ricetta_senza_ingredienti');
+  });
+
   it('un impasto (pizza, focaccia) si collega come una base, un condimento no', async () => {
     const { u, famiglia } = await famigliaCon();
     const { id, c } = lasagna(famiglia, { imposta: [{ ricetta_id: 'sys:pasta_pizza_focaccia', dosi: 0.25 }] });

@@ -29,6 +29,47 @@ export function leggiSenza(x: unknown): Senza[] {
     .map((s) => ({ ingrediente_id: String(s.ingrediente_id), membro_id: typeof s.membro_id === 'string' ? s.membro_id : null }));
 }
 
+/** Un ingrediente aggiunto a una portata: la quantità è quella totale del piatto (non per porzione), nell'unità dell'ingrediente. */
+export interface Aggiunta {
+  ingrediente_id: string;
+  quantita: number;
+  unita: 'g' | 'ml' | 'pz';
+}
+
+/** Legge `portata.aggiunte` com'è nel database, scartando ciò che non ha senso. */
+export function leggiAggiunte(x: unknown): Aggiunta[] {
+  if (!Array.isArray(x)) return [];
+  return x.flatMap((a): Aggiunta[] => {
+    if (!a || typeof a !== 'object') return [];
+    const r = a as Record<string, unknown>;
+    const quantita = Number(r.quantita);
+    if (typeof r.ingrediente_id !== 'string' || !(quantita > 0) || (r.unita !== 'g' && r.unita !== 'ml' && r.unita !== 'pz')) return [];
+    return [{ ingrediente_id: r.ingrediente_id, quantita, unita: r.unita }];
+  });
+}
+
+/** La ricetta con gli ingredienti aggiunti al piatto: serve a valutare allergie e gusti con ciò che c'è davvero. */
+export function ricettaConAggiunte(r: Ricetta, aggiunte: Aggiunta[] | undefined): Ricetta {
+  if (!aggiunte?.length) return r;
+  const base = r.ingredienti.length;
+  return {
+    ...r,
+    ingredienti: [
+      ...r.ingredienti,
+      ...aggiunte.map((a, n) => ({
+        id: `${r.id}:aggiunta:${n + 1}`,
+        ingrediente_id: a.ingrediente_id,
+        quantita: a.quantita,
+        unita: a.unita,
+        qb: false,
+        opzionale: false,
+        testo: null,
+        ordine: base + n + 1,
+      })),
+    ],
+  };
+}
+
 /** La ricetta senza quegli ingredienti (anche quelli che vengono da una base collegata). */
 export function ricettaSenza(r: Ricetta, ids: Iterable<string>): Ricetta {
   const via = new Set(ids);

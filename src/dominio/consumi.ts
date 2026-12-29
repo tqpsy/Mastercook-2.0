@@ -102,6 +102,15 @@ export function previstoPortata(
       somme.set(chiave(c), prima ? { ...prima, quantita: Math.round((prima.quantita + c.quantita) * 10) / 10 } : c);
     }
   }
+  // Gli ingredienti aggiunti al piatto (non quelli di base, che non si pesano): la quantità è quella del piatto.
+  if (portata.ricetta_id) {
+    for (const a of portata.aggiunte ?? []) {
+      if (a.quantita <= 0 || indice.ingrediente(a.ingrediente_id)?.base) continue;
+      const c: Consumo = { ingrediente_id: a.ingrediente_id, unita: a.unita, quantita: a.quantita };
+      const prima = somme.get(chiave(c));
+      somme.set(chiave(c), prima ? { ...prima, quantita: Math.round((prima.quantita + c.quantita) * 10) / 10 } : c);
+    }
+  }
   return [...somme.values()].sort((a, b) => indice.nome(a.ingrediente_id).localeCompare(indice.nome(b.ingrediente_id), 'it'));
 }
 

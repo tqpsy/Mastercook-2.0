@@ -16,6 +16,7 @@ import { datiAlPasto, type DatiMenu, descrivi, nomeCategoria } from '../../dati/
 import { formattaPorzioni } from './Riquadri';
 import { CercaPiatto } from './NuovoPiatto';
 import { BottoneOspiti, SpunteChiMangia } from './ChiMangia';
+import { IngredientiPiatto } from './IngredientiPiatto';
 
 export function SchedaPiatto({
   indice,
@@ -115,6 +116,7 @@ export function SchedaPiatto({
         />
       )}
       {d.ricetta && !!p.senza?.length && <SenzaNelPiatto indice={indice} dati={dati} portata={p} ricetta={d.ricetta} testo={d.senza} modifica={modifica} />}
+      {d.ricetta && !p.avanzo_di && !pronto && !confermato && <IngredientiPiatto indice={indice} dati={dati} portata={p} ricetta={d.ricetta} modifica={modifica} />}
       {d.gusti.length > 0 && (
         <ul className="tenue" style={{ paddingLeft: 18 }}>
           {d.gusti.map((g) => (

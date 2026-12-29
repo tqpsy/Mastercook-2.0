@@ -101,6 +101,11 @@ export function Spesa() {
     () => (indice ? piattiPerIngrediente(indice, dati.portate, scelti, dati.persone, dati.eccezioni, dati.ospiti) : new Map<string, PiattoDellaVoce[]>()),
     [indice, dati.portate, scelti, dati.persone, dati.eccezioni, dati.ospiti],
   );
+  // Un piatto scritto a mano, senza ricetta, non ha ingredienti: la spesa non può calcolarli.
+  const senzaRicetta = useMemo(
+    () => dati.portate.filter((p) => scelti.includes(p.data) && !p.ricetta_id && !p.avanzo_di && p.testo?.trim()),
+    [dati.portate, scelti],
+  );
   const ricalcolata = useRef(false);
   const ricalcola = (giorni: string[]) => esegui('ricalcola_spesa', periodoSpesa(finestra, giorni));
 
@@ -160,6 +165,11 @@ export function Spesa() {
             </button>
           </span>
         </div>
+      )}
+      {senzaRicetta.length > 0 && (
+        <p className="avviso" role="status">
+          ⚠️ Senza ricetta, per la spesa non so cosa comprare: {senzaRicetta.map((p) => `«${p.testo?.trim()}» (${formattaGiorno(p.data)})`).join(', ')}. Scegli la ricetta dal menu.
+        </p>
       )}
       <GiorniSpesa finestra={finestra} scelti={scelti} piatti={piattiPerGiorno(vista)} cambia={(g) => void ricalcola(g)} />
       <p className="tenue" style={{ marginTop: 4 }}>

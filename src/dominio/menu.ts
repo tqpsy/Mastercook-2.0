@@ -6,7 +6,7 @@
 import { type Esito, type Valutazione, valutaPerVincoli, type Verifica, verificataPer, type Vincolo } from './compatibilita';
 import type { Indice, Ricetta } from './ricette';
 import { piuGiorni } from './scadenze';
-import { ricettaSenza, type Senza, senzaPer } from './senza';
+import { type Aggiunta, ricettaConAggiunte, ricettaSenza, type Senza, senzaPer } from './senza';
 
 export const CATEGORIE_STANDARD = [
   { chiave: 'colazione', nome: 'Colazione', emoji: '☕', attiva: true },
@@ -183,6 +183,7 @@ export function valutaPortata(
   eccezioni: Eccezione[],
   verifiche?: Verifica[],
   senza: Senza[] = [],
+  aggiunte: Aggiunta[] = [],
 ): ValutazionePortata {
   const perMembro = persone.map((p) => {
     const e = eccezioni.find((x) => x.membro_id === p.id);
@@ -196,7 +197,7 @@ export function valutaPortata(
         membro_id: p.id,
         nome: p.nome,
         mangia,
-        valutazione: valutaPerVincoli(indice, ricettaSenza(piatto, via), suoi, verificataPer(verifiche, p.id, piatto.id)),
+        valutazione: valutaPerVincoli(indice, mangia === 'principale' ? ricettaConAggiunte(ricettaSenza(piatto, via), aggiunte) : ricettaSenza(piatto, via), suoi, verificataPer(verifiche, p.id, piatto.id)),
         ...(via.length ? { senza: via } : {}),
       };
     const valutazione: Valutazione = suoi.length ? { esito: 'da_verificare', motivi: ['piatto scritto a mano: controlla tu gli ingredienti'] } : { esito: 'adatta', motivi: [] };
@@ -240,6 +241,8 @@ export interface PortataMenu {
   fisso_id?: string | null;
   /** Ingredienti tolti dal piatto, per tutti o solo per qualcuno (vedi senza.ts). */
   senza?: Senza[];
+  /** Ingredienti aggiunti al piatto, in più rispetto alla ricetta (vedi senza.ts). */
+  aggiunte?: Aggiunta[];
   /** La portata da cui viene l'avanzo (un piatto che dura più giorni), se c'è. */
   avanzo_di?: string | null;
   bloccata: boolean;
