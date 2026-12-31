@@ -5,6 +5,7 @@
  * perché ciò che si misura è ciò che l'app propone davvero.
  */
 import { confezioneDa } from './confezioni';
+import type { FormatiNoti } from './formati';
 import type { ControlloLettura } from './doppiaLettura';
 import type { Indice, Ingrediente } from './ricette';
 import { eFresco, type Luogo, stima } from './scadenze';
@@ -52,9 +53,15 @@ export interface ProdottoProposto {
   luogo: Luogo;
 }
 
-export function proponiProdotto(riga: RigaLetta, indice: Indice, memoria?: ReadonlyMap<string, string>): ProdottoProposto {
+export function proponiProdotto(riga: RigaLetta, indice: Indice, memoria?: ReadonlyMap<string, string>, formati?: FormatiNoti): ProdottoProposto & { daFormato?: boolean } {
   const ing = suggerisciIngrediente(riga.descrizione, indice, memoria) ?? null;
   const q = ing ? quantitaProposta(riga, ing) : null;
+  // La misura non è sullo scontrino ma la famiglia ha già comprato questo prodotto: si ricorda la confezione, e dello
+  // scontrino restano da controllare solo i pezzi.
+  const noto = !q && ing ? formati?.get(ing.id) : undefined;
+  if (noto && noto.unita === UNITA_BASE[ing!.dimensione]) {
+    return { ing, carico: null, numero: String(noto.quantita).replace('.', ','), unita: noto.unita, luogo: ing?.luogo ?? 'dispensa', daFormato: true };
+  }
   return {
     ing,
     carico: q,
@@ -72,7 +79,7 @@ export interface RigaDaProporre {
 }
 
 /** Per ogni riga: il prezzo a una riga già spuntata o confermata (niente doppioni in casa), oppure in casa. */
-export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[], indice: Indice, memoria?: ReadonlyMap<string, string>): RigaInRevisione[] {
+export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[], indice: Indice, memoria?: ReadonlyMap<string, string>, formati?: FormatiNoti): RigaInRevisione[] {
   const abbinate = abbinaRighe(
     lette.map((x) => x.riga),
     carrello,
@@ -80,7 +87,7 @@ export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[]
     memoria,
   );
   return lette.map(({ id, riga, dubbia }, i) => {
-    const p = proponiProdotto(riga, indice, memoria);
+    const p = proponiProdotto(riga, indice, memoria, formati);
     return {
       id,
       descrizione: riga.descrizione,
@@ -93,7 +100,7 @@ export function proponiRighe(lette: RigaDaProporre[], carrello: RigaDaAbbinare[]
       unita: p.unita,
       // Se la misura non si sa (niente bilancia, niente formato): almeno i pezzi letti («2 x 0,99») non si perdono,
       // e chi scrive la misura dopo (qui o in «Da completare») non deve riconsiderare quante confezioni erano.
-      quante: p.numero ? undefined : String(riga.pezzi ?? 1),
+      quante: p.numero && !p.daFormato ? undefined : String(riga.pezzi ?? 1),
       luogo: p.luogo,
       cerca: false,
       auto: true,
@@ -124,10 +131,10 @@ export const letturaDiscorde = (r: RigaLetta, concorde: boolean): boolean => !co
  * foto non coincidono, la lettura è incerta o il prezzo è ricavato dal conto), proposte e con le ripetute unite («× 2»).
  * `nuovoId` dà un id a ogni riga; `controllo` è il confronto con la seconda lettura (`confrontaLetture`).
  */
-export function righeDaLettura(s: ScontrinoLetto, controllo: ControlloLettura, carrello: RigaDaAbbinare[], indice: Indice, nuovoId: () => string, memoria?: ReadonlyMap<string, string>): RigaInRevisione[] {
+export function righeDaLettura(s: ScontrinoLetto, controllo: ControlloLettura, carrello: RigaDaAbbinare[], indice: Indice, nuovoId: () => string, memoria?: ReadonlyMap<string, string>, formati?: FormatiNoti): RigaInRevisione[] {
   const dubbia = (r: RigaLetta, i: number) =>
     r.corretta ? 'il prezzo è ricavato dal totale, non letto' : controllo.disponibile && letturaDiscorde(r, controllo.righe[i].concorde) ? 'le due letture della foto non coincidono' : rigaIncerta(r) ? 'la foto non si legge bene su questa riga' : undefined;
-  return unisciRipetute(proponiRighe(s.righe.map((riga, i) => ({ id: nuovoId(), riga, dubbia: dubbia(riga, i) })), carrello, indice, memoria));
+  return unisciRipetute(proponiRighe(s.righe.map((riga, i) => ({ id: nuovoId(), riga, dubbia: dubbia(riga, i) })), carrello, indice, memoria, formati));
 }
 
 /**

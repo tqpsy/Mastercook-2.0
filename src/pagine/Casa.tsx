@@ -10,7 +10,10 @@ import { ricettePerUrgenti } from '../dominio/consumi';
 import type { Indice } from '../dominio/ricette';
 import { confrontaUrgenza, daUsarePresto, type Luogo, oggi, piuGiorni, scadutoVero, spreco } from '../dominio/scadenze';
 import { formatta, type UnitaBase } from '../dominio/unita';
-import { chiaveGruppo, raggruppa } from '../dominio/confezioni';
+import { chiaveGruppo, quanteConfezioni, raggruppa } from '../dominio/confezioni';
+import { modoDiConteggio } from '../dominio/conteggio';
+import { useModiConteggio } from '../dati/modi';
+import { ConfezioniRiga, NumeroPezzi } from '../ui/ConfezioneLivello';
 import { eBasso } from '../dominio/livello';
 import { consumaApertura, useLetture } from '../piattaforma/letturaFoto';
 import { FotoFrigo } from './FotoFrigo';
@@ -336,6 +339,7 @@ export const ElencoLotti = memo(function ElencoLotti({
   conLuogo?: boolean;
 }) {
   const frigo = useFrigo();
+  const modiScelti = useModiConteggio();
   // Le confezioni uguali (stesso prodotto, posto e data) in una riga: «500 g × 2».
   const righe = useMemo(() => raggruppa(lotti), [lotti]);
   return (
@@ -344,6 +348,8 @@ export const ElencoLotti = memo(function ElencoLotti({
         const l = g.primo;
         const ing = indice.ingrediente(l.ingrediente_id);
         const posto = postoDelLotto(frigo, l);
+        // A destra: le confezioni con il livello, oppure solo il numero per ciò che si conta a pezzi.
+        const modo = l.livello || !ing ? null : modoDiConteggio(ing, modiScelti);
         return (
           <li key={g.chiave}>
             <button className="voce" onClick={() => apri(l.id)} aria-label={`Apri ${l.nome ?? ing?.nome}`}>
@@ -359,6 +365,8 @@ export const ElencoLotti = memo(function ElencoLotti({
                   {posto && ` · 📍 ${posto.nome}`}
                 </span>
               </span>
+              {modo === 'confezione' && <ConfezioniRiga gruppo={g} />}
+              {modo === 'pezzi' && <NumeroPezzi pezzi={g.unita === 'pz' ? Math.ceil(g.totale - 1e-9) : quanteConfezioni(g)} />}
               {eBasso(l) ? <span className="etichetta avviso-data">{l.livello === 'finendo' ? 'sta per finire' : 'poco'}</span> : <EtichettaData lotto={l} giorno={giorno} />}
             </button>
           </li>

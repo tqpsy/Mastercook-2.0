@@ -24,6 +24,13 @@ import {
 import { formatta, formattaEuro, formattaGiorno, leggiNumero, type PerNegozio, quantitaDaNegozio, type Scritta, scrittaVuota, type Unita, UNITA_BASE } from '../dominio/unita';
 import { confezioneDa } from '../dominio/confezioni';
 import { CampoQuantita } from '../ui/CampoQuantita';
+import { ContatorePezzi } from '../ui/ContatorePezzi';
+import { ConfezioniRiga } from '../ui/ConfezioneLivello';
+import { useFormatiNoti } from '../dati/formati';
+import { useModiConteggio } from '../dati/modi';
+import { modoDiConteggio } from '../dominio/conteggio';
+import { confezioniPerVoce, descriviConfezioni } from '../dominio/formati';
+import { raggruppa as raggruppaConfezioni } from '../dominio/confezioni';
 import { CercaIngrediente } from '../ui/CercaIngrediente';
 import { Foglio } from '../ui/Foglio';
 import { ScansionaProdotto } from '../ui/CodiceProdotto';
@@ -426,6 +433,9 @@ function RigaVoce({ indice, voce: v, prezzi, piatti, apri }: { indice: Indice; v
   const nelCarrello = v.stato === 'nel_carrello';
   const prezzo = v.ingrediente_id ? stimaPrezzo(prezzi.get(v.ingrediente_id), quantitaVoce(v)) : null;
   const ing = v.ingrediente_id ? indice.ingrediente(v.ingrediente_id) : undefined;
+  const formato = useFormatiNoti().get(v.ingrediente_id ?? '');
+  const modiScelti = useModiConteggio();
+  const confezioni = confezioniPerVoce(quantitaVoce(v), v.unita, formato, !!ing && modoDiConteggio(ing, modiScelti) === 'confezione');
   return (
     <li className="riga">
       <input
@@ -440,7 +450,7 @@ function RigaVoce({ indice, voce: v, prezzi, piatti, apri }: { indice: Indice; v
         <span className="cresce">
           <span style={nelCarrello ? { textDecoration: 'line-through' } : undefined}>{nome}</span>
           <span className="tenue" style={{ display: 'block', fontSize: '0.85rem' }}>
-            {[quantitaNegozio(v, perNegozio(indice, v.ingrediente_id)), v.tipo === 'manuale' && 'aggiunta a mano', v.nota, prezzo && `~${formattaEuro(prezzo.euro)}`, v.in_attesa && 'in invio'].filter(Boolean).join(' · ')}
+            {[confezioni !== null ? descriviConfezioni(confezioni, formato) : quantitaNegozio(v, perNegozio(indice, v.ingrediente_id)), v.tipo === 'manuale' && 'aggiunta a mano', v.nota, prezzo && `~${formattaEuro(prezzo.euro)}`, v.in_attesa && 'in invio'].filter(Boolean).join(' · ')}
           </span>
           {piatti && piatti.length > 0 && v.tipo === 'derivata' && <span className="per-piatti">{descriviPiatti(piatti)}</span>}
         </span>
@@ -541,11 +551,22 @@ function SchedaVoce({ indice, voce: v, prezzi, chiudi }: { indice: Indice; voce:
   const [nota, setNota] = useState(v.nota ?? '');
   const [errore, setErrore] = useState<string | null>(null);
   const prezzo = v.ingrediente_id ? stimaPrezzo(prezzi.get(v.ingrediente_id), quantitaVoce(v)) : null;
+  // A confezioni (se il prodotto si conta così e se ne conosce il formato): si dice quante, con + e −; i grammi restano dietro.
+  const formato = useFormatiNoti().get(v.ingrediente_id ?? '');
+  const modiScelti = useModiConteggio();
+  const aConfezioni = !!ing && modoDiConteggio(ing, modiScelti) === 'confezione';
+  const consigliate = confezioniPerVoce(quantitaVoce(v), v.unita, formato, aConfezioni);
+  const [confezioni, setConfezioni] = useState<number | null>(consigliate);
+  const inCasa = useLotti().filter((l) => l.ingrediente_id === v.ingrediente_id && !l.livello);
+  const righeInCasa = useMemo(() => raggruppaConfezioni(inCasa), [inCasa]);
 
   async function salva(e: FormEvent) {
     e.preventDefault();
     const campi: Record<string, unknown> = {};
-    if (ing && v.unita) {
+    if (confezioni !== null && formato) {
+      const n = Math.round(confezioni * formato.quantita * 1000) / 1000;
+      if (n !== quantitaVoce(v)) campi[v.tipo === 'derivata' ? 'quantita_scelta' : 'quantita_richiesta'] = n;
+    } else if (ing && v.unita) {
       let n: number | null = null;
       if (scritta.numero.trim()) {
         const q = quantitaDa(scritta, ing);
@@ -567,7 +588,24 @@ function SchedaVoce({ indice, voce: v, prezzi, chiudi }: { indice: Indice; voce:
       </p>
       {v.non_piu_necessaria && <div className="avviso info">Il menu è cambiato e questa voce non serve più. Puoi toglierla o tenerla.</div>}
       <form onSubmit={salva} noValidate>
-        {ing && v.unita && <CampoQuantita scritta={scritta} cambia={cambiaScritta} dimensione={ing.dimensione} pesoPz={ing.peso_pz} />}
+        {confezioni !== null && formato ? (
+          <div className="riga spazio" style={{ marginBottom: 12 }}>
+            <span>
+              <strong>{descriviConfezioni(confezioni, formato)}</strong>
+              {righeInCasa.length > 0 && (
+                <span className="tenue" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  In casa
+                  {righeInCasa.map((g) => (
+                    <ConfezioniRiga key={g.chiave} gruppo={g} />
+                  ))}
+                </span>
+              )}
+            </span>
+            <ContatorePezzi valore={confezioni} cambia={setConfezioni} nome={nomeVoce(indice, v)} unita="confezioni" />
+          </div>
+        ) : (
+          ing && v.unita && <CampoQuantita scritta={scritta} cambia={cambiaScritta} dimensione={ing.dimensione} pesoPz={ing.peso_pz} />
+        )}
         <label className="campo">
           <span>Nota</span>
           <input value={nota} onChange={(e) => setNota(e.target.value)} maxLength={300} placeholder="Marca, formato…" />

@@ -41,6 +41,24 @@ describe('proponiProdotto', () => {
   });
 });
 
+describe('formato ricordato', () => {
+  const formati = new Map([['ing:latte', { quantita: 1000, unita: 'ml' as const }]]);
+  it('senza misura sullo scontrino si usa quella già comprata e restano da controllare solo i pezzi', () => {
+    const [r] = proponiRighe([{ id: 'a', riga: { descrizione: 'LATTE INTERO', prezzo: 2.58, pezzi: 2 } }], [], indice, undefined, formati);
+    expect(r).toMatchObject({ azione: 'casa', numero: '1000', unita: 'ml', quante: '2' });
+    const esito = costruisciImportazione({ negozio: '', data: '2026-12-10', ora: '', totale: '', qr: null, testo: '', righe: [r] }, nuovoId);
+    expect(esito.errore).toBeUndefined();
+    if (esito.errore === undefined) {
+      expect(esito.mancanti).toEqual([]);
+      expect(esito.comando.righe[0].nuova).toMatchObject({ quantita: 2000, confezione: 1000, unita: 'ml' });
+    }
+  });
+  it('senza formato noto resta come prima: la misura si scrive dopo', () => {
+    const [r] = proponiRighe([{ id: 'a', riga: { descrizione: 'LATTE INTERO', prezzo: 1.29 } }], [], indice);
+    expect(r.numero).toBe('');
+  });
+});
+
 describe('proponiRighe e righeDaLettura', () => {
   it('cibo in casa, il resto solo spesa; il prezzo è scritto con la virgola', () => {
     const s = leggiScontrino(TESTO);

@@ -44,6 +44,7 @@ test('confezioni uguali: una riga «500 g × 3», poi 400 g usati da una: il tot
   await expect(scheda).toContainText('3 confezioni: 3 da 500 g');
   if (process.env.MC_FOTO) await page.screenshot({ path: `${process.env.MC_FOTO}/${info.project.name}-2-scheda.png` });
   // «Ho usato… 400 g»: se ne apre una, che resta aperta con 100 g nella stessa riga.
+  await scheda.locator('summary', { hasText: 'Altro' }).click();
   await scheda.getByRole('button', { name: 'Ho usato…' }).click();
   await scheda.getByLabel('Quantità').fill('400');
   await scheda.getByRole('button', { name: 'Conferma' }).click();
@@ -51,6 +52,7 @@ test('confezioni uguali: una riga «500 g × 3», poi 400 g usati da una: il tot
   await expect(scheda).toContainText('3 confezioni: 2 da 500 g, 1 aperta con 100 g');
   await expect(scheda.getByText('Aperta: restano 100 g di 500 g')).toBeVisible();
   // Altri 150 g: prima i 100 rimasti della aperta, poi se ne apre un'altra.
+  await scheda.locator('summary', { hasText: 'Altro' }).click();
   await scheda.getByRole('button', { name: 'Ho usato…' }).click();
   await scheda.getByLabel('Quantità').fill('150');
   await scheda.getByRole('button', { name: 'Conferma' }).click();

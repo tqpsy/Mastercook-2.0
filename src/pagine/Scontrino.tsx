@@ -4,14 +4,16 @@ import { iconaIngrediente } from '../dominio/iconeCibo';
 import { LUOGHI, NOME_LUOGO } from '../catalogo/tipi';
 import { useFamiglia, useVista } from '../dati/contesto';
 import { useMemoriaScontrini } from '../dati/memoriaScontrini';
+import { useFormatiNoti } from '../dati/formati';
 import type { Indice } from '../dominio/ricette';
 import { giorniTra, type Luogo, oggi } from '../dominio/scadenze';
 import { type LetturaGeometrica, leggiLettura, leggiScontrino, type RigaDaAbbinare } from '../dominio/scontrini';
 import { type Azione, costruisciImportazione, righeDaLettura, riabbina, type RigaInRevisione, rigaVuota, testoEuro } from '../dominio/importaScontrino';
-import { formattaEuro, formattaGiorno, leggiNumero, UNITA_BASE } from '../dominio/unita';
+import { formattaEuro, formattaGiorno, leggiNumero, leggiQuante, UNITA_BASE } from '../dominio/unita';
 import { confrontaLetture, type ControlloLettura } from '../dominio/doppiaLettura';
 import { type ScontrinoNoto, trovaDoppione } from '../dominio/doppioni';
 import { CampoQuantita } from '../ui/CampoQuantita';
+import { ContatorePezzi } from '../ui/ContatorePezzi';
 import { CercaIngrediente } from '../ui/CercaIngrediente';
 import { Foglio } from '../ui/Foglio';
 import { leggiTestoDaFoto } from '../ui/ocr';
@@ -47,6 +49,7 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
   const { esegui } = useFamiglia();
   const vista = useVista();
   const memoria = useMemoriaScontrini();
+  const formati = useFormatiNoti();
   const [testo, setTesto] = useState('');
   const [lettura, setLettura] = useState<number | null>(null);
   const [revisione, setRevisione] = useState(false);
@@ -144,7 +147,7 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
     setDataConfermata(false);
     setNonLetti(fotografata ? [s.ora === null ? 'l’ora' : '', s.totale === null ? 'il totale' : ''].filter(Boolean) : []);
     setAltroScontrino(false);
-    setRighe(righeDaLettura(s, c, daAbbinare(giorno), indice, () => crypto.randomUUID(), memoria));
+    setRighe(righeDaLettura(s, c, daAbbinare(giorno), indice, () => crypto.randomUUID(), memoria, formati));
     setRevisione(true);
   }
 
@@ -401,14 +404,34 @@ export function Scontrino({ indice, chiudi }: { indice: Indice; chiudi: () => vo
                   <button className="bottone piccolo" onClick={() => cambia(i, { cerca: true })} aria-label={`Cambia l’ingrediente di ${r.descrizione}`}>
                     <IconaCibo valore={iconaIngrediente(r.ing)} /> {r.ing.nome}
                   </button>
-                  <CampoQuantita
-                    compatto
-                    nome={r.descrizione}
-                    scritta={{ numero: r.numero, unita: r.unita, quante: r.quante ?? '1' }}
-                    cambia={(x) => cambia(i, x)}
-                    dimensione={r.ing.dimensione}
-                    pesoPz={r.ing.peso_pz}
-                  />
+                  {r.numero.trim() && r.quante !== undefined && r.unita !== 'pz' ? (
+                    // Formato già noto: allo scontrino si controllano solo i pezzi; la misura sta in «cambia».
+                    <>
+                      <ContatorePezzi valore={leggiQuante(r.quante) ?? 1} cambia={(n) => cambia(i, { quante: String(n) })} nome={r.descrizione} />
+                      <details className="altro-lotto">
+                        <summary>
+                          da {r.numero} {r.unita} · cambia
+                        </summary>
+                        <CampoQuantita
+                          compatto
+                          nome={r.descrizione}
+                          scritta={{ numero: r.numero, unita: r.unita, quante: r.quante ?? '1' }}
+                          cambia={(x) => cambia(i, x)}
+                          dimensione={r.ing.dimensione}
+                          pesoPz={r.ing.peso_pz}
+                        />
+                      </details>
+                    </>
+                  ) : (
+                    <CampoQuantita
+                      compatto
+                      nome={r.descrizione}
+                      scritta={{ numero: r.numero, unita: r.unita, quante: r.quante ?? '1' }}
+                      cambia={(x) => cambia(i, x)}
+                      dimensione={r.ing.dimensione}
+                      pesoPz={r.ing.peso_pz}
+                    />
+                  )}
                   <select className="dato" aria-label={`Dove va ${r.descrizione}`} value={r.luogo} onChange={(e) => cambia(i, { luogo: e.target.value as Luogo })} style={{ width: 'auto' }}>
                     {LUOGHI.map((l) => (
                       <option key={l} value={l}>
